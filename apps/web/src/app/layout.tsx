@@ -1,29 +1,43 @@
 import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/ibm-plex-sans/latin-300.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import type { ReactNode } from "react";
 import { StudyProvider } from "@/components/study-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "笃学 Desk · 高中生学习工作台",
-    template: "%s · 笃学 Desk",
+    default: "笃学 · 学习工作台",
+    template: "%s · 笃学",
   },
-  description: "为高中生打造的专注计时、任务管理、错题间隔复习、课程表与学情复盘工作台。本地先用，登录后云端同步。",
-  applicationName: "笃学 Desk",
+  description: "面向高中生的任务、专注计时、错题复习、课程表与周计划工作台。数据保存在本机，登录后可同步。",
+  applicationName: "笃学",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef1f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#091121" },
+    { media: "(prefers-color-scheme: light)", color: "#161616" },
+    { media: "(prefers-color-scheme: dark)", color: "#161616" },
   ],
   width: "device-width",
   initialScale: 1,
+};
+
+const clerkAppearance = {
+  variables: {
+    colorPrimary: "#0f62fe",
+    colorText: "#161616",
+    colorTextSecondary: "#525252",
+    colorBackground: "#fcfcfd",
+    borderRadius: "0px",
+    fontFamily: '"IBM Plex Sans", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -39,7 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <html lang="zh-CN" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -49,7 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {clerkEnabled ? (
-          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
+          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={clerkAppearance}>
             {content}
           </ClerkProvider>
         ) : (

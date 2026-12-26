@@ -69,12 +69,12 @@ export function formatTimer(seconds: number): string {
 
 export function getGreeting(date: Date): string {
   const hour = date.getHours();
-  if (hour < 6) return "夜深了，注意休息";
-  if (hour < 11) return "早上好，趁清醒先攻难题";
-  if (hour < 14) return "中午好，给下午留点余地";
-  if (hour < 18) return "下午好，稳住节奏就好";
-  if (hour < 23) return "晚自习时间，安静推进";
-  return "快结束了，复盘一下就休息";
+  if (hour < 6) return "夜深了";
+  if (hour < 11) return "早上好";
+  if (hour < 14) return "中午好";
+  if (hour < 18) return "下午好";
+  if (hour < 23) return "晚上好";
+  return "夜深了";
 }
 
 export function nowIso(): string {

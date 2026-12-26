@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarCheck, CheckCircle, Info, Plus, Target, Trash } from "@phosphor-icons/react";
+import { Add, ArrowRight, InformationFilled, TrashCan, WarningFilled } from "@carbon/icons-react";
 import {
   SUBJECTS,
-  SUBJECT_META,
   addDaysKey,
   buildWeeklyPlan,
   formatLongDate,
   formatMinutes,
+  formatShortDate,
   nowIso,
   studyPlanSchema,
   toDateKey,
@@ -19,11 +19,12 @@ import {
 } from "@study/core";
 import { notifyToast } from "@/lib/timer-store";
 import { useStudy } from "./study-provider";
+import { PageHeader, Tag } from "./ui";
 
 const STRATEGIES = [
-  { value: "steady", label: "稳态推进", description: "按目标分差分配，保持各科节奏" },
-  { value: "foundation", label: "基础优先", description: "向当前基础薄弱的科目适度倾斜" },
-  { value: "sprint", label: "考前冲刺", description: "扩大高分差权重，生成限时训练" },
+  { value: "steady", label: "均衡分配", description: "按目标分差比例分配各科时间" },
+  { value: "foundation", label: "基础优先", description: "提高当前分数较低科目的权重" },
+  { value: "sprint", label: "限时训练", description: "侧重分差较大的科目，多安排限时套卷" },
 ] as const;
 
 const FALLBACK_GOALS: SubjectGoal[] = [
@@ -43,7 +44,7 @@ export function PlannerView() {
   const recentMinutes = state.sessions
     .filter((session) => session.date >= recentStart && session.date <= todayKey)
     .reduce((sum, session) => sum + session.minutes, 0);
-  const suggestedMinutes = Math.min(1800, Math.max(120, Math.round(recentMinutes / 25) * 25));
+  const suggestedMinutes = Math.min(900, Math.max(120, Math.round(recentMinutes / 25) * 25));
 
   const plan = useMemo<StudyPlan>(() => ({
     subjects: goals,
@@ -53,10 +54,7 @@ export function PlannerView() {
     updatedAt: state.studyPlan?.updatedAt ?? nowIso(),
   }), [goals, state.studyPlan, strategy, weeklyMinutes]);
   const validation = studyPlanSchema.safeParse(plan);
-  const weekly = useMemo(
-    () => buildWeeklyPlan(plan, state.profile.examDate),
-    [plan, state.profile.examDate],
-  );
+  const weekly = useMemo(() => buildWeeklyPlan(plan, state.profile.examDate), [plan, state.profile.examDate]);
   const drafts = useMemo(
     () => weeklyPlanToTasks(plan, weekly, state.profile.examName),
     [plan, weekly, state.profile.examName],
@@ -81,46 +79,45 @@ export function PlannerView() {
     if (!validation.success || examPassed) return;
     const created = store.applyWeeklyPlan(plan);
     setApplied(true);
-    notifyToast(created > 0 ? `已把 ${created} 项本周行动加入学习任务` : "本周计划已更新，已完成进度保持不变");
+    notifyToast(created > 0 ? `已添加 ${created} 项周计划任务` : "本周任务已更新，已完成进度保持不变");
   };
 
   return (
-    <div className="space-y-8 view-enter">
-      <section className="flex flex-col justify-between gap-5 border-b border-line-strong pb-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="kicker text-accent">GOAL TO WEEK · 目标倒推</p>
-          <h2 className="mt-2.5 font-display text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl">把分差，摊进本周。</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-2">不做空泛的分数承诺。只根据目标差距、可用时间与备考策略，算出下一周具体做什么。</p>
-        </div>
-        <button type="button" className="btn btn-outline w-fit shrink-0" onClick={() => setSettingsOpen(true)}>
-          <Target size={17} /> {state.profile.examName} · {formatLongDate(state.profile.examDate)}
-        </button>
-      </section>
+    <div className="view-enter space-y-6">
+      <PageHeader
+        title="周计划"
+        meta={`${formatShortDate(weekly.weekStart)} 所在周 · 距 ${state.profile.examName} 还有 ${weekly.daysLeft} 天`}
+        actions={
+          <button type="button" className="btn btn-outline" onClick={() => setSettingsOpen(true)}>
+            修改考试日期
+          </button>
+        }
+      />
 
       {examPassed ? (
-        <div role="alert" className="flex flex-col gap-3 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-ink sm:flex-row sm:items-center sm:justify-between">
-          <span>考试日期已经过去。更新考试日期后，再生成新的周计划。</span>
-          <button type="button" className="btn btn-outline w-fit" onClick={() => setSettingsOpen(true)}>更新日期</button>
+        <div role="alert" className="inline-note inline-note-error flex-col sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-center gap-2.5">
+            <WarningFilled size={18} className="shrink-0 text-danger" aria-hidden="true" />
+            <span>考试日期（{formatLongDate(state.profile.examDate)}）已过去。请先更新考试日期，再生成新的周计划。</span>
+          </span>
+          <button type="button" className="btn btn-outline shrink-0" onClick={() => setSettingsOpen(true)}>更新考试日期</button>
         </div>
       ) : null}
 
-      <div className="grid items-start gap-8 xl:grid-cols-12">
-        <section className="editorial-block xl:col-span-5" aria-labelledby="goal-input-title">
-          <div className="editorial-block-head">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">STEP 01 · 坐标标定</p>
-              <h3 id="goal-input-title" className="mt-0.5 font-display text-2xl font-semibold text-ink">标记起点与目标</h3>
-            </div>
-            <span className="text-xs text-ink-3">满分按 150 分估算</span>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <section className="section-block min-w-0 xl:col-span-5" aria-labelledby="goal-input-title">
+          <div className="section-head">
+            <h2 id="goal-input-title" className="section-title">科目分数</h2>
+            <span className="text-xs text-ink-3">满分按 150 分计</span>
           </div>
 
-          <div className="mt-5 space-y-3">
-            <div className="grid grid-cols-[minmax(0,1fr)_72px_72px_40px] gap-2 px-1 font-mono text-[11px] text-ink-3 sm:grid-cols-[minmax(0,1fr)_82px_82px_40px]">
-              <span>科目</span><span>当前</span><span>目标</span><span className="sr-only">操作</span>
+          <div className="space-y-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_64px_64px_44px] gap-2 text-xs font-medium text-ink-2 sm:grid-cols-[minmax(0,1fr)_76px_76px_44px]">
+              <span>科目</span><span>当前分</span><span>目标分</span><span className="sr-only">操作</span>
             </div>
             {goals.map((goal, index) => (
-              <div key={`${goal.subject}-${index}`} className="grid grid-cols-[minmax(0,1fr)_72px_72px_40px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_82px_82px_40px]">
-                <label className="sr-only" htmlFor={`goal-subject-${index}`}>第 {index + 1} 门科目</label>
+              <div key={`${goal.subject}-${index}`} className="grid grid-cols-[minmax(0,1fr)_64px_64px_44px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_76px_76px_44px]">
+                <label className="sr-only" htmlFor={`goal-subject-${index}`}>第 {index + 1} 行科目</label>
                 <select
                   id={`goal-subject-${index}`}
                   className="input min-w-0 px-2"
@@ -132,114 +129,207 @@ export function PlannerView() {
                   ))}
                 </select>
                 <label className="sr-only" htmlFor={`goal-current-${index}`}>{goal.subject}当前分数</label>
-                <input id={`goal-current-${index}`} type="number" min={0} max={150} className="input min-w-0 px-2 text-center tabular" value={goal.currentScore} onChange={(event) => updateGoal(index, { currentScore: Math.max(0, Math.min(150, Number(event.target.value))) })} />
+                <input
+                  id={`goal-current-${index}`}
+                  type="number"
+                  min={0}
+                  max={150}
+                  className="input min-w-0 px-2 text-center tabular"
+                  value={goal.currentScore}
+                  onChange={(event) => updateGoal(index, { currentScore: Math.max(0, Math.min(150, Number(event.target.value))) })}
+                />
                 <label className="sr-only" htmlFor={`goal-target-${index}`}>{goal.subject}目标分数</label>
-                <input id={`goal-target-${index}`} type="number" min={0} max={150} className="input min-w-0 px-2 text-center tabular" value={goal.targetScore} onChange={(event) => updateGoal(index, { targetScore: Math.max(0, Math.min(150, Number(event.target.value))) })} />
-                <button type="button" className="btn btn-ghost min-h-[44px] min-w-[40px] p-2" disabled={goals.length === 1} onClick={() => { setApplied(false); setGoals((previous) => previous.filter((_, goalIndex) => goalIndex !== index)); }} aria-label={`移除${goal.subject}`}>
-                  <Trash size={17} />
+                <input
+                  id={`goal-target-${index}`}
+                  type="number"
+                  min={0}
+                  max={150}
+                  className="input min-w-0 px-2 text-center tabular"
+                  value={goal.targetScore}
+                  onChange={(event) => updateGoal(index, { targetScore: Math.max(0, Math.min(150, Number(event.target.value))) })}
+                />
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-icon text-ink-2"
+                  disabled={goals.length === 1}
+                  onClick={() => { setApplied(false); setGoals((previous) => previous.filter((_, goalIndex) => goalIndex !== index)); }}
+                  aria-label={`移除${goal.subject}`}
+                  title={`移除${goal.subject}`}
+                >
+                  <TrashCan size={16} aria-hidden="true" />
                 </button>
               </div>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost mt-3 min-h-[44px] w-full rounded-xl border border-dashed border-line-strong" disabled={goals.length >= 6} onClick={addGoal}>
-            <Plus size={16} /> {goals.length >= 6 ? "最多规划 6 门科目" : "添加一门科目"}
+          <button type="button" className="btn btn-outline mt-3 w-full" disabled={goals.length >= 6} onClick={addGoal}>
+            <Add size={16} aria-hidden="true" /> {goals.length >= 6 ? "最多规划 6 个科目" : "添加科目"}
           </button>
 
-          <div className="mt-7 border-t border-line-strong pt-6">
+          <div className="mt-6 border-t border-line pt-5">
             <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">STEP 02 · 时间预算</p>
-                <label htmlFor="weekly-minutes" className="mt-1 block text-sm font-semibold">每周可投入</label>
-              </div>
-              <p className="serif-num text-4xl leading-none text-brand">{formatMinutes(weeklyMinutes)}</p>
+              <label htmlFor="weekly-minutes" className="label !mb-0">每周可投入时间</label>
+              <p className="text-lg font-semibold text-ink tabular">{formatMinutes(weeklyMinutes)}</p>
             </div>
-            <input id="weekly-minutes" type="range" min={120} max={900} step={25} value={Math.min(900, weeklyMinutes)} onChange={(event) => { setApplied(false); setWeeklyMinutes(Number(event.target.value)); }} className="mt-6 h-2 w-full cursor-pointer" aria-valuetext={`${weeklyMinutes} 分钟`} />
-            <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-ink-3">
-              <span className="font-mono">2H</span>
-              <button type="button" className="min-h-[44px] underline decoration-line-strong underline-offset-4 hover:text-brand" onClick={() => { setApplied(false); setWeeklyMinutes(suggestedMinutes); }}>按近 7 天实际投入 {formatMinutes(recentMinutes)} 设置</button>
-              <span className="font-mono">15H</span>
+            <div className="mt-2">
+              <input
+                id="weekly-minutes"
+                type="range"
+                min={120}
+                max={900}
+                step={25}
+                value={Math.min(900, weeklyMinutes)}
+                onChange={(event) => { setApplied(false); setWeeklyMinutes(Number(event.target.value)); }}
+                className="w-full"
+                aria-valuetext={`${weeklyMinutes} 分钟，${formatMinutes(weeklyMinutes)}`}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
+              <span>2 小时</span>
+              <button
+                type="button"
+                className="btn btn-ghost px-2 text-xs"
+                onClick={() => { setApplied(false); setWeeklyMinutes(suggestedMinutes); }}
+              >
+                参考近 7 天投入（{formatMinutes(recentMinutes)}）
+              </button>
+              <span>15 小时</span>
             </div>
           </div>
 
-          <fieldset className="mt-5 border-t border-line-strong pt-5">
-            <legend className="pr-2 font-display text-xl font-semibold">选择备考策略</legend>
-            <div className="mt-2 space-y-2">
-              {STRATEGIES.map((item) => (
-                <label key={item.value} className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-2xl border px-3.5 py-3 transition-colors ${strategy === item.value ? "border-brand bg-brand-soft/60" : "border-line hover:border-line-strong"}`}>
-                  <input type="radio" name="plan-strategy" value={item.value} checked={strategy === item.value} onChange={() => { setApplied(false); setStrategy(item.value); }} className="mt-1 accent-[var(--brand)]" />
-                  <span><span className="block text-sm font-semibold">{item.label}</span><span className="mt-0.5 block text-xs leading-5 text-ink-3">{item.description}</span></span>
-                </label>
-              ))}
+          <fieldset className="mt-5 border-t border-line pt-5">
+            <legend className="pr-2 text-sm font-semibold text-ink">分配策略</legend>
+            <div className="mt-3 space-y-2">
+              {STRATEGIES.map((item) => {
+                const selected = strategy === item.value;
+                return (
+                  <label
+                    key={item.value}
+                    className={`flex min-h-[60px] cursor-pointer items-start gap-3 border px-3.5 py-3 transition-colors ${
+                      selected ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-line hover:bg-surface-hover"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="plan-strategy"
+                      value={item.value}
+                      checked={selected}
+                      onChange={() => { setApplied(false); setStrategy(item.value); }}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-ink">{item.label}</span>
+                      <span className="mt-0.5 block text-xs leading-5 text-ink-2">{item.description}</span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
         </section>
 
-        <section className="hero-plate xl:col-span-7" aria-labelledby="week-plan-title">
-          <div className="relative z-10 p-6 sm:p-9">
-            <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[var(--plate-line)] pb-6">
+        <div className="min-w-0 space-y-6 xl:col-span-7">
+          <section className="section-block" aria-labelledby="week-plan-title">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--plate-amber)]">WEEKLY ALLOCATION · {weekly.weekStart}</p>
-                <h3 id="week-plan-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-[var(--plate-ink)] sm:text-4xl">本周学习配时</h3>
-                <p className="mt-2 text-sm text-[var(--plate-muted)]">距考试 {weekly.daysLeft} 天 · 约 {weekly.weeksLeft} 个学习周</p>
+                <h2 id="week-plan-title" className="section-title">本周时间分配</h2>
+                <p className="mt-1 text-xs text-ink-2">剩余 {weekly.weeksLeft} 个学习周 · 距考试 {weekly.daysLeft} 天</p>
               </div>
-              <div className="text-left sm:text-right">
-                <p className="serif-num text-7xl leading-none text-[var(--plate-ink)]">{weekly.totalPomodoros}</p>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[var(--plate-muted)]">个番茄 · {formatMinutes(weekly.totalMinutes)}</p>
+              <div className="sm:text-right">
+                <p className="text-2xl font-semibold text-ink tabular">{weekly.totalPomodoros} 个番茄</p>
+                <p className="mt-1 text-xs text-ink-2 tabular">合计 {formatMinutes(weekly.totalMinutes)}（{weekly.totalMinutes} 分钟）</p>
               </div>
             </div>
 
-            <div className="mt-7 space-y-5">
-              {weekly.subjects.map((item, index) => (
-                <div key={item.subject}>
-                  <div className="flex items-end justify-between gap-3">
-                    <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--plate-ink)]">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: SUBJECT_META[item.subject].color }} aria-hidden="true" />
-                      {item.subject}
-                      <span className="font-normal text-[var(--plate-muted)]">差距 {item.gap} 分</span>
-                    </div>
-                    <p className="font-mono text-xs text-[var(--plate-ink)] tabular">{item.pomodoros} × 25 MIN</p>
-                  </div>
-                  <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${item.subject}占本周计划 ${item.percent}%`}>
-                    <div className={`h-full rounded-full transition-[width] duration-300 ${index === 0 ? "bg-[var(--plate-accent)]" : "bg-[var(--plate-ink)] opacity-85"}`} style={{ width: `${item.percent}%` }} />
-                  </div>
-                </div>
-              ))}
+            {!validation.success ? (
+              <div className="inline-note inline-note-error mt-4" role="alert">
+                请检查分数范围（0–150 分）与每周可投入时间（至少 120 分钟）。
+              </div>
+            ) : null}
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="data-table min-w-[480px]">
+                <thead>
+                  <tr>
+                    <th scope="col">科目</th>
+                    <th scope="col" className="text-right">目标差距</th>
+                    <th scope="col" className="text-right">番茄数</th>
+                    <th scope="col" className="text-right">分配时长</th>
+                    <th scope="col" className="text-right">占比</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {weekly.subjects.map((item, index) => (
+                    <tr key={item.subject}>
+                      <th scope="row" className="font-medium text-ink">
+                        <span className="inline-flex items-center gap-2.5">
+                          {item.subject}
+                          {index === 0 ? <Tag tone="blue">优先</Tag> : null}
+                        </span>
+                      </th>
+                      <td className="text-right tabular text-ink-2">{item.gap} 分</td>
+                      <td className="text-right tabular font-medium">{item.pomodoros}</td>
+                      <td className="text-right tabular text-ink-2">{formatMinutes(item.minutes)}</td>
+                      <td className="text-right tabular font-medium">{item.percent}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            <div className="mt-8 flex gap-3 border-t border-[var(--plate-line)] pt-5 text-sm leading-6 text-[var(--plate-muted)]">
-              <Info size={18} className="mt-1 shrink-0 text-[var(--plate-amber)]" />
-              <p>{topPriority ? `${topPriority.subject}的目标差距最大，先分配 ${topPriority.pomodoros} 个番茄。` : "先添加科目。"} 配时是行动建议，不是提分保证；下周可根据完成情况重新调整。</p>
+            <div className="inline-note mt-5">
+              <InformationFilled size={18} className="mt-0.5 shrink-0 text-brand-ink" aria-hidden="true" />
+              <p>
+                {topPriority ? `${topPriority.subject} 的目标差距最大，分配 ${topPriority.pomodoros} 个番茄。` : "请先添加科目。"}
+                分配结果基于当前分差计算，可结合完成情况在下周重新调整。
+              </p>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="button" className="btn btn-paper min-h-[48px] flex-1" disabled={!validation.success || examPassed} onClick={applyPlan}>
-                {applied || currentWeekApplied ? <CheckCircle size={18} weight="fill" /> : <CalendarCheck size={18} />}
-                {currentWeekApplied ? "更新本周任务" : "生成并加入学习任务"}
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+              <button type="button" className="btn btn-primary" disabled={!validation.success || examPassed} onClick={applyPlan}>
+                {currentWeekApplied ? "更新本周学习任务" : "加入学习任务"}
               </button>
-              {applied || currentWeekApplied ? <button type="button" className="btn btn-plate min-h-[48px]" onClick={() => setView("tasks")}>查看任务 <ArrowRight size={17} /></button> : null}
+              <button type="button" className="btn btn-outline" onClick={() => setView("tasks")}>
+                查看学习任务 <ArrowRight size={16} aria-hidden="true" />
+              </button>
+              {applied || currentWeekApplied ? <Tag tone="green">本周已加入</Tag> : null}
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
 
-      <section className="editorial-block" aria-labelledby="action-preview-title">
-        <div className="editorial-block-head">
+      <section className="section-block" aria-labelledby="action-preview-title">
+        <div className="section-head">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">ACTION LEDGER · 行动预排</p>
-            <h3 id="action-preview-title" className="mt-0.5 font-display text-2xl font-semibold text-ink">生成的不只是时长，而是行动</h3>
+            <h2 id="action-preview-title" className="section-title">任务预览</h2>
+            <p className="mt-1 text-xs text-ink-2">加入后不会覆盖同周任务的已完成进度</p>
           </div>
-          <p className="font-mono text-xs text-ink-3">{drafts.length} 项 · 自动分散到本周</p>
+          <span className="text-xs text-ink-2 tabular">{drafts.length} 项任务</span>
         </div>
-        <ol className="hairline-divide">
-          {drafts.map((task, index) => (
-            <li key={task.id} className="grid gap-2 py-4 sm:grid-cols-[44px_minmax(0,1fr)_130px_110px] sm:items-center">
-              <span className="serif-num text-2xl leading-none text-ink-3">{String(index + 1).padStart(2, "0")}</span>
-              <div className="min-w-0"><p className="text-sm font-semibold text-ink">{task.title}</p><p className="mt-1 truncate text-xs text-ink-3">{task.notes}</p></div>
-              <p className="font-mono text-xs text-ink-2 tabular sm:text-right">{task.dueDate.slice(5).replace("-", "/")} 前</p>
-              <p className="flex items-center gap-1.5 font-mono text-xs text-ink-2 tabular"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: SUBJECT_META[task.subject].color }} aria-hidden="true" />{task.estimatedPomodoros} 个番茄</p>
-            </li>
-          ))}
-        </ol>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="任务预览表，可横向滚动">
+          <table className="data-table min-w-[680px]">
+            <thead>
+              <tr>
+                <th scope="col">任务内容</th>
+                <th scope="col">科目</th>
+                <th scope="col">截止日期</th>
+                <th scope="col" className="text-right">预计番茄</th>
+              </tr>
+            </thead>
+            <tbody>
+              {drafts.map((task) => (
+                <tr key={task.id}>
+                  <th scope="row" className="max-w-md font-medium text-ink">
+                    <p className="font-medium text-ink">{task.title}</p>
+                    {task.notes ? <p className="mt-1 truncate text-xs font-normal text-ink-3">{task.notes}</p> : null}
+                  </th>
+                  <td className="text-ink-2">{task.subject}</td>
+                  <td className="text-ink-2 tabular">{formatShortDate(task.dueDate)}</td>
+                  <td className="text-right font-medium tabular">{task.estimatedPomodoros}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

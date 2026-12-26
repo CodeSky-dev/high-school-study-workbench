@@ -1,90 +1,51 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowCounterClockwise,
-  Check,
-  Coffee,
-  CornersIn,
-  CornersOut,
-  MusicNotes,
+  Minimize,
+  Music,
   Pause,
   Play,
+  Restart,
   SkipForward,
   Stop,
-} from "@phosphor-icons/react";
+  Timer,
+  VolumeUp,
+  Maximize,
+} from "@carbon/icons-react";
 import { POMODORO_PRESETS, SUBJECTS, formatTimer, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
-import { TickMarks } from "./ui";
+import { EmptyState, PageHeader, ProgressBar, SubjectBadge, Tag } from "./ui";
 
 export function FocusTimerReadout({ size = "lg" }: { size?: "lg" | "hero" | "immersive" }) {
   const { timerStore } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
   const sizeClass =
     size === "immersive"
-      ? "text-[clamp(5rem,19vw,13rem)] leading-none"
+      ? "text-[clamp(5rem,20vw,13rem)] leading-none"
       : size === "hero"
-        ? "text-[clamp(3.9rem,11vw,6.5rem)] leading-none"
-        : "text-6xl sm:text-7xl leading-none";
-  return <span className={`serif-num ${sizeClass}`}>{formatTimer(timer.remainingSeconds)}</span>;
+        ? "text-[clamp(4.25rem,11vw,7rem)] leading-none"
+        : "text-6xl leading-none sm:text-7xl";
+  return <span className={`data-num ${sizeClass}`}>{formatTimer(timer.remainingSeconds)}</span>;
 }
 
-function MeridianDial({ progress, size = 380 }: { progress: number; size?: number }) {
-  const radius = 162;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - Math.min(100, Math.max(0, progress)) / 100);
-  return (
-    <svg
-      viewBox="0 0 400 400"
-      width={size}
-      height={size}
-      className="h-[300px] w-[300px] sm:h-[380px] sm:w-[380px]"
-      aria-hidden="true"
-    >
-      <line x1="200" y1="16" x2="200" y2="384" stroke="var(--plate-line)" strokeWidth="0.8" strokeDasharray="2 6" />
-      <line x1="16" y1="200" x2="384" y2="200" stroke="var(--plate-line)" strokeWidth="0.8" strokeDasharray="2 6" />
-      <g className="orbit-spin">
-        <circle cx="200" cy="200" r="188" fill="none" stroke="var(--plate-muted)" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="3 7" />
-        <TickMarks cx={200} cy={200} radius={180} count={120} majorEvery={10} majorLength={11} minorLength={5} color="var(--plate-muted)" opacity={0.65} />
-        <rect x="196" y="6" width="8" height="8" fill="var(--plate-accent)" />
-      </g>
-      <g className="orbit-spin-fast">
-        <circle cx="200" cy="200" r="132" fill="none" stroke="var(--plate-muted)" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="1 5" />
-        <circle cx="200" cy="68" r="3" fill="var(--plate-amber)" />
-      </g>
-      <circle cx="200" cy="200" r={radius} fill="none" stroke="rgba(185,199,236,0.15)" strokeWidth="4" />
-      <circle
-        cx="200"
-        cy="200"
-        r={radius}
-        fill="none"
-        stroke="var(--plate-accent)"
-        strokeWidth="4"
-        strokeLinecap="butt"
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
-        transform="rotate(-90 200 200)"
-        style={{ transition: "stroke-dashoffset 450ms linear" }}
-      />
-    </svg>
-  );
-}
-
-export function MiniTimerPill() {
+export function MiniTimerIndicator() {
   const { timerStore, setView } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
   if (!timer.running) return null;
+
   return (
     <button
       type="button"
       onClick={() => setView("focus")}
-      className="chip hidden border border-brand/35 bg-brand-soft text-brand md:inline-flex"
-      title="回到专注计时器"
+      className="shell-action shell-action-wide border-b-2 border-[#0f62fe] bg-[var(--shell-elevated)] font-mono text-xs tabular text-[var(--shell-ink)]"
+      title="返回专注计时"
+      aria-label={`计时进行中，剩余 ${formatTimer(timer.remainingSeconds)}，返回专注计时`}
     >
-      <span className="h-1.5 w-1.5 animate-pulse bg-brand" />
-      <span className="font-mono tabular">{formatTimer(timer.remainingSeconds)}</span>
-      <span>{timer.phase === "focus" ? "专注中" : "休息中"}</span>
+      <Timer size={16} className="text-[#78a9ff]" aria-hidden="true" />
+      <span>{formatTimer(timer.remainingSeconds)}</span>
+      <span className="hidden font-sans text-xs text-[#c6c6c6] 2xl:inline">{timer.phase === "focus" ? "专注中" : "休息中"}</span>
     </button>
   );
 }
@@ -102,32 +63,26 @@ export function FocusView() {
     setEditingTask,
   } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
-  const [customMinutes, setCustomMinutes] = useState(30);
+  const [customMinutes, setCustomMinutes] = useState("30");
+  const [customError, setCustomError] = useState("");
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (event.key === "Escape" && immersive) {
-        setImmersive(false);
-        return;
-      }
-      if (event.code === "Space") {
+      if (target?.closest("input, textarea, select, button, a, [role='button'], [contenteditable='true']")) return;
+      if (event.code === "Space" && !immersive) {
         event.preventDefault();
         timerStore.toggle();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [timerStore, immersive, setImmersive]);
+  }, [timerStore, immersive]);
 
   useEffect(() => {
     document.title = timer.running
-      ? `${formatTimer(timer.remainingSeconds)} · ${timer.phase === "focus" ? "专注中" : "休息中"} · 笃学 Desk`
-      : "专注计时 · 笃学 Desk";
-    return () => {
-      document.title = "笃学 Desk · 高中生学习工作台";
-    };
+      ? `${formatTimer(timer.remainingSeconds)} · ${timer.phase === "focus" ? "专注中" : "休息中"} · 笃学`
+      : "专注计时 · 笃学";
   }, [timer.remainingSeconds, timer.running, timer.phase]);
 
   const boundTask = state.tasks.find((t) => t.id === timer.taskId) ?? null;
@@ -136,149 +91,210 @@ export function FocusView() {
   const todaySessions = state.sessions
     .filter((s) => s.date === todayKey)
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const todayMinutes = todaySessions.reduce((sum, s) => sum + s.minutes, 0);
   const progress = timer.durationSeconds > 0 ? ((timer.durationSeconds - timer.remainingSeconds) / timer.durationSeconds) * 100 : 0;
+  const canFinishEarly = timer.phase === "focus" && timer.remainingSeconds < timer.durationSeconds;
+
+  const applyCustomDuration = (event: FormEvent) => {
+    event.preventDefault();
+    const parsed = Number(customMinutes.trim());
+    if (!customMinutes.trim() || !Number.isFinite(parsed) || parsed < 5 || parsed > 120) {
+      setCustomError("请输入 5 到 120 之间的分钟数");
+      return;
+    }
+    setCustomError("");
+    timerStore.setCustomMinutes(parsed);
+  };
 
   return (
-    <div className="space-y-7 view-enter">
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <section className="lg:col-span-7" aria-label="番茄专注计时器">
-          <div className="hero-plate px-5 pb-7 pt-5 text-center sm:px-8 sm:pb-9" data-running={timer.running}>
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--plate-line)] pb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--plate-muted)]">
-              <span className="flex items-center gap-2">
-                <span className="h-2 w-2 bg-[var(--plate-accent)]" aria-hidden="true" />
-                MERIDIAN DIAL · 子午线观测窗
-              </span>
-              <span className="tabular">PROGRESS {String(Math.round(progress)).padStart(3, "0")}%</span>
+    <div className="view-enter">
+      <PageHeader
+        title="专注计时"
+        meta={`今日已完成 ${todaySessions.length} 段专注，共 ${todayMinutes} 分钟`}
+        actions={
+          <button type="button" className="btn btn-outline" onClick={() => setImmersive(true)}>
+            <Maximize size={16} aria-hidden="true" /> 全屏专注
+          </button>
+        }
+      />
+
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="space-y-6 xl:col-span-7">
+          <section className="panel" aria-label="专注计时器">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
+              <h2 className="text-base font-semibold text-ink">计时器</h2>
+              <div className="flex items-center gap-2">
+                <SubjectBadge subject={timer.subject} />
+                {timer.phase === "rest" ? (
+                  <Tag tone="yellow">休息阶段</Tag>
+                ) : timer.running ? (
+                  <Tag tone="blue">计时中</Tag>
+                ) : timer.remainingSeconds < timer.durationSeconds ? (
+                  <Tag tone="outline">已暂停</Tag>
+                ) : (
+                  <Tag tone="outline">待开始</Tag>
+                )}
+              </div>
             </div>
 
-            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-2" role="radiogroup" aria-label="专注时长预设">
-              {POMODORO_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={timer.presetId === preset.id}
-                  className={`btn !rounded-full text-xs ${timer.presetId === preset.id ? "btn-paper" : "btn-plate"}`}
-                  onClick={() => timerStore.setPreset(preset.id)}
-                >
-                  {preset.label} · {Math.round(preset.focus / 60)}/{Math.round(preset.rest / 60)}
-                </button>
-              ))}
+            <div className="px-4 pt-4 sm:px-6">
+              <div className="switcher" role="radiogroup" aria-label="专注时长预设">
+                {POMODORO_PRESETS.map((preset) => {
+                  const expectedDuration = timer.phase === "rest" ? preset.rest : preset.focus;
+                  const active = timer.presetId === preset.id && timer.durationSeconds === expectedDuration;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      data-active={active}
+                      className="switcher-btn flex-col !py-2"
+                      onClick={() => timerStore.setPreset(preset.id)}
+                    >
+                      <span>{preset.label}</span>
+                      <span className="text-xs font-normal opacity-80 tabular">
+                        {Math.round(preset.focus / 60)} / {Math.round(preset.rest / 60)} 分钟
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="relative z-10 mt-5 flex flex-col items-center">
-              <div className="relative flex items-center justify-center">
-                <MeridianDial progress={progress} />
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-8">
-                  <span className={`chip border ${timer.phase === "rest" ? "border-transparent bg-[var(--plate-amber)] text-[#101a33]" : "border-[var(--plate-line)] bg-[#101b38]/70 text-[var(--plate-ink)]"}`}>
-                    {timer.phase === "focus" ? (timer.running ? "正在深度专注" : "准备开始专注") : <><Coffee size={13} /> 休息放松眼睛</>}
-                  </span>
-                  <div className="mt-3 text-[var(--plate-ink)]">
-                    <FocusTimerReadout size="hero" />
-                  </div>
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--plate-muted)]">
-                    {timer.subject} · {timer.phase === "focus" ? "FOCUS" : "REST"}
+            <div className="px-4 py-8 text-center sm:px-6 sm:py-10">
+              <p className="text-sm font-medium text-ink-2">{timer.phase === "focus" ? "专注倒计时" : "休息倒计时"}</p>
+              <div className="mt-3 text-ink" aria-live="off">
+                <FocusTimerReadout size="hero" />
+              </div>
+
+              <div className="mx-auto mt-7 max-w-lg text-left">
+                <div className="mb-2 flex items-center justify-between text-xs text-ink-2 tabular">
+                  <span>已完成 {Math.min(100, Math.max(0, Math.round(progress)))}%</span>
+                  <span>总时长 {Math.round(timer.durationSeconds / 60)} 分钟</span>
+                </div>
+                <ProgressBar value={progress} label="当前阶段完成进度" />
+              </div>
+
+              <div className="mx-auto mt-6 max-w-lg border-t border-line pt-4 text-sm text-ink-2">
+                {boundTask ? (
+                  <p className="line-clamp-2">
+                    <span className="text-ink-3">关联任务：</span>
+                    <span className="font-medium text-ink">{boundTask.title}</span>
                   </p>
-                </div>
-              </div>
-
-              <p className="mt-4 max-w-md truncate text-sm text-[var(--plate-muted)]">
-                {boundTask ? boundTask.title : `${timer.subject} · 自由专注（可在右侧绑定具体任务）`}
-              </p>
-
-              <div className="mt-4 h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                <div className="h-full rounded-full bg-[var(--plate-accent)] transition-[width] duration-300" style={{ width: `${Math.min(100, progress)}%` }} />
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                <button type="button" className="btn btn-paper min-h-[50px] min-w-[136px] text-base" onClick={() => timerStore.toggle()}>
-                  {timer.running ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
-                  {timer.running ? "暂停一下" : timer.remainingSeconds < timer.durationSeconds ? "继续专注" : "开始专注"}
-                </button>
-                <button type="button" className="btn btn-plate min-h-[50px]" onClick={() => timerStore.reset()} aria-label="重置当前计时">
-                  <ArrowCounterClockwise size={18} /> 重置
-                </button>
-                <button type="button" className="btn btn-plate min-h-[50px]" onClick={() => timerStore.skipPhase()} title="切换到下一阶段">
-                  <SkipForward size={18} /> {timer.phase === "focus" ? "去休息" : "回专注"}
-                </button>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--plate-muted)]">
-                {timer.phase === "focus" && timer.running ? (
-                  <button type="button" className="inline-flex min-h-[36px] items-center gap-1 underline decoration-[var(--plate-line)] underline-offset-4 hover:text-white" onClick={() => timerStore.finishEarly()}>
-                    <Stop size={13} /> 提前结束并记录已专注时长
-                  </button>
-                ) : null}
-                <button type="button" className="inline-flex min-h-[36px] items-center gap-1 underline decoration-[var(--plate-line)] underline-offset-4 hover:text-white" onClick={() => setImmersive(true)}>
-                  <CornersOut size={14} /> 全屏沉浸（空格暂停 / ESC 退出）
-                </button>
+                ) : (
+                  <p>当前记录到「{timer.subject}」科目，未关联具体任务</p>
+                )}
               </div>
             </div>
-          </div>
 
-          {/* Ambient sound + custom duration — open instrument strip */}
-          <div className="editorial-block mt-6 flex flex-col justify-between gap-4 !py-4 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="button" className={`btn ${noiseOn ? "btn-primary" : "btn-outline"}`} onClick={toggleNoise} aria-pressed={noiseOn}>
-                <MusicNotes size={17} /> {noiseOn ? "雨声背景已开" : "开启雨声白噪音"}
+            <div className="flex flex-wrap items-center gap-2 border-t border-line bg-[var(--surface)] px-4 py-4 sm:px-6">
+              <button type="button" className="btn btn-primary min-h-[44px] px-5" onClick={() => timerStore.toggle()}>
+                {timer.running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+                {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
               </button>
-              {noiseOn ? (
-                <div className="flex items-center gap-3">
-                  <span className="flex h-4 items-end gap-[2px]" aria-hidden="true">
-                    {[0, 1, 2, 3].map((bar) => (
-                      <span key={bar} className="eq-bar h-4 w-[2px] bg-brand" style={{ animationDelay: `${bar * 140}ms` }} />
-                    ))}
-                  </span>
-                  <label className="flex items-center gap-2 text-xs text-ink-3">
-                    <span className="sr-only">白噪音音量</span>
-                    <input type="range" min={0} max={1} step={0.05} value={noiseVolume} onChange={(e) => setNoiseVolume(Number(e.target.value))} className="w-24" />
-                  </label>
+              <button type="button" className="btn btn-outline" onClick={() => timerStore.reset()} aria-label="重置当前计时">
+                <Restart size={16} aria-hidden="true" /> 重置
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => timerStore.skipPhase()}>
+                <SkipForward size={16} aria-hidden="true" /> {timer.phase === "focus" ? "跳过专注去休息" : "结束休息"}
+              </button>
+              {canFinishEarly ? (
+                <button type="button" className="btn btn-ghost" onClick={() => timerStore.finishEarly()}>
+                  <Stop size={16} aria-hidden="true" /> 结束并记录时长
+                </button>
+              ) : null}
+              <span className="ml-auto hidden text-xs text-ink-3 lg:inline">快捷键：空格 开始 / 暂停</span>
+            </div>
+          </section>
+
+          <section className="section-block" aria-label="计时偏好">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+              <div>
+                <h3 className="text-sm font-semibold text-ink">背景雨声</h3>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button type="button" className="btn btn-outline" onClick={toggleNoise} aria-pressed={noiseOn}>
+                    {noiseOn ? <VolumeUp size={16} aria-hidden="true" /> : <Music size={16} aria-hidden="true" />}
+                    {noiseOn ? "关闭雨声" : "开启雨声"}
+                  </button>
+                  {noiseOn ? (
+                    <label className="flex flex-1 items-center gap-2 text-xs text-ink-2">
+                      <span>音量</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={noiseVolume}
+                        onChange={(e) => setNoiseVolume(Number(e.target.value))}
+                        className="min-w-0 flex-1"
+                        aria-label="雨声音量"
+                      />
+                    </label>
+                  ) : null}
                 </div>
-              ) : (
-                <span className="text-xs text-ink-3">本地 Web Audio 合成，无需联网</span>
-              )}
+              </div>
+
+              <form onSubmit={applyCustomDuration} noValidate>
+                <label htmlFor="custom-focus-min" className="label">自定义专注时长（分钟）</label>
+                <div className="flex items-start gap-2">
+                  <div className="flex-1">
+                    <input
+                      id="custom-focus-min"
+                      type="number"
+                      min={5}
+                      max={120}
+                      value={customMinutes}
+                      aria-invalid={Boolean(customError)}
+                      aria-describedby={customError ? "custom-focus-error" : undefined}
+                      onChange={(e) => {
+                        setCustomMinutes(e.target.value);
+                        if (customError) setCustomError("");
+                      }}
+                      className={`input tabular ${customError ? "input-error" : ""}`}
+                    />
+                    {customError ? <p id="custom-focus-error" className="error-text">{customError}</p> : null}
+                  </div>
+                  <button type="submit" className="btn btn-outline shrink-0">应用</button>
+                </div>
+                {!customError ? <p className="field-hint">可设置 5–120 分钟</p> : null}
+              </form>
             </div>
-            <form className="flex items-center gap-2" onSubmit={(e) => {
-              e.preventDefault();
-              timerStore.setCustomMinutes(customMinutes);
-            }}>
-              <label htmlFor="custom-focus-min" className="shrink-0 whitespace-nowrap text-xs text-ink-3">自定义分钟</label>
-              <input id="custom-focus-min" type="number" min={5} max={120} value={customMinutes} onChange={(e) => setCustomMinutes(Number(e.target.value))} className="input tabular !w-20 text-center" />
-              <button type="submit" className="btn btn-outline text-xs">设定</button>
-            </form>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <div className="space-y-7 lg:col-span-5">
-          <section className="editorial-block" aria-labelledby="bind-target-title">
-            <div className="editorial-block-head">
-              <h3 id="bind-target-title" className="font-display text-2xl font-semibold text-ink">绑定当前专注目标</h3>
-              {timer.completedCount > 0 ? <span className="chip bg-brand-soft text-brand">本次已 {timer.completedCount} 段</span> : null}
+        <div className="space-y-6 xl:col-span-5">
+          <section className="section-block" aria-labelledby="bind-target-title">
+            <div className="section-head">
+              <h2 id="bind-target-title" className="section-title">专注目标</h2>
+              {timer.completedCount > 0 ? <Tag tone="blue">本次已完成 {timer.completedCount} 段</Tag> : null}
             </div>
 
-            <div className="pt-4">
-              <label htmlFor="timer-task-select" className="label">关联任务（完成后自动累积番茄数）</label>
-              <select
-                id="timer-task-select"
-                className="input select"
-                value={timer.taskId ?? ""}
-                onChange={(e) => {
-                  const id = e.target.value || null;
-                  const task = state.tasks.find((t) => t.id === id);
-                  timerStore.bindTarget(id, task?.subject ?? timer.subject);
-                }}
-              >
-                <option value="">不绑定任务 · 仅记录科目</option>
-                {openTasks.map((task) => <option key={task.id} value={task.id}>{task.subject}｜{task.title}</option>)}
-              </select>
+            <label htmlFor="timer-task-select" className="label">关联任务</label>
+            <select
+              id="timer-task-select"
+              className="input select"
+              value={timer.taskId ?? ""}
+              onChange={(e) => {
+                const id = e.target.value || null;
+                const task = state.tasks.find((t) => t.id === id);
+                timerStore.bindTarget(id, task?.subject ?? timer.subject);
+              }}
+            >
+              <option value="">不关联任务，仅记录科目</option>
+              {openTasks.map((task) => <option key={task.id} value={task.id}>{task.subject} · {task.title}</option>)}
+            </select>
+            <p className="field-hint">关联任务完成专注后，会自动累计该任务的已完成番茄数。</p>
 
-              <span className="label mt-5">当前科目 · SUBJECT INDEX</span>
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
+            <fieldset className="mt-5 border-0 p-0">
+              <legend className="label">科目</legend>
+              <div className="switcher-grid" role="group" aria-label="选择专注科目">
                 {SUBJECTS.map((item) => (
                   <button
                     key={item}
                     type="button"
-                    className={`btn px-2 text-xs ${timer.subject === item ? "btn-primary" : "btn-outline"}`}
+                    className="switcher-btn"
+                    data-active={timer.subject === item}
                     onClick={() => timerStore.bindTarget(timer.taskId, item as Subject)}
                     aria-pressed={timer.subject === item}
                   >
@@ -286,36 +302,38 @@ export function FocusView() {
                   </button>
                 ))}
               </div>
+            </fieldset>
 
-              {boundTask ? (
-                <div className="mt-5 rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display text-lg font-semibold leading-snug text-ink">{boundTask.title}</p>
-                    <Check size={17} className="mt-0.5 shrink-0 text-brand" />
-                  </div>
-                  {boundTask.notes ? <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{boundTask.notes}</p> : null}
-                  <button type="button" className="btn btn-ghost mt-2 min-h-[36px] px-0 text-xs text-brand hover:bg-transparent" onClick={() => setEditingTask(boundTask)}>查看 / 编辑任务详情 →</button>
-                </div>
-              ) : null}
-            </div>
+            {boundTask ? (
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="text-xs font-medium text-ink-3">当前任务</p>
+                <p className="mt-1.5 text-base font-semibold leading-6 text-ink">{boundTask.title}</p>
+                {boundTask.notes ? <p className="mt-1.5 text-sm leading-6 text-ink-2">{boundTask.notes}</p> : null}
+                <button type="button" className="btn btn-ghost -ml-3 mt-2 px-3 text-xs" onClick={() => setEditingTask(boundTask)}>
+                  编辑任务详情
+                </button>
+              </div>
+            ) : null}
           </section>
 
-          <section className="editorial-block" aria-labelledby="today-sessions-title">
-            <div className="editorial-block-head">
-              <h3 id="today-sessions-title" className="font-display text-2xl font-semibold text-ink">今日专注记录</h3>
-              <span className="font-mono text-xs text-ink-3 tabular">Σ {todaySessions.reduce((sum, s) => sum + s.minutes, 0)} MIN</span>
+          <section className="section-block" aria-labelledby="today-sessions-title">
+            <div className="section-head">
+              <h2 id="today-sessions-title" className="section-title">今日专注记录</h2>
+              <span className="text-xs text-ink-2 tabular">共 {todayMinutes} 分钟</span>
             </div>
             {todaySessions.length === 0 ? (
-              <p className="py-8 text-sm leading-relaxed text-ink-3">还没有完成专注段。点击「开始专注」，完成后这里会记下第一笔观测数据。</p>
+              <EmptyState title="今天还没有专注记录" description="完成至少 1 分钟专注后，记录会自动出现在这里。" />
             ) : (
-              <ul className="hairline-divide max-h-[260px] overflow-y-auto">
-                {todaySessions.map((session, index) => (
-                  <li key={session.id} className="flex items-center justify-between gap-3 py-3 text-xs">
-                    <span className="flex items-center gap-3 font-medium text-ink">
-                      <span className="font-mono text-[10px] text-ink-3">{String(index + 1).padStart(2, "0")}</span>
-                      {session.subject} · {session.minutes} 分钟
-                    </span>
-                    <time className="font-mono text-ink-3 tabular">{new Date(session.completedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}</time>
+              <ul className="divide-y divide-line">
+                {todaySessions.map((session) => (
+                  <li key={session.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <div className="flex items-center gap-3">
+                      <SubjectBadge subject={session.subject} size="xs" />
+                      <span className="font-medium text-ink tabular">{session.minutes} 分钟</span>
+                    </div>
+                    <time className="font-mono text-xs text-ink-2 tabular" dateTime={session.completedAt}>
+                      {new Date(session.completedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}
+                    </time>
                   </li>
                 ))}
               </ul>
@@ -330,75 +348,113 @@ export function FocusView() {
 }
 
 function ImmersiveOverlay() {
-  const { timerStore, setImmersive, noiseOn, toggleNoise } = useStudy();
+  const { timerStore, setImmersive, noiseOn, toggleNoise, state } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setImmersive(false);
-    };
-    document.addEventListener("keydown", onKey);
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    containerRef.current?.querySelector<HTMLElement>("button")?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setImmersive(false);
+        return;
+      }
+      if (e.key === "Tab" && containerRef.current) {
+        const focusables = Array.from(containerRef.current.querySelectorAll<HTMLElement>("button:not([disabled])"));
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (first && last) {
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (e.code === "Space" && !target?.closest("button, a, input, textarea, select")) {
+        e.preventDefault();
+        timerStore.toggle();
+      }
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      previousFocus?.focus();
     };
-  }, [setImmersive]);
+  }, [setImmersive, timerStore]);
 
   if (typeof document === "undefined") return null;
 
+  const boundTask = state.tasks.find((task) => task.id === timer.taskId);
+  const progress = timer.durationSeconds > 0 ? ((timer.durationSeconds - timer.remainingSeconds) / timer.durationSeconds) * 100 : 0;
+
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden bg-[#070e20] px-6 text-center text-[var(--plate-ink)]"
+      ref={containerRef}
+      className="fixed inset-0 z-[90] flex flex-col bg-[#161616] text-[#f4f4f4]"
       role="dialog"
       aria-modal="true"
-      aria-label="全屏沉浸专注"
-      data-running={timer.running}
+      aria-label="全屏专注计时"
     >
-      <div className="meridian-grid pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
-      <svg
-        viewBox="0 0 800 800"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[min(94vw,760px)] w-[min(94vw,760px)] -translate-x-1/2 -translate-y-1/2 text-[var(--plate-muted)] opacity-25"
-        aria-hidden="true"
-      >
-        <g className="orbit-spin">
-          <circle cx="400" cy="400" r="370" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 10" />
-          <TickMarks cx={400} cy={400} radius={360} count={180} majorEvery={15} majorLength={18} minorLength={7} />
-          <ellipse cx="400" cy="400" rx="360" ry="140" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(-22 400 400)" />
-        </g>
-        <g className="orbit-spin-fast">
-          <circle cx="400" cy="400" r="310" fill="none" stroke="var(--plate-accent)" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="2 12" />
-        </g>
-      </svg>
-
-      <div className="pointer-events-none absolute left-6 top-6 hidden font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--plate-muted)] sm:block">
-        POSITION · 深度观测 / {timer.subject}
+      <div className="flex min-h-14 items-center justify-between border-b border-[#393939] px-4 sm:px-6">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="font-medium">笃学专注计时</span>
+          <span className="border border-[#525252] px-2 py-0.5 text-xs text-[#c6c6c6]">{timer.subject}</span>
+        </div>
+        <button
+          type="button"
+          className="btn border border-[#525252] bg-transparent text-[#f4f4f4] hover:bg-[#353535]"
+          onClick={() => setImmersive(false)}
+        >
+          <Minimize size={16} aria-hidden="true" /> 退出全屏 <kbd className="kbd text-[#c6c6c6]">ESC</kbd>
+        </button>
       </div>
-      <button type="button" className="btn btn-plate absolute right-5 top-5 z-20 sm:right-8 sm:top-8" onClick={() => setImmersive(false)}>
-        <CornersIn size={16} /> 退出沉浸 <kbd className="border border-[var(--plate-line)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--plate-muted)]">ESC</kbd>
-      </button>
 
-      <div className="relative z-10 flex flex-col items-center">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-[var(--plate-amber)]">{timer.phase === "focus" ? "DEEP WORK · 勿扰观测中" : "TAKE A BREATH · 休息校准"}</p>
-        <p className="mt-6 font-display text-2xl text-[var(--plate-muted)]">{timer.subject}</p>
-        <div className="mt-4">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+        <p className="text-sm font-medium text-[#78a9ff]">
+          {timer.phase === "rest" ? "休息时间" : timer.running ? "专注进行中" : "计时已暂停"}
+        </p>
+        <div className="mt-6 text-[#f4f4f4]">
           <FocusTimerReadout size="immersive" />
         </div>
-        <p className="mt-8 max-w-md font-display text-xl text-[var(--plate-muted)] sm:text-2xl">一次只做眼前这一件事。其余的，25 分钟以后再说。</p>
+
+        <div className="mt-10 w-full max-w-xl">
+          <div className="progress-track !bg-[#393939]">
+            <div className="progress-fill" style={{ transform: `scaleX(${Math.min(100, Math.max(0, progress)) / 100})` }} />
+          </div>
+        </div>
+
+        {boundTask ? <p className="mt-6 max-w-xl text-pretty text-base text-[#c6c6c6] sm:text-lg">{boundTask.title}</p> : null}
+
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <button type="button" className="btn btn-paper min-h-[50px] px-8 text-base" onClick={() => timerStore.toggle()}>
-            {timer.running ? <Pause size={19} weight="fill" /> : <Play size={19} weight="fill" />}
-            {timer.running ? "暂停" : "开始"}
+          <button type="button" className="btn btn-primary min-h-[48px] px-8 text-base" onClick={() => timerStore.toggle()}>
+            {timer.running ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+            {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
           </button>
-          <button type="button" className="btn btn-plate min-h-[50px]" onClick={toggleNoise} aria-pressed={noiseOn}>
-            <MusicNotes size={17} /> {noiseOn ? "关闭雨声" : "雨声白噪音"}
+          <button
+            type="button"
+            className="btn border border-[#525252] bg-transparent text-[#f4f4f4] hover:bg-[#353535]"
+            onClick={toggleNoise}
+            aria-pressed={noiseOn}
+          >
+            <Music size={18} aria-hidden="true" /> {noiseOn ? "关闭雨声" : "开启雨声"}
           </button>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-6 right-6 hidden items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--plate-muted)] sm:flex">
-        <span>DAXUE MERIDIAN ALMANAC</span>
-        <span>{timer.running ? "STATUS · RUNNING" : "STATUS · STANDBY"}</span>
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#393939] px-6 py-4 text-xs text-[#a8a8a8] sm:justify-between">
+        <span>空格 开始或暂停 · ESC 退出全屏</span>
+        <span>切换页面后计时仍会继续</span>
       </div>
     </div>,
     document.body,

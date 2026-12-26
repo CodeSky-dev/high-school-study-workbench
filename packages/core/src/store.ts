@@ -423,7 +423,7 @@ export class StudyStore {
       this.replaceState(direct.data);
       return;
     }
-    throw new Error("文件格式不正确，请选择由笃学 Desk 导出的 JSON 备份文件");
+    throw new Error("备份文件格式不正确，请选择由笃学导出的 JSON 文件");
   }
 }
 

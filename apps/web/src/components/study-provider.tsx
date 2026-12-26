@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { CheckmarkFilled, Close } from "@carbon/icons-react";
 import {
   getBrowserStore,
 } from "./store-client";
@@ -126,7 +127,7 @@ export function StudyProvider({
   const syncNow = useCallback(async () => {
     if (!cloudEnabled) {
       setSyncStatus("local");
-      notifyToast("本地模式：配置 Clerk 与 Neon 后即可开启云端同步");
+      notifyToast("当前数据已自动保存在本机浏览器");
       return;
     }
     setSyncStatus("syncing");
@@ -327,19 +328,26 @@ export function StudyProvider({
     <StudyContext.Provider value={value}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-2 focus:font-semibold focus:text-[var(--on-brand)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white"
       >
         跳到主要内容
       </a>
       {children}
-      <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed bottom-20 right-4 z-[70] flex max-w-[calc(100vw-2rem)] flex-col gap-2 md:bottom-6">
+      <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed bottom-20 right-4 z-[80] flex flex-col items-end gap-2 lg:bottom-6">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className="toast-slip toast-enter pointer-events-auto px-4 py-3 text-sm"
-          >
-            <span className="mr-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--plate-amber)]">NOTE</span>
-            {toast.message}
+          <div key={toast.id} role="status" className="toast-item toast-enter pointer-events-auto">
+            <span className="flex min-w-0 items-center gap-2.5">
+              <CheckmarkFilled size={18} className="shrink-0 text-success" aria-hidden="true" />
+              <span className="min-w-0 break-words">{toast.message}</span>
+            </span>
+            <button
+              type="button"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink-2 hover:bg-surface-hover hover:text-ink"
+              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
+              aria-label="关闭通知"
+            >
+              <Close size={16} aria-hidden="true" />
+            </button>
           </div>
         ))}
       </div>

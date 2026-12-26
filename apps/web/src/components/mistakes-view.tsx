@@ -1,18 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, CaretDown, CheckCircle, MagnifyingGlass, PencilSimple, Plus } from "@phosphor-icons/react";
+import { Add, Book, ChevronRight, Close, Edit, Notebook, Search } from "@carbon/icons-react";
 import {
   MASTERY_META,
   REASON_META,
   SUBJECTS,
   formatDueLabel,
+  formatShortDate,
   getDueMistakes,
   toDateKey,
   type Subject,
 } from "@study/core";
 import { useStudy } from "./study-provider";
-import { Modal, SubjectBadge } from "./ui";
+import { EmptyState, Modal, PageHeader, SubjectBadge, Tag } from "./ui";
 import { DeleteButton } from "./ui-delete";
 
 export function MistakesView() {
@@ -45,176 +46,276 @@ export function MistakesView() {
   }, [state.mistakes, subject, mastery, onlyDue, query, todayKey]);
 
   const detail = state.mistakes.find((m) => m.id === detailItem) ?? null;
+  const hasFilters = subject !== "all" || mastery !== "all" || onlyDue || query.trim() !== "";
+
+  const clearFilters = () => {
+    setSubject("all");
+    setMastery("all");
+    setOnlyDue(false);
+    setQuery("");
+  };
 
   return (
-    <div className="space-y-7 view-enter">
-      <div className="flex flex-col justify-between gap-4 border-b border-line-strong pb-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="kicker text-accent">ERRATA CATALOGUE · 勘误总目</p>
-          <h2 className="mt-2 text-balance font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">把每一次失误，修订成定论。</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">错题不是收藏夹，而是需要按期见面的旧问题。建议用「重来 / 困难 / 掌握 / 熟练」诚实自评。</p>
-        </div>
-        <button type="button" className="btn btn-primary self-start sm:self-auto" onClick={() => setEditingMistake(null)}>
-          <Plus size={16} weight="bold" /> 录入错题
-        </button>
-      </div>
-
-      <section className="editorial-block" aria-label="错题掌握度分布">
-        <div className="editorial-block-head">
-          <div>
-            <h3 className="font-display text-2xl font-semibold text-ink">掌握度进度</h3>
-            <p className="mt-0.5 text-xs text-ink-3">共收录 {state.mistakes.length} 道错题 · 其中 {state.mistakes.filter((m) => m.mastery < 3).length} 道仍在复习循环中</p>
-          </div>
-          {dueList.length > 0 ? (
-            <button type="button" className="btn btn-primary" onClick={() => dueList[0] && setReviewingMistake(dueList[0])}>
-              <BookOpen size={16} /> 开始今日复习（{dueList.length}）
+    <div className="view-enter space-y-6">
+      <PageHeader
+        title="错题本"
+        meta={`共收录 ${state.mistakes.length} 道错题 · 今天到期 ${dueList.length} 道`}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={dueList.length === 0}
+              onClick={() => dueList[0] && setReviewingMistake(dueList[0])}
+            >
+              <Notebook size={16} aria-hidden="true" /> 开始复习{dueList.length > 0 ? `（${dueList.length}）` : ""}
             </button>
-          ) : (
-            <span className="chip border border-brand/30 bg-brand-soft text-brand"><CheckCircle size={14} /> 今日复习已清零</span>
+            <button type="button" className="btn btn-primary" onClick={() => setEditingMistake(null)}>
+              <Add size={16} aria-hidden="true" /> 录入错题
+            </button>
+          </>
+        }
+      />
+
+      <section className="section-block" aria-labelledby="mastery-dist-title">
+        <div className="section-head">
+          <h2 id="mastery-dist-title" className="section-title">掌握度分布</h2>
+          <span className="text-xs text-ink-2">点击阶段可筛选下方列表</span>
+        </div>
+
+        <div
+          className="flex h-3 w-full bg-[var(--surface-muted)]"
+          role="img"
+          aria-label={`掌握度分布：未掌握 ${stageCounts[0]} 道，待巩固 ${stageCounts[1]} 道，基本掌握 ${stageCounts[2]} 道，已掌握 ${stageCounts[3]} 道`}
+        >
+          {stageCounts.map((count, i) =>
+            count > 0 ? (
+              <div key={i} style={{ width: `${(count / total) * 100}%` }} className={`mastery-${i}`} />
+            ) : null,
           )}
         </div>
 
-        <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-cream" role="img" aria-label={`掌握度分布：未掌握 ${stageCounts[0]}，有点模糊 ${stageCounts[1]}，基本掌握 ${stageCounts[2]}，已攻克 ${stageCounts[3]}`}>
-          {stageCounts.map((count, i) => (
-            <div
-              key={i}
-              style={{ width: `${(count / total) * 100}%` }}
-              className={["bg-accent", "bg-brand/85", "bg-brand/55", "bg-brand/30"][i]}
-            />
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4 sm:gap-x-6">
-          {MASTERY_META.map((label, level) => (
-            <button
-              key={label}
-              type="button"
-              className={`rounded-2xl border px-3.5 py-3 text-left transition ${mastery === level ? "border-brand bg-brand-soft/65" : "border-line bg-paper hover:border-line-strong hover:bg-surface-muted/50"}`}
-              onClick={() => setMastery(mastery === level ? "all" : level)}
-              aria-pressed={mastery === level}
-            >
-              <span className="block text-xs text-ink-2">{label}</span>
-              <span className="serif-num mt-1 block text-4xl leading-none text-ink tabular">{stageCounts[level]}</span>
-            </button>
-          ))}
+        <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-[var(--line)] sm:grid-cols-4">
+          {MASTERY_META.map((label, level) => {
+            const active = mastery === level;
+            const pct = state.mistakes.length === 0 ? 0 : Math.round((stageCounts[level]! / state.mistakes.length) * 100);
+            return (
+              <button
+                key={label}
+                type="button"
+                className={`p-3.5 text-left transition-colors sm:p-4 ${active ? "bg-[var(--brand-soft)]" : "bg-[var(--surface-elevated)] hover:bg-surface-hover"}`}
+                style={active ? { boxShadow: "inset 0 0 0 2px var(--brand)" } : undefined}
+                onClick={() => setMastery(active ? "all" : level)}
+                aria-pressed={active}
+              >
+                <span className={`flex items-center gap-2 text-xs font-medium ${active ? "text-brand-ink" : "text-ink-2"}`}>
+                  <span className={`mastery-${level} h-2.5 w-2.5 shrink-0`} aria-hidden="true" />
+                  {label}
+                </span>
+                <span className="mt-2 flex items-baseline gap-2">
+                  <span className="data-num text-3xl text-ink">{stageCounts[level]}</span>
+                  <span className="text-xs text-ink-3 tabular">{pct}%</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      <div className="panel flex flex-col gap-3 p-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-wrap items-center gap-0.5">
-          <button type="button" data-active={subject === "all"} className="tab-link !min-h-[38px] !px-2.5 !text-xs" onClick={() => setSubject("all")}>全部</button>
+      <div>
+        <div className="tab-list" role="group" aria-label="按科目筛选错题">
+          <button type="button" data-active={subject === "all"} className="tab-link" onClick={() => setSubject("all")}>全部科目</button>
           {SUBJECTS.map((item) => (
-            <button key={item} type="button" data-active={subject === item} className="tab-link !min-h-[38px] !px-2.5 !text-xs" onClick={() => setSubject(item)}>{item}</button>
+            <button
+              key={item}
+              type="button"
+              data-active={subject === item}
+              className="tab-link"
+              onClick={() => setSubject(item)}
+            >
+              {item}
+            </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-paper px-4 text-xs font-medium text-ink">
-            <input type="checkbox" className="checkbox !h-[18px] !w-[18px]" checked={onlyDue} onChange={(e) => setOnlyDue(e.target.checked)} />
-            只看今天到期
-          </label>
-          <div className="relative flex-1 sm:flex-none">
-            <MagnifyingGlass size={15} className="pointer-events-none absolute left-3 top-3.5 text-ink-3" />
-            <input className="input pl-8 sm:w-52" placeholder="搜索考点或标签…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="搜索错题" />
+
+        <div className="panel border-t-0 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="flex min-h-[44px] w-fit cursor-pointer items-center gap-3 text-sm text-ink">
+              <input type="checkbox" className="checkbox" checked={onlyDue} onChange={(e) => setOnlyDue(e.target.checked)} />
+              只看今天到期
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative flex-1 sm:w-64 sm:flex-none">
+                <label htmlFor="mistake-search" className="sr-only">搜索错题</label>
+                <Search size={16} className="pointer-events-none absolute left-3 top-3 text-ink-2" aria-hidden="true" />
+                <input
+                  id="mistake-search"
+                  className={`input pl-9 ${query ? "pr-10" : ""}`}
+                  placeholder="搜索考点、来源或标签"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-ink-2 hover:text-ink"
+                    onClick={() => setQuery("")}
+                    aria-label="清空搜索关键词"
+                  >
+                    <Close size={16} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+              {hasFilters ? (
+                <button type="button" className="btn btn-ghost text-xs" onClick={clearFilters}>重置筛选</button>
+              ) : null}
+            </div>
           </div>
+          <p className="mt-3 text-xs text-ink-3">当前显示 {filtered.length} 道错题</p>
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="panel py-16 text-center">
-          <BookOpen size={34} className="mx-auto text-ink-3" weight="light" />
-          <h3 className="mt-3 font-display text-2xl font-semibold text-ink">没有符合条件的错题</h3>
-          <p className="mt-1 text-sm text-ink-3">调整筛选条件，或录入一道今天弄错/蒙对的题。</p>
+        <div className="panel">
+          <EmptyState
+            icon={<Book size={24} />}
+            title={hasFilters ? "没有符合条件的错题" : "错题本还是空的"}
+            description={hasFilters ? "调整或清除筛选条件后再查看。" : "录入做错的题目与错因，系统会按掌握程度安排复习日期。"}
+            action={
+              <div className="flex flex-wrap gap-2">
+                {hasFilters ? <button type="button" className="btn btn-outline" onClick={clearFilters}>清除筛选条件</button> : null}
+                <button type="button" className="btn btn-primary" onClick={() => setEditingMistake(null)}><Add size={16} /> 录入错题</button>
+              </div>
+            }
+          />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item, index) => {
-            const due = formatDueLabel(item.nextReviewDate, todayKey);
-            return (
-              <article key={item.id} className="panel group flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md">
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-ink-3">
-                  <span>ERRATUM NO. {String(index + 1).padStart(3, "0")}</span>
-                  <span className={due.overdue && item.mastery !== 3 ? "font-semibold text-accent" : "text-ink-3"}>
-                    {item.mastery === 3 ? "✓ 已毕业" : `复习 · ${due.label}`}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <SubjectBadge subject={item.subject} />
-                  <span className="chip border border-line bg-surface text-ink-2">{REASON_META[item.reason]}</span>
-                </div>
-
-                <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-ink transition-colors group-hover:text-brand">{item.title}</h3>
-                {item.source ? <p className="mt-1 font-mono text-[11px] text-ink-3">{item.source}</p> : null}
-                <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-ink-2">{item.question || item.solution || "打开查看解析与思路备注。"}</p>
-
-                {item.tags.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {item.tags.map((tag) => <span key={tag} className="rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-3">#{tag}</span>)}
+        <section className="panel overflow-hidden" aria-label="错题列表">
+          <div className="hidden border-b border-line bg-[var(--surface-muted)] px-5 py-3 text-xs font-semibold text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:gap-4">
+            <span>题目与来源</span>
+            <span>科目与错因</span>
+            <span>复习安排</span>
+            <span>操作</span>
+          </div>
+          <div className="divide-y divide-line">
+            {filtered.map((item) => {
+              const due = formatDueLabel(item.nextReviewDate, todayKey);
+              return (
+                <article
+                  key={item.id}
+                  className="grid min-w-0 grid-cols-1 items-start gap-3 px-4 py-4 transition-colors hover:bg-surface md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:items-center xl:gap-4 xl:px-5"
+                >
+                  <div className="min-w-0 md:col-span-2 xl:col-span-1">
+                    <button
+                      type="button"
+                      className="text-left text-[15px] font-semibold leading-6 text-ink underline decoration-transparent underline-offset-4 hover:text-brand-ink hover:decoration-current"
+                      onClick={() => setDetailItem(item.id)}
+                    >
+                      {item.title}
+                    </button>
+                    {item.source ? <p className="mt-1 text-xs text-ink-3">来源：{item.source}</p> : null}
+                    {item.tags.length > 0 ? (
+                      <p className="mt-1.5 text-xs text-ink-3">标签：{item.tags.join(" / ")}</p>
+                    ) : null}
                   </div>
-                ) : null}
 
-                <div className="mt-auto pt-4">
-                  <div className="flex items-center justify-between border-t border-line pt-3 text-xs">
-                    <span className="text-ink-3">{MASTERY_META[item.mastery]}</span>
-                    <span className="flex items-center gap-1" aria-label={`掌握度 ${item.mastery}/3`}>
-                      {[0, 1, 2].map((i) => (
-                        <span key={i} className={`h-1.5 w-6 rounded-full ${i < item.mastery ? "bg-brand" : "bg-line"}`} />
-                      ))}
-                    </span>
+                  <div>
+                    <SubjectBadge subject={item.subject} size="xs" />
+                    <p className="mt-1.5 text-xs text-ink-2">{REASON_META[item.reason]}</p>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1">
-                    <div className="flex items-center gap-1">
-                      {item.mastery < 3 ? (
-                        <button type="button" className="btn btn-outline min-h-[38px] px-3 text-xs" onClick={() => setReviewingMistake(item)}>立即复习</button>
-                      ) : null}
-                      <button type="button" className="btn btn-ghost min-h-[38px] px-2.5 text-xs" onClick={() => setDetailItem(item.id)}>
-                        详情 <CaretDown size={13} />
+
+                  <div>
+                    {item.mastery === 3 ? (
+                      <Tag tone="green">已掌握</Tag>
+                    ) : (
+                      <p className={`text-sm font-medium ${due.overdue ? "text-danger" : "text-ink"}`}>
+                        {due.overdue ? due.label : due.label === "今天" ? "今天复习" : `${due.label} 复习`}
+                      </p>
+                    )}
+                    <p className="mt-1 text-xs text-ink-3 tabular">{formatShortDate(item.nextReviewDate)} · 第 {item.reviewCount} 次</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1 md:col-span-2 xl:col-span-1 xl:flex-nowrap">
+                    {item.mastery < 3 ? (
+                      <button type="button" className="btn btn-outline px-3 text-xs" onClick={() => setReviewingMistake(item)}>
+                        复习
                       </button>
-                    </div>
-                    <div className="flex items-center">
-                      <button type="button" className="btn btn-ghost min-h-[38px] min-w-[38px] p-1.5" onClick={() => setEditingMistake(item)} aria-label={`编辑错题：${item.title}`}>
-                        <PencilSimple size={15} />
-                      </button>
-                      <DeleteButton onDelete={() => store.deleteMistake(item.id)} label={`删除错题：${item.title}`} />
-                    </div>
+                    ) : null}
+                    <button type="button" className="btn btn-ghost px-2.5 text-xs" onClick={() => setDetailItem(item.id)}>
+                      详情 <ChevronRight size={14} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon text-ink-2"
+                      onClick={() => setEditingMistake(item)}
+                      aria-label={`编辑错题：${item.title}`}
+                      title="编辑错题"
+                    >
+                      <Edit size={16} aria-hidden="true" />
+                    </button>
+                    <DeleteButton onDelete={() => store.deleteMistake(item.id)} label={`删除错题：${item.title}`} />
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       )}
 
-      <Modal open={detail !== null} onClose={() => setDetailItem(null)} title={detail?.title ?? "错题详情"} subtitle={detail?.source} maxWidth="max-w-2xl">
+      <Modal open={detail !== null} onClose={() => setDetailItem(null)} title={detail?.title ?? "错题详情"} subtitle={detail?.source || undefined} maxWidth="max-w-2xl">
         {detail ? (
-          <div className="space-y-4">
+          <div>
             <div className="flex flex-wrap items-center gap-2">
               <SubjectBadge subject={detail.subject} />
-              <span className="chip border border-line bg-surface text-ink-2">{REASON_META[detail.reason]}</span>
-              <span className="chip bg-brand-soft text-brand">{MASTERY_META[detail.mastery]}</span>
+              <Tag tone="outline">{REASON_META[detail.reason]}</Tag>
+              <Tag tone="blue">{MASTERY_META[detail.mastery]}</Tag>
+              <span className="ml-auto text-xs text-ink-2">下次复习：{formatShortDate(detail.nextReviewDate)}</span>
             </div>
-            <section className="rounded-2xl border border-line bg-surface p-4">
-              <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-3">QUESTION · 题干 / 关键条件</h4>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{detail.question || "未填写题干，可点击右上角编辑补充。"}</p>
+
+            <section className="mt-5 border-t border-line pt-4">
+              <h3 className="text-sm font-semibold text-ink">题干与关键条件</h3>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-2">{detail.question || "未填写题干"}</p>
             </section>
-            <section className="rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
-              <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">ERRATUM · 正确思路与避坑提醒</h4>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{detail.solution || "尚未填写解析思路。"}</p>
+
+            <section className="mt-5 bg-[var(--surface)] p-4">
+              <h3 className="text-sm font-semibold text-brand-ink">正确思路与注意事项</h3>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{detail.solution || "未填写解析思路"}</p>
             </section>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-              <DeleteButton onDelete={() => {
-                store.deleteMistake(detail.id);
-                setDetailItem(null);
-              }} label={`删除错题：${detail.title}`} />
-              <div className="flex gap-2">
-                <button type="button" className="btn btn-outline" onClick={() => {
+
+            {detail.tags.length > 0 ? (
+              <p className="mt-4 text-xs text-ink-3">标签：{detail.tags.join(" / ")}</p>
+            ) : null}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+              <DeleteButton
+                onDelete={() => {
+                  store.deleteMistake(detail.id);
                   setDetailItem(null);
-                  setEditingMistake(detail);
-                }}>编辑笔记</button>
-                {detail.mastery < 3 ? (
-                  <button type="button" className="btn btn-primary" onClick={() => {
+                }}
+                label={`删除错题：${detail.title}`}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
                     setDetailItem(null);
-                    setReviewingMistake(detail);
-                  }}>复习这道题</button>
+                    setEditingMistake(detail);
+                  }}
+                >
+                  编辑错题
+                </button>
+                {detail.mastery < 3 ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setDetailItem(null);
+                      setReviewingMistake(detail);
+                    }}
+                  >
+                    复习这道题
+                  </button>
                 ) : null}
               </div>
             </div>

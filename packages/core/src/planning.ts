@@ -95,7 +95,7 @@ export function weeklyPlanToTasks(
         kind: plan.strategy === "sprint" ? "paper" : "review",
         dueDate: addDaysKey(weekly.weekStart, dueOffset),
         estimatedPomodoros,
-        notes: `${profileExamName}目标倒推 · 当前 ${item.currentScore} 分 → 目标 ${item.targetScore} 分。完成后记录最容易卡住的一个考点。`,
+        notes: `${profileExamName}周计划 · 当前 ${item.currentScore} 分，目标 ${item.targetScore} 分`,
       });
       remaining -= estimatedPomodoros;
       chunk += 1;

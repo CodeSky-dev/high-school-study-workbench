@@ -9,15 +9,15 @@ import type {
 } from "./schemas";
 
 export const SUBJECT_META: Record<Subject, { color: string; soft: string; label: string }> = {
-  语文: { color: "#c22e16", soft: "#fce5df", label: "语文" },
-  数学: { color: "#1d3fd1", soft: "#dfe6fc", label: "数学" },
-  英语: { color: "#0b6e8c", soft: "#dff1f7", label: "英语" },
-  物理: { color: "#6a3bb8", soft: "#ede5fb", label: "物理" },
-  化学: { color: "#a86400", soft: "#f9ecd4", label: "化学" },
-  生物: { color: "#2d7a4f", soft: "#e1f3e8", label: "生物" },
-  政治: { color: "#a8284e", soft: "#fbe3ea", label: "政治" },
-  历史: { color: "#7c4a2b", soft: "#f4e8e1", label: "历史" },
-  地理: { color: "#2f5b9e", soft: "#e3ecfa", label: "地理" },
+  语文: { color: "#da1e28", soft: "#fff1f1", label: "语文" },
+  数学: { color: "#0f62fe", soft: "#edf5ff", label: "数学" },
+  英语: { color: "#007d79", soft: "#d9fbfb", label: "英语" },
+  物理: { color: "#6929c4", soft: "#f6f2ff", label: "物理" },
+  化学: { color: "#eb6200", soft: "#fff2e8", label: "化学" },
+  生物: { color: "#198038", soft: "#defbe6", label: "生物" },
+  政治: { color: "#9f1853", soft: "#fff0f6", label: "政治" },
+  历史: { color: "#6f4e37", soft: "#f6efe9", label: "历史" },
+  地理: { color: "#3c4fe0", soft: "#eef0ff", label: "地理" },
 };
 
 export const REASON_ORDER: ErrorReason[] = ["concept", "reading", "calculation", "memory", "time", "method"];
@@ -186,7 +186,7 @@ export function getExamCountdownText(examDate: string, todayKey = toDateKey(new 
 }
 
 export const POMODORO_PRESETS = [
-  { id: "pomodoro", label: "经典番茄", focus: 25 * 60, rest: 5 * 60, mode: "pomodoro" as const },
-  { id: "long", label: "晚自习深潜", focus: 45 * 60, rest: 10 * 60, mode: "long" as const },
-  { id: "sprint", label: "碎片冲刺", focus: 15 * 60, rest: 3 * 60, mode: "custom" as const },
+  { id: "pomodoro", label: "标准专注", focus: 25 * 60, rest: 5 * 60, mode: "pomodoro" as const },
+  { id: "long", label: "长时专注", focus: 45 * 60, rest: 10 * 60, mode: "long" as const },
+  { id: "sprint", label: "短时专注", focus: 15 * 60, rest: 3 * 60, mode: "custom" as const },
 ] as const;

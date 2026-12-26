@@ -1,20 +1,20 @@
 "use client";
 
-import { PencilSimple, Play, Timer } from "@phosphor-icons/react";
+import { Edit, Play, WarningFilled } from "@carbon/icons-react";
 import { PRIORITY_META, TASK_KIND_META, formatDueLabel, toDateKey, type Task } from "@study/core";
 import { useStudy } from "./study-provider";
-import { SubjectBadge } from "./ui";
+import { SubjectBadge, Tag } from "./ui";
 import { DeleteButton } from "./ui-delete";
 
 export function PomodoroDots({ done, total }: { done: number; total: number }) {
   const count = Math.max(1, Math.min(8, total));
+  const completed = Math.min(done, count);
   return (
-    <span className="inline-flex items-center gap-1" title={`已完成 ${done}/${total} 个番茄`} aria-label={`已完成 ${done} / ${total} 个番茄`}>
+    <span className="inline-flex items-center gap-1" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className={`h-1.5 w-3.5 rounded-full ${i < done ? "bg-brand" : "bg-line/80"}`}
-          aria-hidden="true"
+          className={`h-2 w-3.5 ${i < completed ? "bg-[var(--brand)]" : "bg-[var(--line)]"}`}
         />
       ))}
     </span>
@@ -28,78 +28,72 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
 
   return (
     <div
-      className={`group relative flex items-start gap-3 transition-colors hover:bg-surface focus-within:bg-surface ${compact ? "py-3.5 pl-1 pr-1" : "px-4 py-4 sm:px-5"}`}
+      className={`group flex items-start gap-3 transition-colors duration-100 hover:bg-surface ${
+        compact ? "-mx-2 px-2 py-3.5" : "px-4 py-4 sm:px-5"
+      }`}
     >
-      <span
-        className={`pointer-events-none absolute bottom-3 left-0 top-3 w-[3px] origin-left scale-x-0 rounded-r-full bg-brand transition-transform duration-150 group-hover:scale-x-100 ${task.completed ? "hidden" : ""}`}
-        aria-hidden="true"
-      />
       <input
         type="checkbox"
-        className="checkbox mt-0.5"
+        className="checkbox mt-1"
         checked={task.completed}
         onChange={() => store.toggleTask(task.id)}
-        aria-label={`${task.completed ? "取消完成" : "完成任务"}：${task.title}`}
+        aria-label={`${task.completed ? "标记为未完成" : "完成任务"}：${task.title}`}
       />
+
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <SubjectBadge subject={task.subject} size="xs" />
-          <span
-            className={`font-mono text-[10px] font-semibold tracking-wider ${
-              task.priority === "high"
-                ? "bg-accent-soft px-1.5 py-0.5 text-accent"
-                : "border border-line px-1.5 py-0 text-ink-3"
-            }`}
-          >
-            {PRIORITY_META[task.priority].badge}
-          </span>
-          <span className="text-[11px] text-ink-3">{TASK_KIND_META[task.kind]}</span>
-          <span className={`font-mono text-[11px] ${due.overdue && !task.completed ? "font-semibold text-accent" : "text-ink-3"}`}>
-            / 截止 {task.completed ? "已完成" : due.label}
-          </span>
+          {task.priority === "high" && !task.completed ? (
+            <Tag tone="red">高优先级</Tag>
+          ) : (
+            <span className="text-xs text-ink-3">{PRIORITY_META[task.priority].label}</span>
+          )}
+          <span className="text-xs text-ink-3">{TASK_KIND_META[task.kind]}</span>
+          {task.completed ? (
+            <span className="text-xs text-ink-3">已完成</span>
+          ) : due.overdue ? (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger">
+              <WarningFilled size={13} aria-hidden="true" /> {due.label}
+            </span>
+          ) : (
+            <span className="text-xs text-ink-2">截止：{due.label}</span>
+          )}
         </div>
-        <p className={`mt-1.5 text-sm font-semibold leading-snug sm:text-[15px] ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
+
+        <p className={`mt-1.5 break-words text-[15px] font-semibold leading-6 ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
           {task.title}
         </p>
-        {!compact && task.notes ? <p className="mt-1 text-xs leading-relaxed text-ink-2">{task.notes}</p> : null}
-        <div className="mt-2 flex items-center gap-2">
+        {!compact && task.notes ? <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-ink-2">{task.notes}</p> : null}
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-2.5" aria-label={`已完成 ${task.completedPomodoros} / ${task.estimatedPomodoros} 个番茄`}>
           <PomodoroDots done={task.completedPomodoros} total={task.estimatedPomodoros} />
-          <span className="font-mono text-[11px] text-ink-3 tabular">{task.completedPomodoros}/{task.estimatedPomodoros}</span>
+          <span className="text-xs text-ink-3 tabular">{task.completedPomodoros} / {task.estimatedPomodoros} 个番茄</span>
         </div>
       </div>
 
-      {!task.completed ? (
-        <div className="flex shrink-0 items-center gap-0.5 sm:opacity-75 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+      <div className="flex shrink-0 items-center gap-0.5" aria-label="任务操作">
+        {!task.completed ? (
           <button
             type="button"
-            className="btn btn-ghost min-h-[44px] min-w-[38px] !p-1.5 text-brand hover:bg-brand-soft sm:min-h-[38px]"
+            className="btn btn-ghost btn-icon text-brand-ink"
             onClick={() => startFocusForTask(task)}
             aria-label={`开始专注：${task.title}`}
             title="开始专注"
           >
-            <Play size={16} weight="fill" />
+            <Play size={16} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost min-h-[44px] min-w-[38px] !p-1.5 sm:min-h-[38px]"
-            onClick={() => setEditingTask(task)}
-            aria-label={`编辑任务：${task.title}`}
-            title="编辑"
-          >
-            <PencilSimple size={16} />
-          </button>
-          {!compact ? <DeleteButton onDelete={() => store.deleteTask(task.id)} label={`删除任务：${task.title}`} /> : null}
-        </div>
-      ) : (
+        ) : null}
         <button
           type="button"
-          className="btn btn-ghost min-h-[40px] min-w-[38px] !p-1.5"
+          className="btn btn-ghost btn-icon text-ink-2 hover:text-ink"
           onClick={() => setEditingTask(task)}
           aria-label={`编辑任务：${task.title}`}
+          title="编辑任务"
         >
-          <Timer size={15} />
+          <Edit size={16} aria-hidden="true" />
         </button>
-      )}
+        {!compact ? <DeleteButton onDelete={() => store.deleteTask(task.id)} label={`删除任务：${task.title}`} /> : null}
+      </div>
     </div>
   );
 }

@@ -265,7 +265,7 @@ export function createSeedState(referenceDate: Date = new Date()): AppState {
       examName: "期末联考",
       examDate: addDaysKey(today, 42),
       dailyFocusGoalMinutes: 180,
-      motto: "把大目标拆成今天的一小节，做完它。",
+      motto: "",
     },
     tasks,
     mistakes,

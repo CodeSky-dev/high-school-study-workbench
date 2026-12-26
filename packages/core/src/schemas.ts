@@ -205,9 +205,9 @@ export type UpdateMistakeInput = z.input<typeof updateMistakeSchema>;
 export type FocusSessionInput = z.input<typeof focusSessionInputSchema>;
 
 export const PRIORITY_META: Record<Priority, { label: string; badge: string }> = {
-  high: { label: "高优先", badge: "P1" },
-  medium: { label: "中优先", badge: "P2" },
-  low: { label: "低优先", badge: "P3" },
+  high: { label: "高优先级", badge: "P1" },
+  medium: { label: "中优先级", badge: "P2" },
+  low: { label: "低优先级", badge: "P3" },
 };
 
 export const TASK_KIND_META: Record<TaskKind, string> = {
@@ -228,7 +228,7 @@ export const REASON_META: Record<ErrorReason, string> = {
   method: "思路卡点",
 };
 
-export const MASTERY_META = ["未掌握", "有点模糊", "基本掌握", "已攻克"] as const;
+export const MASTERY_META = ["未掌握", "待巩固", "基本掌握", "已掌握"] as const;
 
 export const PERIODS = [
   { id: "p1", label: "第 1 节", time: "08:00–08:45", group: "morning" },
