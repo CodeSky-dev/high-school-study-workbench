@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { zhCN } from "@clerk/localizations/zh-CN";
 import "@fontsource-variable/inter";
 import type { ReactNode } from "react";
 import { StudyCloudGate, StudyProvider } from "@/components/study-provider";
@@ -51,7 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {clerkEnabled ? (
-          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={clerkAppearance}>
+          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={clerkAppearance} localization={zhCN}>
             <StudyCloudGate serverCloudEnabled={cloudEnabled}>{children}</StudyCloudGate>
           </ClerkProvider>
         ) : (
