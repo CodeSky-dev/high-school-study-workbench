@@ -146,10 +146,15 @@ export class StudyStore {
     }
   }
 
-  private commit(updater: (prev: AppState) => AppState, broadcast = true, updatedAt?: string): AppState {
+  private commit(
+    updater: (prev: AppState, timestamp: string) => AppState,
+    broadcast = true,
+    updatedAt?: string,
+  ): AppState {
+    const timestamp = updatedAt ?? nextUpdatedAt(this.state.updatedAt);
     const next = appStateSchema.parse({
-      ...updater(this.state),
-      updatedAt: updatedAt ?? nextUpdatedAt(this.state.updatedAt),
+      ...updater(this.state, timestamp),
+      updatedAt: timestamp,
     });
     this.state = next;
     this.persist(next);
@@ -187,7 +192,9 @@ export class StudyStore {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
         const parsed = appStateSchema.safeParse(JSON.parse(event.newValue));
-        if (parsed.success) {
+        // A lagging tab may write an older snapshot to shared storage; never let
+        // it roll back state that was already updated in this tab.
+        if (parsed.success && isNewerIso(parsed.data.updatedAt, this.state.updatedAt)) {
           this.state = parsed.data;
           this.emit();
         }
@@ -200,7 +207,7 @@ export class StudyStore {
     const onMessage = (event: MessageEvent<SyncMessage>) => {
       if (event.data?.type !== "state" || event.data.source === this.instanceId) return;
       const parsed = appStateSchema.safeParse(event.data.state);
-      if (parsed.success) {
+      if (parsed.success && isNewerIso(parsed.data.updatedAt, this.state.updatedAt)) {
         this.state = parsed.data;
         this.persist(parsed.data);
         this.emit();
@@ -225,31 +232,33 @@ export class StudyStore {
 
   addTask(input: CreateTaskInput): AppState["tasks"][number] {
     const parsed = createTaskSchema.parse(input);
-    const timestamp = nowIso();
-    const task: AppState["tasks"][number] = {
-      ...parsed,
-      id: createId("task"),
-      completed: false,
-      completedPomodoros: 0,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-    this.commit((prev) => ({ ...prev, tasks: [task, ...prev.tasks] }));
+    let task!: AppState["tasks"][number];
+    this.commit((prev, timestamp) => {
+      task = {
+        ...parsed,
+        id: createId("task"),
+        completed: false,
+        completedPomodoros: 0,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+      return { ...prev, tasks: [task, ...prev.tasks] };
+    });
     return task;
   }
 
   updateTask(id: string, patch: UpdateTaskInput): void {
     const parsed = compactObject(updateTaskSchema.parse(patch));
-    this.commit((prev) => ({
+    this.commit((prev, timestamp) => ({
       ...prev,
       tasks: prev.tasks.map((task) =>
-        task.id === id ? { ...task, ...parsed, updatedAt: nowIso() } : task,
+        task.id === id ? { ...task, ...parsed, updatedAt: timestamp } : task,
       ),
     }));
   }
 
   toggleTask(id: string): void {
-    this.commit((prev) => ({
+    this.commit((prev, timestamp) => ({
       ...prev,
       tasks: prev.tasks.map((task) =>
         task.id === id
@@ -259,7 +268,7 @@ export class StudyStore {
               completedPomodoros: !task.completed
                 ? Math.max(task.completedPomodoros, task.estimatedPomodoros)
                 : task.completedPomodoros,
-              updatedAt: nowIso(),
+              updatedAt: timestamp,
             }
           : task,
       ),
@@ -272,38 +281,40 @@ export class StudyStore {
 
   addMistake(input: CreateMistakeInput): AppState["mistakes"][number] {
     const parsed = createMistakeSchema.parse(input);
-    const timestamp = nowIso();
-    const item: AppState["mistakes"][number] = {
-      title: parsed.title,
-      subject: parsed.subject,
-      reason: parsed.reason,
-      source: parsed.source,
-      question: parsed.question,
-      solution: parsed.solution,
-      tags: parsed.tags,
-      nextReviewDate: parsed.nextReviewDate ?? toDateKey(new Date()),
-      id: createId("mis"),
-      mastery: 0,
-      reviewCount: 0,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-    this.commit((prev) => ({ ...prev, mistakes: [item, ...prev.mistakes] }));
+    let item!: AppState["mistakes"][number];
+    this.commit((prev, timestamp) => {
+      item = {
+        title: parsed.title,
+        subject: parsed.subject,
+        reason: parsed.reason,
+        source: parsed.source,
+        question: parsed.question,
+        solution: parsed.solution,
+        tags: parsed.tags,
+        nextReviewDate: parsed.nextReviewDate ?? toDateKey(new Date()),
+        id: createId("mis"),
+        mastery: 0,
+        reviewCount: 0,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+      return { ...prev, mistakes: [item, ...prev.mistakes] };
+    });
     return item;
   }
 
   updateMistake(id: string, patch: UpdateMistakeInput): void {
     const parsed = compactObject(updateMistakeSchema.parse(patch));
-    this.commit((prev) => ({
+    this.commit((prev, timestamp) => ({
       ...prev,
       mistakes: prev.mistakes.map((item) =>
-        item.id === id ? { ...item, ...parsed, updatedAt: nowIso() } : item,
+        item.id === id ? { ...item, ...parsed, updatedAt: timestamp } : item,
       ),
     }));
   }
 
   reviewMistake(id: string, rating: ReviewRating, fromDate: Date = new Date()): void {
-    this.commit((prev) => ({
+    this.commit((prev, timestamp) => ({
       ...prev,
       mistakes: prev.mistakes.map((item) => {
         if (item.id !== id) return item;
@@ -313,7 +324,7 @@ export class StudyStore {
           mastery: next.mastery,
           nextReviewDate: next.nextReviewDate,
           reviewCount: next.reviewCount,
-          updatedAt: nowIso(),
+          updatedAt: timestamp,
         };
       }),
     }));
@@ -331,7 +342,7 @@ export class StudyStore {
     // Reject malformed or future start times instead of throwing RangeError on toISOString().
     const startedMs = Number.isFinite(parsedStart) && parsedStart <= completedAt.getTime() ? parsedStart : fallbackStart;
     const startedAt = new Date(startedMs);
-    this.commit((prev) => ({
+    this.commit((prev, timestamp) => ({
       ...prev,
       sessions: [
         ...prev.sessions,
@@ -351,7 +362,7 @@ export class StudyStore {
           ? {
               ...task,
               completedPomodoros: Math.min(100, task.completedPomodoros + 1),
-              updatedAt: nowIso(),
+              updatedAt: timestamp,
             }
           : task,
       ),
@@ -407,9 +418,8 @@ export class StudyStore {
     const weekly = buildWeeklyPlan(plan, this.state.profile.examDate, fromDate);
     const drafts = weeklyPlanToTasks(plan, weekly, this.state.profile.examName);
     const prefix = `week-plan-${weekly.weekStart}-`;
-    const timestamp = nowIso();
     let createdCount = 0;
-    this.commit((prev) => {
+    this.commit((prev, timestamp) => {
       const previous = new Map(prev.tasks.filter((task) => task.id.startsWith(prefix)).map((task) => [task.id, task]));
       const generated = drafts.map((draft) => {
         const existing = previous.get(draft.id);
@@ -437,7 +447,7 @@ export class StudyStore {
 
   replaceState(next: AppState): void {
     const parsed = appStateSchema.parse(next);
-    this.commit(() => ({ ...parsed, updatedAt: nowIso() }));
+    this.commit(() => parsed);
   }
 
   resetDemo(): void {

@@ -27,7 +27,10 @@ export async function GET() {
 
   try {
     const state = await loadUserState(identity.userId);
-    return NextResponse.json({ mode: "cloud", cloudEnabled: true, state });
+    return NextResponse.json(
+      { mode: "cloud", cloudEnabled: true, state },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     console.error("GET /api/state failed", error);
     return NextResponse.json({ code: "DATABASE_ERROR", message: "云端数据读取失败" }, { status: 500 });
@@ -48,24 +51,30 @@ export async function PUT(request: Request) {
     return NextResponse.json({ code: "PAYLOAD_TOO_LARGE", message: "数据体积超过 2MB 限制" }, { status: 413 });
   }
 
-  let body: unknown;
+  // Read the raw payload first so oversized chunked requests are rejected before
+  // allocating a parsed object graph.
+  let raw: string;
   try {
-    body = await request.json();
+    raw = await request.text();
   } catch {
-    return NextResponse.json({ code: "INVALID_JSON", message: "请求体不是有效 JSON" }, { status: 400 });
+    return NextResponse.json({ code: "INVALID_BODY", message: "请求体读取失败" }, { status: 400 });
+  }
+  if (new TextEncoder().encode(raw).length > 2_000_000) {
+    return NextResponse.json({ code: "PAYLOAD_TOO_LARGE", message: "数据体积超过 2MB 限制" }, { status: 413 });
   }
 
-  // Content-Length is absent for chunked requests, so enforce the byte limit on the decoded body too.
-  const bodyBytes = new TextEncoder().encode(JSON.stringify(body)).length;
-  if (bodyBytes > 2_000_000) {
-    return NextResponse.json({ code: "PAYLOAD_TOO_LARGE", message: "数据体积超过 2MB 限制" }, { status: 413 });
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return NextResponse.json({ code: "INVALID_JSON", message: "请求体不是有效 JSON" }, { status: 400 });
   }
 
   const parsed = appStateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { code: "VALIDATION_ERROR", issues: z.treeifyError(parsed.error) },
-      { status: 422 },
+      { status: 422, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -74,12 +83,18 @@ export async function PUT(request: Request) {
     if (Date.parse(saved.updatedAt) !== Date.parse(parsed.data.updatedAt)) {
       return NextResponse.json(
         { code: "CONFLICT", message: "云端已有更新的数据，已返回最新版本", state: saved },
-        { status: 409 },
+        { status: 409, headers: { "Cache-Control": "no-store" } },
       );
     }
-    return NextResponse.json({ ok: true, updatedAt: saved.updatedAt });
+    return NextResponse.json(
+      { ok: true, updatedAt: saved.updatedAt },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     console.error("PUT /api/state failed", error);
-    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端保存失败，已保留本地数据" }, { status: 500 });
+    return NextResponse.json(
+      { code: "DATABASE_ERROR", message: "云端保存失败，已保留本地数据" },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

@@ -125,6 +125,7 @@ export function StudyProvider({
   const lastSyncedVersionRef = useRef<string | null>(null);
   const bootstrappedRef = useRef(false);
   const syncingRef = useRef(false);
+  const retrySyncRef = useRef(false);
   const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -172,8 +173,15 @@ export function StudyProvider({
       if (response.status === 409) {
         const body = (await response.json()) as { state?: AppState | null };
         if (body.state) {
+          if (isNewerIso(store.getSnapshot().updatedAt, body.state.updatedAt)) {
+            // The user edited locally while the PUT was in flight; retry with
+            // those newer edits instead of discarding them on conflict.
+            retrySyncRef.current = true;
+            return;
+          }
           lastSyncedVersionRef.current = body.state.updatedAt;
           store.applyRemoteState(body.state, true);
+          writeSyncedMarker(body.state.updatedAt);
           setSyncStatus("synced");
           setLastSyncedAt(new Date().toISOString());
           return;
@@ -198,6 +206,10 @@ export function StudyProvider({
       setSyncStatus("error");
     } finally {
       syncingRef.current = false;
+      if (retrySyncRef.current) {
+        retrySyncRef.current = false;
+        void syncNowRef.current();
+      }
     }
   }, [cloudEnabled, store]);
 
@@ -226,6 +238,7 @@ export function StudyProvider({
 
     async function bootstrapCloud() {
       setSyncStatus("syncing");
+      syncingRef.current = true;
       try {
         const response = await fetch("/api/state", { cache: "no-store", signal: controller.signal });
         if (!response.ok) {
@@ -238,45 +251,59 @@ export function StudyProvider({
         const syncedMarker = readSyncedMarker();
         const hasUnsyncedEdits = syncedMarker !== null && syncedMarker !== local.updatedAt;
 
-        if (body.state && hasUnsyncedEdits && isNewerIso(local.updatedAt, body.state.updatedAt)) {
-          // Preserve offline edits made after the last confirmed sync instead of discarding them.
+        const pushLocal = async (snapshot: AppState): Promise<boolean> => {
           const pushResponse = await fetch("/api/state", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(local),
+            body: JSON.stringify(snapshot),
             signal: controller.signal,
           });
+          if (pushResponse.status === 409) {
+            const conflict = (await pushResponse.json()) as { state?: AppState | null };
+            if (conflict.state) {
+              store.applyRemoteState(conflict.state, true);
+              lastSyncedVersionRef.current = conflict.state.updatedAt;
+              writeSyncedMarker(conflict.state.updatedAt);
+              return true;
+            }
+          }
           if (!pushResponse.ok) {
             if (!cancelled) setSyncStatus(pushResponse.status === 401 ? "offline" : "error");
-            return;
+            return false;
           }
-          lastSyncedVersionRef.current = local.updatedAt;
-          writeSyncedMarker(local.updatedAt);
+          lastSyncedVersionRef.current = snapshot.updatedAt;
+          writeSyncedMarker(snapshot.updatedAt);
+          return true;
+        };
+
+        if (body.state && hasUnsyncedEdits && isNewerIso(local.updatedAt, body.state.updatedAt)) {
+          // Preserve offline edits made after the last confirmed sync instead of discarding them.
+          if (!(await pushLocal(local))) return;
         } else if (body.state) {
           store.applyRemoteState(body.state, true);
           lastSyncedVersionRef.current = store.getSnapshot().updatedAt;
           writeSyncedMarker(lastSyncedVersionRef.current);
         } else {
-          const putResponse = await fetch("/api/state", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(local),
-            signal: controller.signal,
-          });
-          if (!putResponse.ok) {
-            if (!cancelled) setSyncStatus(putResponse.status === 401 ? "offline" : "error");
-            return;
-          }
-          lastSyncedVersionRef.current = local.updatedAt;
-          writeSyncedMarker(local.updatedAt);
+          if (!(await pushLocal(local))) return;
         }
         bootstrappedRef.current = true;
         if (!cancelled) {
           setSyncStatus("synced");
           setLastSyncedAt(new Date().toISOString());
         }
+        // Edits made while bootstrap was in flight were ignored by the debounce
+        // subscription; push them now instead of leaving them unsynced forever.
+        if (store.getSnapshot().updatedAt !== lastSyncedVersionRef.current) {
+          retrySyncRef.current = true;
+        }
       } catch (error) {
         if ((error as Error).name !== "AbortError" && !cancelled) setSyncStatus("error");
+      } finally {
+        syncingRef.current = false;
+        if (retrySyncRef.current && !cancelled) {
+          retrySyncRef.current = false;
+          void syncNowRef.current();
+        }
       }
     }
     void bootstrapCloud();

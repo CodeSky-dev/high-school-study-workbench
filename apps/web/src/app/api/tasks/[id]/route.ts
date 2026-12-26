@@ -5,6 +5,7 @@ import { nowIso, updateTaskSchema } from "@study/core";
 import { getDb } from "@/db/client";
 import { tasksTable } from "@/db/schema";
 import { getRequestIdentity } from "@/lib/auth-context";
+import { touchUserProfileUpdatedAt } from "@/lib/state-service";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ code: "VALIDATION_ERROR", issues: z.treeifyError(parsed.error) }, { status: 422 });
   }
 
-  const patch: Record<string, unknown> = { updatedAt: new Date(nowIso()) };
+  const timestamp = nowIso();
+  const patch: Record<string, unknown> = { updatedAt: new Date(timestamp) };
   for (const [key, value] of Object.entries(parsed.data)) {
     if (value !== undefined) patch[key] = value;
   }
@@ -50,6 +52,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       .returning();
 
     if (!updated) return NextResponse.json({ code: "NOT_FOUND", message: "未找到该任务" }, { status: 404 });
+    await touchUserProfileUpdatedAt(auth.userId, timestamp);
     return NextResponse.json({ data: updated });
   } catch (error) {
     console.error("PATCH /api/tasks/[id] failed", error);
@@ -65,6 +68,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
     await getDb()
       .delete(tasksTable)
       .where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
+    await touchUserProfileUpdatedAt(auth.userId);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/tasks/[id] failed", error);

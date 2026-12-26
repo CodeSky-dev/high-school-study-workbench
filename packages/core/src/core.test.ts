@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   addDaysKey,
   appStateSchema,
@@ -227,5 +227,69 @@ describe("regression fixes", () => {
     expect(() => store.logFocusSession({ subject: "数学", minutes: 25, startedAt: "invalid-start-time" })).toThrow();
     store.logFocusSession({ subject: "数学", minutes: 25, startedAt: "2999-01-01T00:00:00.000Z" });
     expect(store.getSnapshot().sessions.at(-1)?.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it("ignores stale cross-tab broadcasts and storage events", () => {
+    const originalWindow = (globalThis as { window?: unknown }).window;
+    const listeners = new Set<(event: MessageEvent) => void>();
+    const fakeChannel = {
+      addEventListener: (_type: string, cb: (event: MessageEvent) => void) => listeners.add(cb),
+      removeEventListener: (_type: string, cb: (event: MessageEvent) => void) => listeners.delete(cb),
+      postMessage: () => {},
+      close: () => {},
+    } as unknown as BroadcastChannel;
+    (globalThis as { window?: unknown }).window = {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+
+    try {
+      const newer = createEmptyLike();
+      newer.updatedAt = "2026-12-27T12:00:00.000Z";
+      const older = createEmptyLike();
+      older.updatedAt = "2026-12-26T08:00:00.000Z";
+
+      const store = new StudyStore({
+        storage: memoryStorage(),
+        channel: fakeChannel,
+        initialState: newer,
+      });
+      let emits = 0;
+      const unsubscribe = store.subscribe(() => {
+        emits += 1;
+      });
+
+      for (const handler of listeners) {
+        handler({ data: { type: "state", source: "other-tab", state: older } } as MessageEvent);
+      }
+      expect(store.getSnapshot().updatedAt).toBe(newer.updatedAt);
+      expect(emits).toBe(0);
+
+      const freshest = { ...older, updatedAt: "2026-12-27T13:00:00.000Z" };
+      for (const handler of listeners) {
+        handler({ data: { type: "state", source: "other-tab", state: freshest } } as MessageEvent);
+      }
+      expect(store.getSnapshot().updatedAt).toBe(freshest.updatedAt);
+      expect(emits).toBe(1);
+      unsubscribe();
+    } finally {
+      if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+      else (globalThis as { window?: unknown }).window = originalWindow;
+    }
+  });
+
+  it("keeps item timestamps monotonic when the system clock moves backwards", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2020-01-01T00:00:00.000Z"));
+      const base = createSeedState(new Date(2026, 11, 26, 12));
+      base.updatedAt = "2026-12-27T10:00:00.000Z";
+      const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: base });
+      const created = store.addTask({ title: "回拨时钟下新建任务", dueDate: "2026-12-27" });
+      expect(created.createdAt).toBe("2026-12-27T10:00:00.001Z");
+      expect(store.getSnapshot().updatedAt).toBe(created.updatedAt);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

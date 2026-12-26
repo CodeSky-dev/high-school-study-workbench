@@ -9,37 +9,43 @@ class NoiseEngine {
     if (!AudioCtor) return;
 
     if (!this.context) {
-      const ctx = new AudioCtor();
-      const bufferSize = ctx.sampleRate * 4;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = buffer.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        // Brown-ish noise softened by a low-pass filter for rain/room ambience.
-        output[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = output[i] ?? 0;
-        output[i] = (output[i] ?? 0) * 3.2;
+      let ctx: AudioContext | null = null;
+      try {
+        ctx = new AudioCtor();
+        const bufferSize = ctx.sampleRate * 4;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          // Brown-ish noise softened by a low-pass filter for rain/room ambience.
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i] ?? 0;
+          output[i] = (output[i] ?? 0) * 3.2;
+        }
+
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 900;
+
+        const gain = ctx.createGain();
+        gain.gain.value = this.volume;
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start();
+
+        this.context = ctx;
+        this.gain = gain;
+      } catch {
+        if (ctx) void ctx.close().catch(() => {});
+        return;
       }
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 900;
-
-      const gain = ctx.createGain();
-      gain.gain.value = this.volume;
-
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      source.start();
-
-      this.context = ctx;
-      this.gain = gain;
     }
 
     if (this.context.state === "suspended") void this.context.resume();

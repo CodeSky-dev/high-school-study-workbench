@@ -45,7 +45,20 @@ export function PlannerView() {
   const [weeklyMinutes, setWeeklyMinutes] = useState(state.studyPlan?.weeklyMinutes ?? 300);
   const [strategy, setStrategy] = useState<StudyPlan["strategy"]>(state.studyPlan?.strategy ?? "steady");
   const [applied, setApplied] = useState(false);
+  const [lastPlanStamp, setLastPlanStamp] = useState(state.studyPlan?.updatedAt ?? null);
   const todayKey = toDateKey(new Date());
+
+  // Keep the editor aligned with cloud/local remote updates (e.g. sign-in bootstrap)
+  // so applying a plan never overwrites a freshly loaded plan with stale defaults.
+  if (state.studyPlan?.updatedAt !== lastPlanStamp) {
+    setLastPlanStamp(state.studyPlan?.updatedAt ?? null);
+    if (state.studyPlan) {
+      setGoals(state.studyPlan.subjects);
+      setWeeklyMinutes(state.studyPlan.weeklyMinutes);
+      setStrategy(state.studyPlan.strategy);
+      setApplied(false);
+    }
+  }
   const recentStart = addDaysKey(todayKey, -6);
   const recentMinutes = state.sessions
     .filter((session) => session.date >= recentStart && session.date <= todayKey)

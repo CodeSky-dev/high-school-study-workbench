@@ -90,7 +90,7 @@ export function FocusView() {
   const todayKey = toDateKey(new Date());
   const todaySessions = state.sessions
     .filter((s) => s.date === todayKey)
-    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+    .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
   const todayMinutes = todaySessions.reduce((sum, s) => sum + s.minutes, 0);
   const progress = timer.durationSeconds > 0 ? ((timer.durationSeconds - timer.remainingSeconds) / timer.durationSeconds) * 100 : 0;
   const canFinishEarly = timer.phase === "focus" && timer.remainingSeconds < timer.durationSeconds;

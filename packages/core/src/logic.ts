@@ -75,7 +75,7 @@ export function sortTasks(tasks: Task[], _todayKey: string): Task[] {
 export function getDueMistakes(mistakes: Mistake[], todayKey: string): Mistake[] {
   return mistakes
     .filter((item) => item.nextReviewDate <= todayKey && item.mastery < 3)
-    .sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate) || a.mastery - b.mastery);
+    .sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate) || a.mastery - b.mastery || a.id.localeCompare(b.id));
 }
 
 export function getStreakDays(sessions: AppState["sessions"], todayKey: string): number {

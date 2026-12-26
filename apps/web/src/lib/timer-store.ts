@@ -86,7 +86,7 @@ export class TimerStore {
         durationSeconds,
         remainingSeconds: running
           ? Math.min(secondsLeft, durationSeconds)
-          : safeNumber(parsed.remainingSeconds, durationSeconds, 0, durationSeconds),
+          : safeNumber(parsed.remainingSeconds, durationSeconds, 1, durationSeconds),
         subject: SUBJECTS.includes(parsed.subject as Subject) ? (parsed.subject as Subject) : "数学",
         taskId: typeof parsed.taskId === "string" ? parsed.taskId : null,
         startedAt: typeof parsed.startedAt === "string" ? parsed.startedAt : null,
@@ -198,16 +198,24 @@ export class TimerStore {
 
   toggle(): void {
     if (this.snapshot.running) {
-      const remaining = this.endsAt ? Math.max(1, Math.ceil((this.endsAt - Date.now()) / 1000)) : this.snapshot.remainingSeconds;
+      const remaining = this.endsAt ? Math.max(0, Math.ceil((this.endsAt - Date.now()) / 1000)) : this.snapshot.remainingSeconds;
+      if (remaining === 0) {
+        // Let the normal completion path run instead of clamping back to 1s
+        // (which would let a user pause forever right before the timer ends).
+        this.tick();
+        return;
+      }
       this.endsAt = null;
       this.stopTicker();
       this.patch({ running: false, remainingSeconds: remaining });
       return;
     }
-    this.endsAt = Date.now() + this.snapshot.remainingSeconds * 1000;
+    const remaining = this.snapshot.remainingSeconds > 0 ? this.snapshot.remainingSeconds : this.snapshot.durationSeconds;
+    this.endsAt = Date.now() + remaining * 1000;
     this.ensureTicker();
     this.patch({
       running: true,
+      remainingSeconds: remaining,
       startedAt: this.snapshot.startedAt ?? new Date().toISOString(),
     });
   }

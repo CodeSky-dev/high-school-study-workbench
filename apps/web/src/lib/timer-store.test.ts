@@ -67,4 +67,39 @@ describe("TimerStore regression fixes", () => {
     expect(snapshot.phase).toBe("rest");
     expect(snapshot.presetId).toBe("pomodoro");
   });
+
+  it("does not instantly complete a focus session when hydrated with zero remaining seconds", () => {
+    vi.useFakeTimers();
+    const storage = stubWindow();
+    storage.set("daxue.desk.timer.v1", JSON.stringify({
+      running: false,
+      phase: "focus",
+      presetId: "pomodoro",
+      durationSeconds: 1500,
+      remainingSeconds: 0,
+    }));
+    const onFocusComplete = vi.fn();
+    const store = new TimerStore({ onFocusComplete, onNotify: vi.fn() }, true);
+
+    store.toggle();
+    vi.advanceTimersByTime(1000);
+    expect(store.getSnapshot().running).toBe(true);
+    expect(store.getSnapshot().remainingSeconds).toBe(1499);
+    expect(onFocusComplete).not.toHaveBeenCalled();
+  });
+
+  it("completes the phase when paused after the deadline instead of clamping to 1 second", () => {
+    vi.useFakeTimers();
+    stubWindow();
+    const onFocusComplete = vi.fn();
+    const store = new TimerStore({ onFocusComplete, onNotify: vi.fn() }, false);
+
+    store.toggle();
+    vi.setSystemTime(Date.now() + 1_500_000);
+    // Simulate a pause click landing after the deadline but before the 250ms ticker fires.
+    store.toggle();
+    expect(onFocusComplete).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().phase).toBe("rest");
+    expect(store.getSnapshot().running).toBe(false);
+  });
 });

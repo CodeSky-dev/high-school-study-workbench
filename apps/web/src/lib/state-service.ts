@@ -1,7 +1,8 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import {
   appStateSchema,
   isNewerIso,
+  nowIso,
   subjectSchema,
   type AppState,
   type Priority,
@@ -83,11 +84,16 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
 
   let conflict = false;
   await db.transaction(async (tx) => {
+    // Serialize concurrent saves for the same account under READ COMMITTED;
+    // a plain SELECT + later UPDATE lets two devices both pass the LWW check.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${userId}))`);
+
     const [existing] = await tx
       .select({ updatedAt: userProfilesTable.updatedAt })
       .from(userProfilesTable)
       .where(eq(userProfilesTable.userId, userId))
-      .limit(1);
+      .limit(1)
+      .for("update");
     // Last-write-wins: never replace a newer cloud snapshot with an older device's state.
     if (existing && isNewerIso(existing.updatedAt.toISOString(), state.updatedAt)) {
       conflict = true;
@@ -180,6 +186,15 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
 
   if (conflict) return (await loadUserState(userId)) ?? state;
   return state;
+}
+
+/** Advance the profile LWW version after task-only REST mutations so a stale
+ *  /api/state upload cannot silently wipe those changes. */
+export async function touchUserProfileUpdatedAt(userId: string, updatedAt = nowIso()): Promise<void> {
+  await getDb()
+    .update(userProfilesTable)
+    .set({ updatedAt: new Date(updatedAt) })
+    .where(eq(userProfilesTable.userId, userId));
 }
 
 export function taskFromRowForInsert(userId: string, task: Task) {

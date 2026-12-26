@@ -41,7 +41,7 @@ export function MistakesView() {
       })
       .sort((a, b) => {
         if (a.mastery !== b.mastery) return a.mastery - b.mastery;
-        return a.nextReviewDate.localeCompare(b.nextReviewDate);
+        return a.nextReviewDate.localeCompare(b.nextReviewDate) || a.id.localeCompare(b.id);
       });
   }, [state.mistakes, subject, mastery, onlyDue, query, todayKey]);
 

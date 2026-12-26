@@ -29,6 +29,23 @@ describe("API boundary regression tests", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
+  it("sets no-store on an authenticated cloud GET response", async () => {
+    loadUserState.mockResolvedValue(createSeedState(new Date(2026, 11, 26, 12)));
+    const response = await stateGet();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("rejects oversized raw bodies before JSON parsing", async () => {
+    const request = new Request("http://localhost/api/state", {
+      method: "PUT",
+      body: " ".repeat(2_100_000),
+    });
+    const response = await statePut(request);
+    expect(response.status).toBe(413);
+    expect(saveUserState).not.toHaveBeenCalled();
+  });
+
   it("rejects oversized chunked PUT bodies even without Content-Length", async () => {
     const state = createSeedState(new Date(2026, 11, 26, 12));
     state.profile.motto = "测".repeat(2_100_000);

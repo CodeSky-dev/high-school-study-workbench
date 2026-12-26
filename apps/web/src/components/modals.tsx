@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   CheckmarkFilled,
@@ -239,6 +239,10 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
   const [nextReviewDate, setNextReviewDate] = useState(initial?.nextReviewDate ?? toDateKey(new Date()));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const clearError = (field: string) => {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     // Truncate overlong tags to match the 20-char schema limit; otherwise the save
@@ -287,7 +291,7 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
           aria-describedby={errors.title ? "mis-title-error" : undefined}
           onChange={(e) => {
             setTitle(e.target.value);
-            if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+            clearError("title");
           }}
           placeholder="例如：板块模型中静摩擦力方向判断错误"
           maxLength={160}
@@ -298,13 +302,13 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
           <label htmlFor="mis-subject" className="label">科目</label>
-          <select id="mis-subject" className="input select" value={subject} onChange={(e) => setSubject(e.target.value as Subject)}>
+          <select id="mis-subject" className="input select" value={subject} onChange={(e) => { setSubject(e.target.value as Subject); clearError("subject"); }}>
             {SUBJECTS.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="mis-reason" className="label">错因</label>
-          <select id="mis-reason" className="input select" value={reason} onChange={(e) => setReason(e.target.value as Mistake["reason"])}>
+          <select id="mis-reason" className="input select" value={reason} onChange={(e) => { setReason(e.target.value as Mistake["reason"]); clearError("reason"); }}>
             {Object.entries(REASON_META).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
@@ -315,30 +319,32 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
             type="date"
             className={`input ${errors.nextReviewDate ? "input-error" : ""}`}
             value={nextReviewDate}
-            onChange={(e) => setNextReviewDate(e.target.value)}
+            aria-invalid={Boolean(errors.nextReviewDate)}
+            aria-describedby={errors.nextReviewDate ? "mis-review-error" : undefined}
+            onChange={(e) => { setNextReviewDate(e.target.value); clearError("nextReviewDate"); }}
           />
-          <FieldError message={errors.nextReviewDate} />
+          <FieldError id="mis-review-error" message={errors.nextReviewDate} />
         </div>
       </div>
 
       <div>
         <label htmlFor="mis-source" className="label">来源（选填）</label>
-        <input id="mis-source" className="input" value={source} onChange={(e) => setSource(e.target.value)} placeholder="例如：高三期中联考数学第 16 题" maxLength={80} />
+        <input id="mis-source" className="input" value={source} onChange={(e) => { setSource(e.target.value); clearError("source"); }} placeholder="例如：高三期中联考数学第 16 题" maxLength={80} />
       </div>
 
       <div>
         <label htmlFor="mis-question" className="label">题干与关键条件</label>
-        <textarea id="mis-question" className="input min-h-[92px] resize-y" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={1500} placeholder="粘贴或简要记录题目条件" />
+        <textarea id="mis-question" className="input min-h-[92px] resize-y" value={question} onChange={(e) => { setQuestion(e.target.value); clearError("question"); }} maxLength={1500} placeholder="粘贴或简要记录题目条件" />
       </div>
 
       <div>
         <label htmlFor="mis-solution" className="label">正确思路与注意事项</label>
-        <textarea id="mis-solution" className="input min-h-[104px] resize-y" value={solution} onChange={(e) => setSolution(e.target.value)} maxLength={1500} placeholder="记录正确解法的关键步骤，以及下次要避免的错因" />
+        <textarea id="mis-solution" className="input min-h-[104px] resize-y" value={solution} onChange={(e) => { setSolution(e.target.value); clearError("solution"); }} maxLength={1500} placeholder="记录正确解法的关键步骤，以及下次要避免的错因" />
       </div>
 
       <div>
         <label htmlFor="mis-tags" className="label">标签（选填）</label>
-        <input id="mis-tags" className="input" value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="导数，恒成立" />
+        <input id="mis-tags" className="input" value={tagsText} onChange={(e) => { setTagsText(e.target.value); clearError("tags"); }} placeholder="导数，恒成立" />
         <p className="field-hint">多个标签用逗号或空格分隔，最多 6 个</p>
       </div>
 
@@ -501,6 +507,28 @@ function SettingsForm() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const confirmTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(confirmTimerRef.current), []);
+
+  const clearError = (field: string) => {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
+  };
+
+  const armConfirm = (which: "reset" | "clear") => {
+    window.clearTimeout(confirmTimerRef.current);
+    if (which === "reset") {
+      setConfirmReset(true);
+      setConfirmClear(false);
+    } else {
+      setConfirmClear(true);
+      setConfirmReset(false);
+    }
+    confirmTimerRef.current = window.setTimeout(() => {
+      setConfirmReset(false);
+      setConfirmClear(false);
+    }, 4500);
+  };
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -547,7 +575,7 @@ function SettingsForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="p-name" className="label">称呼</label>
-          <input id="p-name" className={`input ${errors.studentName ? "input-error" : ""}`} value={studentName} onChange={(e) => setStudentName(e.target.value)} maxLength={24} />
+          <input id="p-name" className={`input ${errors.studentName ? "input-error" : ""}`} value={studentName} onChange={(e) => { setStudentName(e.target.value); clearError("studentName"); }} maxLength={24} />
           <FieldError message={errors.studentName} />
         </div>
         <div>
@@ -563,12 +591,12 @@ function SettingsForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="p-exam" className="label">考试名称</label>
-          <input id="p-exam" className={`input ${errors.examName ? "input-error" : ""}`} value={examName} onChange={(e) => setExamName(e.target.value)} maxLength={60} />
+          <input id="p-exam" className={`input ${errors.examName ? "input-error" : ""}`} value={examName} onChange={(e) => { setExamName(e.target.value); clearError("examName"); }} maxLength={60} />
           <FieldError message={errors.examName} />
         </div>
         <div>
           <label htmlFor="p-date" className="label">考试日期</label>
-          <input id="p-date" type="date" className={`input ${errors.examDate ? "input-error" : ""}`} value={examDate} onChange={(e) => setExamDate(e.target.value)} />
+          <input id="p-date" type="date" className={`input ${errors.examDate ? "input-error" : ""}`} value={examDate} onChange={(e) => { setExamDate(e.target.value); clearError("examDate"); }} />
           <FieldError message={errors.examDate} />
         </div>
       </div>
@@ -671,14 +699,13 @@ function SettingsForm() {
               className={confirmReset ? "btn btn-danger-solid text-xs" : "btn btn-danger text-xs"}
               onClick={() => {
                 if (confirmReset) {
+                  window.clearTimeout(confirmTimerRef.current);
                   store.resetDemo();
                   setConfirmReset(false);
                   window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已恢复示例数据" } }));
                   setSettingsOpen(false);
                 } else {
-                  setConfirmReset(true);
-                  setConfirmClear(false);
-                  window.setTimeout(() => setConfirmReset(false), 4500);
+                  armConfirm("reset");
                 }
               }}
             >
@@ -689,14 +716,13 @@ function SettingsForm() {
               className={confirmClear ? "btn btn-danger-solid text-xs" : "btn btn-danger text-xs"}
               onClick={() => {
                 if (confirmClear) {
+                  window.clearTimeout(confirmTimerRef.current);
                   store.clearAll();
                   setConfirmClear(false);
                   window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已清空全部数据" } }));
                   setSettingsOpen(false);
                 } else {
-                  setConfirmClear(true);
-                  setConfirmReset(false);
-                  window.setTimeout(() => setConfirmClear(false), 4500);
+                  armConfirm("clear");
                 }
               }}
             >
@@ -749,8 +775,10 @@ export function CommandPalette() {
         : []),
       { id: "act-settings", label: "修改考试日期与个人目标", hint: "设置", run: () => setSettingsOpen(true) },
     ];
+    const q = query.trim().toLowerCase();
+    // Filter all open tasks before limiting results so older tasks stay searchable.
     const matchingTasks = state.tasks
-      .filter((t) => !t.completed)
+      .filter((t) => !t.completed && (!q || `开始专注：${t.title}${t.subject}`.toLowerCase().includes(q)))
       .slice(0, 20)
       .map((task) => ({
         id: `focus-${task.id}`,
@@ -759,9 +787,10 @@ export function CommandPalette() {
         run: () => startFocusForTask(task),
       }));
     const all = [...matchingTasks, ...nav];
-    const q = query.trim().toLowerCase();
     return (q ? all.filter((item) => `${item.label}${item.hint}`.toLowerCase().includes(q)) : all).slice(0, 10);
   }, [query, state.tasks, setView, setEditingTask, setEditingMistake, theme, toggleTheme, syncNow, cloudEnabled, setSettingsOpen, startFocusForTask]);
+
+  const activeIndexClamped = Math.min(activeIndex, Math.max(0, items.length - 1));
 
   const close = () => {
     setPaletteOpen(false);
@@ -785,13 +814,13 @@ export function CommandPalette() {
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActiveIndex((i) => Math.min(Math.max(0, items.length - 1), i + 1));
+              setActiveIndex(Math.min(Math.max(0, items.length - 1), activeIndexClamped + 1));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActiveIndex((i) => Math.max(0, i - 1));
-            } else if (e.key === "Enter" && items[activeIndex]) {
+            } else if (e.key === "Enter" && items[activeIndexClamped]) {
               e.preventDefault();
-              const action = items[activeIndex];
+              const action = items[activeIndexClamped];
               close();
               action.run();
             }
@@ -800,7 +829,7 @@ export function CommandPalette() {
           role="combobox"
           aria-expanded="true"
           aria-controls="command-results"
-          aria-activedescendant={items[activeIndex] ? `command-option-${items[activeIndex].id}` : undefined}
+          aria-activedescendant={items[activeIndexClamped] ? `command-option-${items[activeIndexClamped].id}` : undefined}
         />
       </div>
 
@@ -809,7 +838,7 @@ export function CommandPalette() {
           <p className="p-4 text-sm text-ink-2">没有匹配“{query}”的结果，请尝试其他关键词。</p>
         ) : (
           items.map((item, index) => {
-            const active = index === activeIndex;
+            const active = index === activeIndexClamped;
             return (
               <button
                 id={`command-option-${item.id}`}

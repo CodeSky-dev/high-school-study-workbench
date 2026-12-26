@@ -142,7 +142,16 @@ export default function App() {
 
   const toggleTimer = () => {
     if (running) {
-      const left = endsAt ? Math.max(1, Math.ceil((endsAt - Date.now()) / 1000)) : remaining;
+      const left = endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : remaining;
+      if (left === 0) {
+        const minutes = Math.round(preset.focus / 60);
+        store.logFocusSession({ subject, minutes, mode: preset.mode, taskId: null });
+        setRunning(false);
+        setEndsAt(null);
+        setRemaining(preset.focus);
+        setToast(`已完成 ${minutes} 分钟专注，记录已保存`);
+        return;
+      }
       setRemaining(left);
       setRunning(false);
       setEndsAt(null);
