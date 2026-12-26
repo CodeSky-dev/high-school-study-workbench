@@ -151,7 +151,7 @@ pnpm verify
 - **Install Command**：`cd ../.. && pnpm install --frozen-lockfile`
 - **Build Command**：`cd ../.. && pnpm --filter @study/core typecheck && next build`
 - **Environment Variables**：按需配置 Clerk 与 `DATABASE_URL`；不配云同步时可留空。
-- 数据库迁移在本地或 CI 执行：`DATABASE_URL=... pnpm db:migrate`（迁移文件位于 `apps/web/drizzle`）。
+- 数据库迁移在本地或 CI 执行：`DATABASE_URL=... pnpm db:migrate`（迁移文件位于 `apps/web/drizzle`）。若部署时未执行迁移，首次云端请求也会自动执行幂等建表（每个服务实例仅一次），无需额外配置；规范 migration 仍建议纳入 CI。
 
 ### 实验室（静态站点）
 

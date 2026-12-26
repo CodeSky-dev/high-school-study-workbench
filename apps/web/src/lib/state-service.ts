@@ -14,7 +14,7 @@ import {
   type AppState,
   type Task,
 } from "@study/core";
-import { getDb } from "@/db/client";
+import { getReadyDb } from "@/db/client";
 import { focusSessionsTable, mistakesTable, tasksTable, userProfilesTable } from "@/db/schema";
 
 function toIso(value: unknown): string {
@@ -78,7 +78,7 @@ export function sanitizeCloudState(raw: {
 }
 
 export async function loadUserState(userId: string): Promise<AppState | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   const [taskRows, mistakeRows, sessionRows, profileRows] = await Promise.all([
     db.select().from(tasksTable).where(eq(tasksTable.userId, userId)).orderBy(desc(tasksTable.createdAt), asc(tasksTable.id)),
     db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(tasksTable.id)),
@@ -136,7 +136,7 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
 
 export async function saveUserState(userId: string, input: AppState): Promise<AppState> {
   const state = appStateSchema.parse(input);
-  const db = getDb();
+  const db = await getReadyDb();
   const updatedAt = new Date(state.updatedAt);
 
   let conflict = false;
@@ -260,7 +260,7 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
 /** Advance the profile LWW version after task-only REST mutations so a stale
  *  /api/state upload cannot silently wipe those changes. */
 export async function touchUserProfileUpdatedAt(userId: string, updatedAt = nowIso()): Promise<void> {
-  await getDb()
+  await (await getReadyDb())
     .update(userProfilesTable)
     .set({ updatedAt: new Date(updatedAt) })
     .where(eq(userProfilesTable.userId, userId));

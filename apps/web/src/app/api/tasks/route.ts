@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { createTaskSchema, nowIso, type Task } from "@study/core";
-import { getDb } from "@/db/client";
+import { getReadyDb } from "@/db/client";
 import { tasksTable } from "@/db/schema";
 import { getRequestIdentity } from "@/lib/auth-context";
 import { taskFromRowForInsert, touchUserProfileUpdatedAt } from "@/lib/state-service";
@@ -24,7 +24,7 @@ export async function GET() {
   const auth = await requireDbUser();
   if ("response" in auth) return auth.response;
   try {
-    const rows = await getDb().select().from(tasksTable).where(eq(tasksTable.userId, auth.userId));
+    const rows = await (await getReadyDb()).select().from(tasksTable).where(eq(tasksTable.userId, auth.userId));
     return NextResponse.json({ data: rows });
   } catch (error) {
     console.error("GET /api/tasks failed", error);
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     updatedAt: timestamp,
   };
   try {
-    const [inserted] = await getDb().insert(tasksTable).values(taskFromRowForInsert(auth.userId, task)).returning();
+    const [inserted] = await (await getReadyDb()).insert(tasksTable).values(taskFromRowForInsert(auth.userId, task)).returning();
     await touchUserProfileUpdatedAt(auth.userId, timestamp);
     return NextResponse.json({ data: inserted }, { status: 201 });
   } catch (error) {
@@ -73,7 +73,7 @@ export async function DELETE(request: Request) {
   if (!id) return NextResponse.json({ code: "MISSING_ID", message: "缺少任务 id" }, { status: 400 });
   if (id.length > 80) return NextResponse.json({ code: "INVALID_ID", message: "任务 id 无效" }, { status: 400 });
   try {
-    await getDb().delete(tasksTable).where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
+    await (await getReadyDb()).delete(tasksTable).where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
     await touchUserProfileUpdatedAt(auth.userId);
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { nowIso, updateTaskSchema } from "@study/core";
-import { getDb } from "@/db/client";
+import { getReadyDb } from "@/db/client";
 import { tasksTable } from "@/db/schema";
 import { getRequestIdentity } from "@/lib/auth-context";
 import { touchUserProfileUpdatedAt } from "@/lib/state-service";
@@ -45,7 +45,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   try {
-    const [updated] = await getDb()
+    const [updated] = await (await getReadyDb())
       .update(tasksTable)
       .set(patch)
       .where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)))
@@ -65,7 +65,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
   if ("response" in auth) return auth.response;
   const { id } = await context.params;
   try {
-    await getDb()
+    await (await getReadyDb())
       .delete(tasksTable)
       .where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
     await touchUserProfileUpdatedAt(auth.userId);
