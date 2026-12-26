@@ -11,13 +11,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { CheckmarkFilled, Close } from "@/components/icons";
 import {
   getBrowserStore,
 } from "./store-client";
 import { getBrowserTimerStore, notifyToast, type TimerStore } from "@/lib/timer-store";
 import { noiseEngine } from "@/lib/noise";
-import type { AppState, Mistake, StudyStore, Subject, Task } from "@study/core";
+import { isNewerIso, type AppState, type Mistake, type StudyStore, type Subject, type Task } from "@study/core";
 
 export type ViewKey = "today" | "planner" | "tasks" | "focus" | "mistakes" | "schedule" | "insights";
 export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
@@ -61,6 +62,23 @@ interface StudyContextValue {
 
 const StudyContext = createContext<StudyContextValue | null>(null);
 const listeners = new Set<() => void>();
+const SYNC_MARKER_KEY = "daxue.desk.cloud.synced.v1";
+
+function readSyncedMarker(): string | null {
+  try {
+    return window.localStorage.getItem(SYNC_MARKER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeSyncedMarker(updatedAt: string): void {
+  try {
+    window.localStorage.setItem(SYNC_MARKER_KEY, updatedAt);
+  } catch {
+    // Ignore private mode storage errors.
+  }
+}
 
 function readTheme(): "light" | "dark" {
   if (typeof document === "undefined") return "light";
@@ -106,22 +124,30 @@ export function StudyProvider({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const lastSyncedVersionRef = useRef<string | null>(null);
   const bootstrappedRef = useRef(false);
+  const syncingRef = useRef(false);
+  const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   useEffect(() => {
+    const timeouts = new Set<number>();
     const onToast = (event: Event) => {
       const custom = event as CustomEvent<{ message?: string }>;
       const message = custom.detail?.message;
       if (!message) return;
       const id = Date.now() + Math.floor(Math.random() * 1000);
       setToasts((prev) => [...prev.slice(-2), { id, message }]);
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        timeouts.delete(timer);
         setToasts((prev) => prev.filter((item) => item.id !== id));
       }, 3600);
+      timeouts.add(timer);
     };
     window.addEventListener("daxue:toast", onToast);
-    return () => window.removeEventListener("daxue:toast", onToast);
+    return () => {
+      window.removeEventListener("daxue:toast", onToast);
+      for (const timer of timeouts) window.clearTimeout(timer);
+    };
   }, []);
 
   const syncNow = useCallback(async () => {
@@ -130,31 +156,73 @@ export function StudyProvider({
       notifyToast("当前数据已自动保存在本机浏览器");
       return;
     }
+    if (syncingRef.current) return;
+    syncingRef.current = true;
     setSyncStatus("syncing");
     try {
+      // Capture the exact version being uploaded; a local edit during the request
+      // must not be marked as synced, otherwise it would never be pushed to cloud.
+      const snapshot = store.getSnapshot();
+      const sentUpdatedAt = snapshot.updatedAt;
       const response = await fetch("/api/state", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(store.getSnapshot()),
+        body: JSON.stringify(snapshot),
       });
+      if (response.status === 409) {
+        const body = (await response.json()) as { state?: AppState | null };
+        if (body.state) {
+          lastSyncedVersionRef.current = body.state.updatedAt;
+          store.applyRemoteState(body.state, true);
+          setSyncStatus("synced");
+          setLastSyncedAt(new Date().toISOString());
+          return;
+        }
+        setSyncStatus("error");
+        return;
+      }
       if (!response.ok) {
         setSyncStatus(response.status === 401 ? "offline" : "error");
+        if (response.status === 413) notifyToast("数据体积超过 2MB，云端同步失败");
         return;
       }
       const body = (await response.json()) as { updatedAt?: string };
-      lastSyncedVersionRef.current = store.getSnapshot().updatedAt;
+      lastSyncedVersionRef.current = sentUpdatedAt;
+      writeSyncedMarker(sentUpdatedAt);
       setSyncStatus("synced");
       if (body.updatedAt) setLastSyncedAt(body.updatedAt);
+      if (store.getSnapshot().updatedAt !== sentUpdatedAt) {
+        void syncNowRef.current();
+      }
     } catch {
       setSyncStatus("error");
+    } finally {
+      syncingRef.current = false;
     }
   }, [cloudEnabled, store]);
 
   useEffect(() => {
-    if (!cloudEnabled) return;
+    syncNowRef.current = syncNow;
+  }, [syncNow]);
+
+  const [prevCloudEnabled, setPrevCloudEnabled] = useState(cloudEnabled);
+  if (cloudEnabled !== prevCloudEnabled) {
+    setPrevCloudEnabled(cloudEnabled);
+    if (!cloudEnabled) {
+      setSyncStatus("local");
+      setLastSyncedAt(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!cloudEnabled) {
+      bootstrappedRef.current = false;
+      return;
+    }
 
     let cancelled = false;
     const controller = new AbortController();
+    bootstrappedRef.current = false;
 
     async function bootstrapCloud() {
       setSyncStatus("syncing");
@@ -166,17 +234,41 @@ export function StudyProvider({
         }
         const body = (await response.json()) as { state?: AppState | null };
         if (cancelled) return;
-        if (body.state) {
-          store.applyRemoteState(body.state, true);
-          lastSyncedVersionRef.current = store.getSnapshot().updatedAt;
-        } else {
-          await fetch("/api/state", {
+        const local = store.getSnapshot();
+        const syncedMarker = readSyncedMarker();
+        const hasUnsyncedEdits = syncedMarker !== null && syncedMarker !== local.updatedAt;
+
+        if (body.state && hasUnsyncedEdits && isNewerIso(local.updatedAt, body.state.updatedAt)) {
+          // Preserve offline edits made after the last confirmed sync instead of discarding them.
+          const pushResponse = await fetch("/api/state", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(store.getSnapshot()),
+            body: JSON.stringify(local),
             signal: controller.signal,
           });
+          if (!pushResponse.ok) {
+            if (!cancelled) setSyncStatus(pushResponse.status === 401 ? "offline" : "error");
+            return;
+          }
+          lastSyncedVersionRef.current = local.updatedAt;
+          writeSyncedMarker(local.updatedAt);
+        } else if (body.state) {
+          store.applyRemoteState(body.state, true);
           lastSyncedVersionRef.current = store.getSnapshot().updatedAt;
+          writeSyncedMarker(lastSyncedVersionRef.current);
+        } else {
+          const putResponse = await fetch("/api/state", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(local),
+            signal: controller.signal,
+          });
+          if (!putResponse.ok) {
+            if (!cancelled) setSyncStatus(putResponse.status === 401 ? "offline" : "error");
+            return;
+          }
+          lastSyncedVersionRef.current = local.updatedAt;
+          writeSyncedMarker(local.updatedAt);
         }
         bootstrappedRef.current = true;
         if (!cancelled) {
@@ -218,13 +310,13 @@ export function StudyProvider({
     for (const listener of listeners) listener();
   }, []);
 
+  useEffect(() => {
+    if (noiseOn) noiseEngine.start();
+    else noiseEngine.stop();
+  }, [noiseOn]);
+
   const toggleNoise = useCallback(() => {
-    setNoiseOn((prev) => {
-      const next = !prev;
-      if (next) noiseEngine.start();
-      else noiseEngine.stop();
-      return next;
-    });
+    setNoiseOn((prev) => !prev);
   }, []);
 
   const setNoiseVolume = useCallback((volume: number) => {
@@ -251,6 +343,8 @@ export function StudyProvider({
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // Do not stack another modal or command palette on top of an open dialog.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "n" || event.key === "N") {
@@ -359,4 +453,20 @@ export function useStudy(): StudyContextValue {
   const context = useContext(StudyContext);
   if (!context) throw new Error("useStudy must be used within StudyProvider");
   return context;
+}
+
+/** Bridges Clerk's live auth state into StudyProvider so sign-in/sign-out enables cloud sync immediately. */
+export function StudyCloudGate({
+  children,
+  serverCloudEnabled,
+}: {
+  children: ReactNode;
+  serverCloudEnabled: boolean;
+}) {
+  const { isSignedIn } = useAuth();
+  return (
+    <StudyProvider clerkEnabled cloudEnabled={serverCloudEnabled && Boolean(isSignedIn)}>
+      {children}
+    </StudyProvider>
+  );
 }

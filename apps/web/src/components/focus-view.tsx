@@ -98,8 +98,8 @@ export function FocusView() {
   const applyCustomDuration = (event: FormEvent) => {
     event.preventDefault();
     const parsed = Number(customMinutes.trim());
-    if (!customMinutes.trim() || !Number.isFinite(parsed) || parsed < 5 || parsed > 120) {
-      setCustomError("请输入 5 到 120 之间的分钟数");
+    if (!customMinutes.trim() || !Number.isInteger(parsed) || parsed < 5 || parsed > 120) {
+      setCustomError("请输入 5 到 120 之间的整数分钟数");
       return;
     }
     setCustomError("");
@@ -244,6 +244,7 @@ export function FocusView() {
                       type="number"
                       min={5}
                       max={120}
+                      step={1}
                       value={customMinutes}
                       aria-invalid={Boolean(customError)}
                       aria-describedby={customError ? "custom-focus-error" : undefined}

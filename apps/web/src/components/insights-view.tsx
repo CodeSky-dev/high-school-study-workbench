@@ -13,6 +13,7 @@ import {
   getTodayStats,
   toDateKey,
 } from "@study/core";
+import { downloadTextFile } from "@/lib/backup";
 import { useStudy } from "./study-provider";
 import { EmptyState, PageHeader, ProgressBar } from "./ui";
 
@@ -47,13 +48,7 @@ export function InsightsView() {
   const goalY = padT + plotH - (stats.focusGoal / yMax) * plotH;
 
   const exportBackup = () => {
-    const blob = new Blob([store.exportJson()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `duxue-backup-${todayKey}.json`;
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadTextFile(store.exportJson(), `duxue-backup-${todayKey}.json`);
   };
 
   return (

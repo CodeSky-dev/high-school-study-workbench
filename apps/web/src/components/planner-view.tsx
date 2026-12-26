@@ -33,6 +33,12 @@ const FALLBACK_GOALS: SubjectGoal[] = [
   { subject: "物理", currentScore: 65, targetScore: 80 },
 ];
 
+function clampScore(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(0, Math.min(150, Math.round(parsed)));
+}
+
 export function PlannerView() {
   const { state, store, setSettingsOpen, setView } = useStudy();
   const [goals, setGoals] = useState<SubjectGoal[]>(state.studyPlan?.subjects ?? FALLBACK_GOALS);
@@ -136,7 +142,7 @@ export function PlannerView() {
                   max={150}
                   className="input min-w-0 px-2 text-center tabular"
                   value={goal.currentScore}
-                  onChange={(event) => updateGoal(index, { currentScore: Math.max(0, Math.min(150, Number(event.target.value))) })}
+                  onChange={(event) => updateGoal(index, { currentScore: clampScore(event.target.value) })}
                 />
                 <label className="sr-only" htmlFor={`goal-target-${index}`}>{goal.subject}目标分数</label>
                 <input
@@ -146,7 +152,7 @@ export function PlannerView() {
                   max={150}
                   className="input min-w-0 px-2 text-center tabular"
                   value={goal.targetScore}
-                  onChange={(event) => updateGoal(index, { targetScore: Math.max(0, Math.min(150, Number(event.target.value))) })}
+                  onChange={(event) => updateGoal(index, { targetScore: clampScore(event.target.value) })}
                 />
                 <button
                   type="button"

@@ -10,7 +10,7 @@ export function isDateKey(value: string): boolean {
 }
 
 export function toDateKey(date: Date): string {
-  const year = date.getFullYear();
+  const year = String(date.getFullYear()).padStart(4, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
@@ -18,7 +18,10 @@ export function toDateKey(date: Date): string {
 
 export function parseDateKey(key: string): Date {
   const [year = 1970, month = 1, day = 1] = key.split("-").map(Number);
-  return new Date(year, month - 1, day, 12, 0, 0, 0);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(12, 0, 0, 0);
+  return date;
 }
 
 export function addDaysKey(key: string, delta: number): string {

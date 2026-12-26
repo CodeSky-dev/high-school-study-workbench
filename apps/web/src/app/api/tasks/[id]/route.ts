@@ -12,18 +12,18 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 async function guard() {
   const identity = await getRequestIdentity();
-  if (!identity.userId || !identity.cloudEnabled) {
-    return NextResponse.json(
-      { code: "UNAUTHORIZED", message: "请登录并配置数据库后操作云端任务" },
-      { status: 401 },
-    );
+  if (!identity.userId) {
+    return { response: NextResponse.json({ code: "UNAUTHORIZED", message: "请先登录" }, { status: 401 }) };
   }
-  return null;
+  if (!identity.cloudEnabled) {
+    return { response: NextResponse.json({ code: "DATABASE_UNAVAILABLE", message: "数据库未配置" }, { status: 503 }) };
+  }
+  return { userId: identity.userId };
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const denied = await guard();
-  if (denied) return denied;
+  const auth = await guard();
+  if ("response" in auth) return auth.response;
   const { id } = await context.params;
 
   let json: unknown;
@@ -42,23 +42,32 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (value !== undefined) patch[key] = value;
   }
 
-  const [updated] = await getDb()
-    .update(tasksTable)
-    .set(patch)
-    .where(and(eq(tasksTable.userId, (await getRequestIdentity()).userId ?? ""), eq(tasksTable.id, id)))
-    .returning();
+  try {
+    const [updated] = await getDb()
+      .update(tasksTable)
+      .set(patch)
+      .where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)))
+      .returning();
 
-  if (!updated) return NextResponse.json({ code: "NOT_FOUND", message: "未找到该任务" }, { status: 404 });
-  return NextResponse.json({ data: updated });
+    if (!updated) return NextResponse.json({ code: "NOT_FOUND", message: "未找到该任务" }, { status: 404 });
+    return NextResponse.json({ data: updated });
+  } catch (error) {
+    console.error("PATCH /api/tasks/[id] failed", error);
+    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端任务更新失败" }, { status: 500 });
+  }
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
-  const denied = await guard();
-  if (denied) return denied;
+  const auth = await guard();
+  if ("response" in auth) return auth.response;
   const { id } = await context.params;
-  const identity = await getRequestIdentity();
-  await getDb()
-    .delete(tasksTable)
-    .where(and(eq(tasksTable.userId, identity.userId ?? ""), eq(tasksTable.id, id)));
-  return NextResponse.json({ ok: true });
+  try {
+    await getDb()
+      .delete(tasksTable)
+      .where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/tasks/[id] failed", error);
+    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端任务删除失败" }, { status: 500 });
+  }
 }

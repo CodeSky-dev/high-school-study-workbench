@@ -1,11 +1,11 @@
-import { addDaysKey, daysBetween, toDateKey } from "./date";
+import { addDaysKey, daysBetween, parseDateKey, toDateKey } from "./date";
 import type { StudyPlan, Subject, Task, WeeklyPlan } from "./schemas";
 
 type WeeklyTaskDraft = Pick<Task, "title" | "subject" | "priority" | "kind" | "dueDate" | "estimatedPomodoros" | "notes"> & { id: string };
 
 export function getWeekStartKey(fromDate: Date = new Date()): string {
   const todayKey = toDateKey(fromDate);
-  const day = new Date(`${todayKey}T12:00:00`).getDay();
+  const day = parseDateKey(todayKey).getDay();
   return addDaysKey(todayKey, day === 0 ? -6 : 1 - day);
 }
 

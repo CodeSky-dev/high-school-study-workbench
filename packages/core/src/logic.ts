@@ -58,7 +58,7 @@ export function computeNextReview(
   };
 }
 
-export function sortTasks(tasks: Task[], todayKey: string): Task[] {
+export function sortTasks(tasks: Task[], _todayKey: string): Task[] {
   const priorityRank = { high: 0, medium: 1, low: 2 } as const;
   return [...tasks].sort((a, b) => {
     if (a.completed !== b.completed) return a.completed ? 1 : -1;
@@ -66,7 +66,9 @@ export function sortTasks(tasks: Task[], todayKey: string): Task[] {
     if (pDiff !== 0) return pDiff;
     const dueDiff = a.dueDate.localeCompare(b.dueDate);
     if (dueDiff !== 0) return dueDiff;
-    return a.createdAt.localeCompare(b.createdAt) || todayKey.localeCompare(a.dueDate);
+    // Final tie-break must be anti-symmetric: comparing only `a` against a constant
+    // produced an inconsistent comparator whenever two tasks shared dueDate/createdAt.
+    return a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
   });
 }
 

@@ -23,8 +23,13 @@ async function requireDbUser() {
 export async function GET() {
   const auth = await requireDbUser();
   if ("response" in auth) return auth.response;
-  const rows = await getDb().select().from(tasksTable).where(eq(tasksTable.userId, auth.userId));
-  return NextResponse.json({ data: rows });
+  try {
+    const rows = await getDb().select().from(tasksTable).where(eq(tasksTable.userId, auth.userId));
+    return NextResponse.json({ data: rows });
+  } catch (error) {
+    console.error("GET /api/tasks failed", error);
+    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端任务读取失败" }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -51,8 +56,13 @@ export async function POST(request: Request) {
     createdAt: timestamp,
     updatedAt: timestamp,
   };
-  const [inserted] = await getDb().insert(tasksTable).values(taskFromRowForInsert(auth.userId, task)).returning();
-  return NextResponse.json({ data: inserted }, { status: 201 });
+  try {
+    const [inserted] = await getDb().insert(tasksTable).values(taskFromRowForInsert(auth.userId, task)).returning();
+    return NextResponse.json({ data: inserted }, { status: 201 });
+  } catch (error) {
+    console.error("POST /api/tasks failed", error);
+    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端任务创建失败" }, { status: 500 });
+  }
 }
 
 export async function DELETE(request: Request) {
@@ -60,6 +70,12 @@ export async function DELETE(request: Request) {
   if ("response" in auth) return auth.response;
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return NextResponse.json({ code: "MISSING_ID", message: "缺少任务 id" }, { status: 400 });
-  await getDb().delete(tasksTable).where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
-  return NextResponse.json({ ok: true });
+  if (id.length > 80) return NextResponse.json({ code: "INVALID_ID", message: "任务 id 无效" }, { status: 400 });
+  try {
+    await getDb().delete(tasksTable).where(and(eq(tasksTable.userId, auth.userId), eq(tasksTable.id, id)));
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/tasks failed", error);
+    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端任务删除失败" }, { status: 500 });
+  }
 }

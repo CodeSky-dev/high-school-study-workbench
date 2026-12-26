@@ -9,6 +9,7 @@ import {
   formatTimer,
   getDueMistakes,
   getHeatmapWeeks,
+  isNewerIso,
   sortTasks,
   getStreakDays,
   isDateKey,
@@ -173,3 +174,58 @@ function createEmptyLike() {
   const seed = createSeedState(new Date(2026, 11, 26, 12));
   return { ...seed, tasks: [], sessions: [], mistakes: [] };
 }
+
+describe("regression fixes", () => {
+  it("sorts tasks with a consistent comparator when priority, due date and createdAt tie", () => {
+    const ref = new Date(2026, 11, 26, 12);
+    const base = createSeedState(ref).tasks[0]!;
+    const a = { ...base, id: "task-a", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
+    const b = { ...base, id: "task-b", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
+    const c = { ...base, id: "task-c", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
+    expect(sortTasks([a, b, c], "2026-12-26").map((t) => t.id)).toEqual(["task-a", "task-b", "task-c"]);
+    expect(sortTasks([c, a, b], "2026-12-26").map((t) => t.id)).toEqual(["task-a", "task-b", "task-c"]);
+  });
+
+  it("validates 4-digit date keys for years below 100", () => {
+    expect(isDateKey("0026-02-28")).toBe(true);
+    expect(isDateKey("0026-02-29")).toBe(false);
+  });
+
+  it("compares ISO timestamps numerically and preserves remote updatedAt", () => {
+    expect(isNewerIso("2026-12-26T12:00:00+08:00", "2026-12-26T03:00:00.000Z")).toBe(true);
+    expect(isNewerIso("2026-12-26T10:00:00.500Z", "2026-12-26T10:00:00.000Z")).toBe(true);
+    expect(isNewerIso("2026-12-26T10:00:00.000Z", "2026-12-26T10:00:00.500Z")).toBe(false);
+
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const remote = createEmptyLike();
+    remote.updatedAt = "2026-12-27T08:00:00.000Z";
+    expect(store.applyRemoteState(remote)).toBe(true);
+    expect(store.getSnapshot().updatedAt).toBe("2026-12-27T08:00:00.000Z");
+    expect(store.applyRemoteState(remote)).toBe(false);
+    store.addTask({ title: "时钟回拨后仍能继续同步", dueDate: "2026-12-27" });
+    expect(isNewerIso(store.getSnapshot().updatedAt, remote.updatedAt)).toBe(true);
+  });
+
+  it("rejects unparseable timestamps before they reach persistence", () => {
+    const state = createSeedState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
+    const tasks = state.tasks as Record<string, unknown>[];
+    tasks[0]!.createdAt = "not-a-real-timestamp";
+    expect(appStateSchema.safeParse(state).success).toBe(false);
+  });
+
+  it("validates store mutations instead of corrupting state or throwing unexpectedly", () => {
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    expect(() => store.upsertCourse(8, "p1", "数学")).toThrow();
+    expect(() => store.updateProfile({ dailyFocusGoalMinutes: -10 })).toThrow();
+    expect(() => store.saveReflection("not-a-date", "内容")).toThrow();
+    expect(() => store.importJson("{bad json")).toThrow(/格式不正确/);
+
+    store.upsertCourse(1, "p1", "  数学周测  ");
+    expect(store.getSnapshot().courses.find((c) => c.dayOfWeek === 1 && c.periodId === "p1")?.title).toBe("数学周测");
+    store.saveReflection("2026-12-26", "  今日总结  ");
+    expect(store.getSnapshot().reflections.find((r) => r.date === "2026-12-26")?.content).toBe("今日总结");
+    expect(() => store.logFocusSession({ subject: "数学", minutes: 25, startedAt: "invalid-start-time" })).toThrow();
+    store.logFocusSession({ subject: "数学", minutes: 25, startedAt: "2999-01-01T00:00:00.000Z" });
+    expect(store.getSnapshot().sessions.at(-1)?.startedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+});

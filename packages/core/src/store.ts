@@ -1,10 +1,14 @@
-import { addDaysKey, nowIso, toDateKey } from "./date";
+import { z } from "zod";
+import { addDaysKey, isDateKey, nowIso, toDateKey } from "./date";
 import {
   appStateSchema,
+  courseSlotSchema,
   createMistakeSchema,
   createTaskSchema,
   exportEnvelopeSchema,
   focusSessionInputSchema,
+  profileSchema,
+  studyPlanSchema,
   updateMistakeSchema,
   updateTaskSchema,
   type AppState,
@@ -31,6 +35,26 @@ function compactObject<T extends object>(value: T): { [K in keyof T]: NonNullabl
     if (entry !== undefined) result[key] = entry;
   }
   return result as { [K in keyof T]: NonNullable<T[K]> };
+}
+
+const dateKeySchema = z.string().refine(isDateKey, "日期格式必须为有效的 YYYY-MM-DD");
+
+/** Compare two ISO timestamps numerically so offsets and fractional seconds are handled correctly. */
+export function isNewerIso(incoming: string, current: string): boolean {
+  const incomingTime = Date.parse(incoming);
+  const currentTime = Date.parse(current);
+  if (Number.isFinite(incomingTime) && Number.isFinite(currentTime)) {
+    return incomingTime > currentTime;
+  }
+  return incoming > current;
+}
+
+/** Guarantee locally committed timestamps advance even when the system clock is adjusted backwards. */
+function nextUpdatedAt(previous: string): string {
+  const previousTime = Date.parse(previous);
+  const now = Date.now();
+  const monotonic = Number.isFinite(previousTime) ? Math.max(now, previousTime + 1) : now;
+  return new Date(monotonic).toISOString();
 }
 
 export function createId(prefix: string): string {
@@ -122,8 +146,11 @@ export class StudyStore {
     }
   }
 
-  private commit(updater: (prev: AppState) => AppState, broadcast = true): AppState {
-    const next = appStateSchema.parse({ ...updater(this.state), updatedAt: nowIso() });
+  private commit(updater: (prev: AppState) => AppState, broadcast = true, updatedAt?: string): AppState {
+    const next = appStateSchema.parse({
+      ...updater(this.state),
+      updatedAt: updatedAt ?? nextUpdatedAt(this.state.updatedAt),
+    });
     this.state = next;
     this.persist(next);
     if (broadcast && this.channel) {
@@ -299,7 +326,11 @@ export class StudyStore {
   logFocusSession(input: FocusSessionInput): void {
     const parsed = focusSessionInputSchema.parse(input);
     const completedAt = new Date();
-    const startedAt = parsed.startedAt ? new Date(parsed.startedAt) : new Date(completedAt.getTime() - parsed.minutes * 60_000);
+    const fallbackStart = completedAt.getTime() - parsed.minutes * 60_000;
+    const parsedStart = parsed.startedAt ? Date.parse(parsed.startedAt) : Number.NaN;
+    // Reject malformed or future start times instead of throwing RangeError on toISOString().
+    const startedMs = Number.isFinite(parsedStart) && parsedStart <= completedAt.getTime() ? parsedStart : fallbackStart;
+    const startedAt = new Date(startedMs);
     this.commit((prev) => ({
       ...prev,
       sessions: [
@@ -328,63 +359,79 @@ export class StudyStore {
   }
 
   commitCourses(courses: AppState["courses"]): void {
-    this.commit((prev) => ({ ...prev, courses }));
+    const parsed = z.array(courseSlotSchema).max(300).parse(courses);
+    this.commit((prev) => ({ ...prev, courses: parsed }));
   }
 
   upsertCourse(dayOfWeek: number, periodId: string, title: string): void {
+    const validDay = z.number().int().min(1).max(7).parse(dayOfWeek);
+    const validPeriod = z.string().min(1).max(16).parse(periodId);
     const trimmed = title.trim().slice(0, 20);
     this.commit((prev) => ({
       ...prev,
       courses: trimmed
         ? [
-            ...prev.courses.filter((c) => !(c.dayOfWeek === dayOfWeek && c.periodId === periodId)),
-            { id: `course-${dayOfWeek}-${periodId}`, dayOfWeek, periodId, title: trimmed },
+            ...prev.courses.filter((c) => !(c.dayOfWeek === validDay && c.periodId === validPeriod)),
+            { id: `course-${validDay}-${validPeriod}`, dayOfWeek: validDay, periodId: validPeriod, title: trimmed },
           ]
-        : prev.courses.filter((c) => !(c.dayOfWeek === dayOfWeek && c.periodId === periodId)),
+        : prev.courses.filter((c) => !(c.dayOfWeek === validDay && c.periodId === validPeriod)),
     }));
   }
 
   updateProfile(patch: Partial<Profile>): void {
-    this.commit((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
+    const parsed = compactObject(profileSchema.partial().strict().parse(patch));
+    this.commit((prev) => ({ ...prev, profile: { ...prev.profile, ...parsed } }));
   }
 
   saveReflection(date: string, content: string): void {
-    const trimmed = content.trim();
+    const key = dateKeySchema.parse(date);
+    const trimmed = content.trim().slice(0, 500);
     this.commit((prev) => ({
       ...prev,
       reflections: [
-        ...prev.reflections.filter((r) => r.date !== date),
-        ...(trimmed ? [{ date, content: trimmed }] : []),
+        ...prev.reflections
+          .filter((r) => r.date !== key)
+          .concat(trimmed ? [{ date: key, content: trimmed }] : [])
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 366),
       ],
     }));
   }
 
   applyWeeklyPlan(input: StudyPlan, fromDate: Date = new Date()): number {
-    const plan = { ...input, lastAppliedWeek: getWeekStartKey(fromDate), updatedAt: nowIso() };
+    const plan = studyPlanSchema.parse({
+      ...input,
+      lastAppliedWeek: getWeekStartKey(fromDate),
+      updatedAt: nowIso(),
+    });
     const weekly = buildWeeklyPlan(plan, this.state.profile.examDate, fromDate);
     const drafts = weeklyPlanToTasks(plan, weekly, this.state.profile.examName);
     const prefix = `week-plan-${weekly.weekStart}-`;
     const timestamp = nowIso();
-    const previous = new Map(this.state.tasks.filter((task) => task.id.startsWith(prefix)).map((task) => [task.id, task]));
-    const generated = drafts.map((draft) => {
-      const existing = previous.get(draft.id);
-      if (existing) {
-        return { ...existing, ...draft, completedPomodoros: Math.min(existing.completedPomodoros, draft.estimatedPomodoros), updatedAt: timestamp };
-      }
-      return { ...draft, completed: false, completedPomodoros: 0, createdAt: timestamp, updatedAt: timestamp };
+    let createdCount = 0;
+    this.commit((prev) => {
+      const previous = new Map(prev.tasks.filter((task) => task.id.startsWith(prefix)).map((task) => [task.id, task]));
+      const generated = drafts.map((draft) => {
+        const existing = previous.get(draft.id);
+        if (existing) {
+          return { ...existing, ...draft, completedPomodoros: Math.min(existing.completedPomodoros, draft.estimatedPomodoros), updatedAt: timestamp };
+        }
+        createdCount += 1;
+        return { ...draft, completed: false, completedPomodoros: 0, createdAt: timestamp, updatedAt: timestamp };
+      });
+      return {
+        ...prev,
+        studyPlan: plan,
+        tasks: [...generated, ...prev.tasks.filter((task) => !task.id.startsWith(prefix))],
+      };
     });
-    this.commit((prev) => ({
-      ...prev,
-      studyPlan: plan,
-      tasks: [...generated, ...prev.tasks.filter((task) => !task.id.startsWith(prefix))],
-    }));
-    return generated.filter((task) => !previous.has(task.id)).length;
+    return createdCount;
   }
 
   applyRemoteState(incoming: AppState, force = false): boolean {
     const parsed = appStateSchema.parse(incoming);
-    if (!force && parsed.updatedAt <= this.state.updatedAt) return false;
-    this.commit(() => parsed, false);
+    if (!force && !isNewerIso(parsed.updatedAt, this.state.updatedAt)) return false;
+    this.commit(() => parsed, false, parsed.updatedAt);
     return true;
   }
 
@@ -411,7 +458,12 @@ export class StudyStore {
   }
 
   importJson(raw: string): void {
-    const json: unknown = JSON.parse(raw);
+    let json: unknown;
+    try {
+      json = JSON.parse(raw);
+    } catch {
+      throw new Error("备份文件格式不正确，请选择由笃学导出的 JSON 文件");
+    }
     const parsedEnvelope = exportEnvelopeSchema.safeParse(json);
     if (parsedEnvelope.success) {
       const payload: { app: "daxue-desk"; exportedAt: string; data: AppState } = parsedEnvelope.data;

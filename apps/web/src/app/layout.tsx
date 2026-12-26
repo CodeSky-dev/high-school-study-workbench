@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "@fontsource-variable/inter";
 import type { ReactNode } from "react";
-import { StudyProvider } from "@/components/study-provider";
+import { StudyCloudGate, StudyProvider } from "@/components/study-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#141312" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f6" },
     { media: "(prefers-color-scheme: dark)", color: "#141312" },
   ],
   width: "device-width",
@@ -40,12 +40,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   );
   const cloudEnabled = clerkEnabled && Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
 
-  const content = (
-    <StudyProvider clerkEnabled={clerkEnabled} cloudEnabled={cloudEnabled}>
-      {children}
-    </StudyProvider>
-  );
-
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
@@ -58,10 +52,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {clerkEnabled ? (
           <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={clerkAppearance}>
-            {content}
+            <StudyCloudGate serverCloudEnabled={cloudEnabled}>{children}</StudyCloudGate>
           </ClerkProvider>
         ) : (
-          content
+          <StudyProvider clerkEnabled={false} cloudEnabled={false}>{children}</StudyProvider>
         )}
       </body>
     </html>

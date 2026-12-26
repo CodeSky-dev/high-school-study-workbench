@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from "@/components/icons";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
-import { toDateKey } from "@study/core";
+import { daysBetween, toDateKey } from "@study/core";
 import { useStudy, type ViewKey } from "./study-provider";
 import { TodayView } from "./today-view";
 import { PlannerView } from "./planner-view";
@@ -154,12 +154,7 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
 function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const { state, setSettingsOpen } = useStudy();
   const todayKey = toDateKey(new Date());
-  const daysLeft = Math.max(
-    0,
-    Math.round(
-      (new Date(`${state.profile.examDate}T12:00:00`).getTime() - new Date(`${todayKey}T12:00:00`).getTime()) / 86_400_000,
-    ),
-  );
+  const daysLeft = Math.max(0, daysBetween(todayKey, state.profile.examDate));
 
   const open = () => {
     onOpenSettings?.();

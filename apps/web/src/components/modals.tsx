@@ -29,6 +29,7 @@ import {
   type Subject,
   type Task,
 } from "@study/core";
+import { downloadTextFile } from "@/lib/backup";
 import { useStudy, type ViewKey } from "./study-provider";
 import { Modal, ProgressBar, SubjectBadge, Tag } from "./ui";
 
@@ -240,7 +241,9 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const tags = tagsText.split(/[,，、\s]+/).map((s) => s.trim()).filter(Boolean).slice(0, 6);
+    // Truncate overlong tags to match the 20-char schema limit; otherwise the save
+    // silently fails because tag errors are not rendered as form fields.
+    const tags = tagsText.split(/[,，、\s]+/).map((s) => s.trim().slice(0, 20)).filter(Boolean).slice(0, 6);
     const parsed = createMistakeSchema.safeParse({
       title,
       subject,
@@ -620,13 +623,7 @@ function SettingsForm() {
             type="button"
             className="btn btn-outline text-xs"
             onClick={() => {
-              const blob = new Blob([store.exportJson()], { type: "application/json" });
-              const url = URL.createObjectURL(blob);
-              const anchor = document.createElement("a");
-              anchor.href = url;
-              anchor.download = `duxue-backup-${toDateKey(new Date())}.json`;
-              anchor.click();
-              window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+              downloadTextFile(store.exportJson(), `duxue-backup-${toDateKey(new Date())}.json`);
             }}
           >
             <Download size={15} aria-hidden="true" /> 导出备份

@@ -1,4 +1,4 @@
-import { POMODORO_PRESETS, type Subject } from "@study/core";
+import { POMODORO_PRESETS, SUBJECTS, type Subject } from "@study/core";
 import { noiseEngine } from "./noise";
 
 export type PresetId = (typeof POMODORO_PRESETS)[number]["id"];
@@ -46,6 +46,11 @@ function getPreset(id: PresetId) {
   return POMODORO_PRESETS.find((p) => p.id === id) ?? DEFAULT_PRESET;
 }
 
+function safeNumber(value: unknown, fallback: number, min: number, max: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) return fallback;
+  return value;
+}
+
 const SERVER_TIMER_SNAPSHOT = defaultSnapshot();
 
 export class TimerStore {
@@ -70,29 +75,35 @@ export class TimerStore {
       if (!raw) return fallback;
       const parsed = JSON.parse(raw) as Partial<TimerSnapshot> & { endsAt?: number | null };
       const preset = getPreset((parsed.presetId ?? "pomodoro") as PresetId);
+      const durationSeconds = safeNumber(parsed.durationSeconds, preset.focus, 60, 7200);
+      const endsAt = typeof parsed.endsAt === "number" && Number.isFinite(parsed.endsAt) ? parsed.endsAt : null;
+      const secondsLeft = endsAt === null ? 0 : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      const running = Boolean(parsed.running) && endsAt !== null && secondsLeft > 0;
       const base: TimerSnapshot = {
         ...fallback,
         presetId: preset.id,
         phase: parsed.phase === "rest" ? "rest" : "focus",
-        durationSeconds: typeof parsed.durationSeconds === "number" ? parsed.durationSeconds : preset.focus,
-        remainingSeconds: typeof parsed.remainingSeconds === "number" ? parsed.remainingSeconds : preset.focus,
-        subject: typeof parsed.subject === "string" ? (parsed.subject as Subject) : "数学",
+        durationSeconds,
+        remainingSeconds: running
+          ? Math.min(secondsLeft, durationSeconds)
+          : safeNumber(parsed.remainingSeconds, durationSeconds, 0, durationSeconds),
+        subject: SUBJECTS.includes(parsed.subject as Subject) ? (parsed.subject as Subject) : "数学",
         taskId: typeof parsed.taskId === "string" ? parsed.taskId : null,
         startedAt: typeof parsed.startedAt === "string" ? parsed.startedAt : null,
-        completedCount: typeof parsed.completedCount === "number" ? parsed.completedCount : 0,
-        running: Boolean(parsed.running),
+        completedCount: Math.floor(safeNumber(parsed.completedCount, 0, 0, 10000)),
+        running,
       };
-      if (base.running && parsed.endsAt) {
-        const secondsLeft = Math.max(0, Math.ceil((parsed.endsAt - Date.now()) / 1000));
-        if (secondsLeft === 0) {
-          base.running = false;
-          base.remainingSeconds = base.durationSeconds;
-          return base;
-        }
-        base.remainingSeconds = secondsLeft;
-        this.endsAt = parsed.endsAt;
-        this.ensureTicker();
+      if (parsed.running && endsAt !== null && secondsLeft === 0) {
+        // Clear stale timer state so the next start does not immediately complete.
+        base.remainingSeconds = base.durationSeconds;
+        this.endsAt = null;
+        this.snapshot = base;
+        this.save();
         return base;
+      }
+      if (running && endsAt !== null) {
+        this.endsAt = endsAt;
+        this.ensureTicker();
       }
       return base;
     } catch {
@@ -256,15 +267,17 @@ export class TimerStore {
   finishEarly(): number {
     const elapsedSeconds = this.snapshot.durationSeconds - this.snapshot.remainingSeconds;
     const minutes = Math.floor(elapsedSeconds / 60);
+    const isFocus = this.snapshot.phase === "focus";
+    const shouldRecord = isFocus && minutes >= 1;
     this.endsAt = null;
     this.stopTicker();
     this.patch({
       running: false,
       remainingSeconds: this.snapshot.durationSeconds,
       startedAt: null,
-      completedCount: minutes >= 1 ? this.snapshot.completedCount + 1 : this.snapshot.completedCount,
+      completedCount: shouldRecord ? this.snapshot.completedCount + 1 : this.snapshot.completedCount,
     });
-    if (this.snapshot.phase === "focus" && minutes >= 1) {
+    if (shouldRecord) {
       this.callbacks.onFocusComplete({
         subject: this.snapshot.subject,
         minutes: Math.min(180, minutes),
@@ -273,7 +286,7 @@ export class TimerStore {
       });
       this.callbacks.onNotify(`已记录 ${minutes} 分钟专注`);
     } else {
-      this.callbacks.onNotify("专注不足 1 分钟，未计入时长");
+      this.callbacks.onNotify(isFocus ? "专注不足 1 分钟，未计入时长" : "已结束休息");
     }
     return minutes;
   }

@@ -589,6 +589,8 @@ svg.lucide {
   }
 }
 
+} /* End @layer components */
+
 /* Clerk appearance overrides — aligned with Polaris contract */
 .cl-rootBox {
   font-family: var(--p-font-family-sans) !important;
@@ -619,6 +621,4 @@ svg.lucide {
 }
 .cl-footer {
   background: var(--p-color-bg-surface-secondary) !important;
-}
-
 }

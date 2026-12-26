@@ -68,13 +68,15 @@ export function TodayView() {
   const activePeriod = currentPeriodId(now);
   const existingReflection = state.reflections.find((r) => r.date === todayKey)?.content ?? "";
   const [quickTitle, setQuickTitle] = useState("");
-  const [quickSubject, setQuickSubject] = useState<Subject>(primarySubject);
+  const [quickSubjectOverride, setQuickSubjectOverride] = useState<Subject | null>(null);
+  const quickSubject = quickSubjectOverride ?? primarySubject;
 
   const addQuickTask = (event: FormEvent) => {
     event.preventDefault();
     if (!quickTitle.trim()) return;
     store.addTask({ title: quickTitle, subject: quickSubject, priority: "medium", kind: "homework", dueDate: todayKey, estimatedPomodoros: 2 });
     setQuickTitle("");
+    setQuickSubjectOverride(null);
     window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "今日任务已添加" } }));
   };
 
@@ -238,7 +240,7 @@ export function TodayView() {
                     id="quick-task-subject"
                     className="input select w-28 shrink-0"
                     value={quickSubject}
-                    onChange={(e) => setQuickSubject(e.target.value as Subject)}
+                    onChange={(e) => setQuickSubjectOverride(e.target.value as Subject)}
                   >
                     {SUBJECTS.map((item) => <option key={item} value={item}>{item}</option>)}
                   </select>

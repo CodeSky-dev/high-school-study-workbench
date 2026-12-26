@@ -102,14 +102,14 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
     paintSwipe(drag.offset);
   };
 
-  const finishSwipe = (event: PointerEvent<HTMLDivElement>) => {
+  const finishSwipe = (event: PointerEvent<HTMLDivElement>, cancelled = false) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    const triggered = drag.locked && drag.offset >= SWIPE_THRESHOLD;
+    const triggered = !cancelled && drag.locked && drag.offset >= SWIPE_THRESHOLD;
     setDragging(false);
     setSettling(true);
     window.clearTimeout(settleTimer.current);
@@ -129,7 +129,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finishSwipe}
-      onPointerCancel={finishSwipe}
+      onPointerCancel={(event) => finishSwipe(event, true)}
     >
       <div ref={railRef} className="task-swipe-rail" aria-hidden="true">
         <Play size={16} /> 开始专注

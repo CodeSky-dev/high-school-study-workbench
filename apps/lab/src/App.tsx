@@ -95,7 +95,7 @@ export default function App() {
     if (!running || endsAt === null) return;
     const id = window.setInterval(() => {
       const next = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-      setRemaining(next);
+      setRemaining((prev) => (prev === next ? prev : next));
       if (next === 0) {
         window.clearInterval(id);
         setRunning(false);
@@ -124,10 +124,11 @@ export default function App() {
     setSwatchValues(next);
   }, [theme]);
 
-  const todayStats = getTodayStats(state, toDateKey(new Date()));
+  const todayKey = toDateKey(new Date());
+  const todayStats = getTodayStats(state, todayKey);
   const openTasks = useMemo(
-    () => sortTasks(state.tasks.filter((t) => !t.completed), toDateKey(new Date())).slice(0, 5),
-    [state.tasks],
+    () => sortTasks(state.tasks.filter((t) => !t.completed && (t.dueDate <= todayKey || t.priority === "high")), todayKey).slice(0, 5),
+    [state.tasks, todayKey],
   );
   const progress = ((preset.focus - remaining) / preset.focus) * 100;
 

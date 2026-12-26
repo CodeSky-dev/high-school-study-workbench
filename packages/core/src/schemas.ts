@@ -13,7 +13,11 @@ export type TaskKind = z.infer<typeof taskKindSchema>;
 
 const dateKeySchema = z.string().refine(isDateKey, "日期格式必须为有效的 YYYY-MM-DD");
 const idSchema = z.string().min(1).max(80);
-const isoLikeSchema = z.string().min(10).max(40);
+const isoLikeSchema = z
+  .string()
+  .min(10)
+  .max(40)
+  .refine((value) => Number.isFinite(Date.parse(value)), "时间戳格式无效");
 
 export const taskSchema = z.object({
   id: idSchema,

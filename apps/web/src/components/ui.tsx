@@ -172,18 +172,22 @@ export function Modal({
     if (backdropRef.current) backdropRef.current.style.opacity = String(Math.max(0.25, 1 - dy / 320));
   };
 
-  const onGrabPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragPointerIdRef.current !== event.pointerId) return;
+  const resetDrag = (event: PointerEvent<HTMLDivElement>) => {
     dragPointerIdRef.current = null;
     dragStartYRef.current = null;
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    const shouldClose = dragOffsetRef.current >= 88;
     dragOffsetRef.current = 0;
     setSheetDragging(false);
     if (panelRef.current) panelRef.current.style.transform = "";
     if (backdropRef.current) backdropRef.current.style.opacity = "";
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const onGrabPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragPointerIdRef.current !== event.pointerId) return;
+    const shouldClose = dragOffsetRef.current >= 88;
+    resetDrag(event);
     if (shouldClose) {
       tapHaptic(10);
       onCloseRef.current();
@@ -275,7 +279,7 @@ export function Modal({
           onPointerDown={onGrabPointerDown}
           onPointerMove={onGrabPointerMove}
           onPointerUp={onGrabPointerUp}
-          onPointerCancel={onGrabPointerUp}
+          onPointerCancel={resetDrag}
         >
           <span className="modal-grab-bar" />
         </div>

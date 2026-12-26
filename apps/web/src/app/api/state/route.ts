@@ -19,7 +19,10 @@ export async function GET() {
     );
   }
   if (!identity.cloudEnabled) {
-    return NextResponse.json({ mode: "local", cloudEnabled: false, state: null });
+    return NextResponse.json(
+      { mode: "local", cloudEnabled: false, state: null },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {
@@ -52,6 +55,12 @@ export async function PUT(request: Request) {
     return NextResponse.json({ code: "INVALID_JSON", message: "请求体不是有效 JSON" }, { status: 400 });
   }
 
+  // Content-Length is absent for chunked requests, so enforce the byte limit on the decoded body too.
+  const bodyBytes = new TextEncoder().encode(JSON.stringify(body)).length;
+  if (bodyBytes > 2_000_000) {
+    return NextResponse.json({ code: "PAYLOAD_TOO_LARGE", message: "数据体积超过 2MB 限制" }, { status: 413 });
+  }
+
   const parsed = appStateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -62,6 +71,12 @@ export async function PUT(request: Request) {
 
   try {
     const saved = await saveUserState(identity.userId, parsed.data);
+    if (Date.parse(saved.updatedAt) !== Date.parse(parsed.data.updatedAt)) {
+      return NextResponse.json(
+        { code: "CONFLICT", message: "云端已有更新的数据，已返回最新版本", state: saved },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ ok: true, updatedAt: saved.updatedAt });
   } catch (error) {
     console.error("PUT /api/state failed", error);

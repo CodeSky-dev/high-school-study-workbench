@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import {
   appStateSchema,
+  isNewerIso,
   subjectSchema,
   type AppState,
   type Priority,
@@ -13,9 +14,9 @@ import { focusSessionsTable, mistakesTable, tasksTable, userProfilesTable } from
 export async function loadUserState(userId: string): Promise<AppState | null> {
   const db = getDb();
   const [taskRows, mistakeRows, sessionRows, profileRows] = await Promise.all([
-    db.select().from(tasksTable).where(eq(tasksTable.userId, userId)),
-    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)),
-    db.select().from(focusSessionsTable).where(eq(focusSessionsTable.userId, userId)),
+    db.select().from(tasksTable).where(eq(tasksTable.userId, userId)).orderBy(desc(tasksTable.createdAt), asc(tasksTable.id)),
+    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(mistakesTable.id)),
+    db.select().from(focusSessionsTable).where(eq(focusSessionsTable.userId, userId)).orderBy(asc(focusSessionsTable.completedAt), asc(focusSessionsTable.id)),
     db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)),
   ]);
 
@@ -70,8 +71,9 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
     updatedAt: profileRow.updatedAt.toISOString(),
   };
 
-  const parsed = appStateSchema.safeParse(state);
-  return parsed.success ? parsed.data : null;
+  // Fail loudly on corrupted cloud rows rather than returning null, which would
+  // make the client treat the account as empty and overwrite the cloud data.
+  return appStateSchema.parse(state);
 }
 
 export async function saveUserState(userId: string, input: AppState): Promise<AppState> {
@@ -79,12 +81,23 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
   const db = getDb();
   const updatedAt = new Date(state.updatedAt);
 
+  let conflict = false;
   await db.transaction(async (tx) => {
-    await Promise.all([
-      tx.delete(tasksTable).where(eq(tasksTable.userId, userId)),
-      tx.delete(mistakesTable).where(eq(mistakesTable.userId, userId)),
-      tx.delete(focusSessionsTable).where(eq(focusSessionsTable.userId, userId)),
-    ]);
+    const [existing] = await tx
+      .select({ updatedAt: userProfilesTable.updatedAt })
+      .from(userProfilesTable)
+      .where(eq(userProfilesTable.userId, userId))
+      .limit(1);
+    // Last-write-wins: never replace a newer cloud snapshot with an older device's state.
+    if (existing && isNewerIso(existing.updatedAt.toISOString(), state.updatedAt)) {
+      conflict = true;
+      return;
+    }
+
+    // Sequential deletes share the transaction's single connection safely.
+    await tx.delete(tasksTable).where(eq(tasksTable.userId, userId));
+    await tx.delete(mistakesTable).where(eq(mistakesTable.userId, userId));
+    await tx.delete(focusSessionsTable).where(eq(focusSessionsTable.userId, userId));
 
     if (state.tasks.length > 0) {
       await tx.insert(tasksTable).values(
@@ -165,6 +178,7 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
       });
   });
 
+  if (conflict) return (await loadUserState(userId)) ?? state;
   return state;
 }
 

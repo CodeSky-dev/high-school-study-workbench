@@ -58,25 +58,28 @@ class NoiseEngine {
 
   chime(): void {
     if (typeof window === "undefined" || !window.AudioContext) return;
+    let ctx: AudioContext | null = null;
     try {
-      const ctx = new AudioContext();
-      const now = ctx.currentTime;
+      const audio = new AudioContext();
+      ctx = audio;
+      const now = audio.currentTime;
       [523.25, 659.25, 783.99].forEach((freq, index) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.0001, now + index * 0.14);
         gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.14 + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.14 + 0.8);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audio.destination);
         osc.start(now + index * 0.14);
         osc.stop(now + index * 0.14 + 0.85);
       });
-      window.setTimeout(() => void ctx.close(), 1500);
+      window.setTimeout(() => void audio.close(), 1500);
     } catch {
-      // Audio feedback is optional.
+      // Audio feedback is optional; close the context on setup failure to avoid leaks.
+      if (ctx) void ctx.close().catch(() => {});
     }
   }
 }
