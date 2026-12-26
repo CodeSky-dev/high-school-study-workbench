@@ -57,6 +57,10 @@ const SPACES = [
   { label: "400", token: "--p-space-400" },
   { label: "600", token: "--p-space-600" },
   { label: "800", token: "--p-space-800" },
+  { label: "1200", token: "--p-space-1200" },
+  { label: "1600", token: "--p-space-1600" },
+  { label: "2400", token: "--p-space-2400" },
+  { label: "3200", token: "--p-space-3200" },
 ];
 
 function BrandMark({ size = 28 }: { size?: number }) {
@@ -553,6 +557,62 @@ export default function App() {
                   <TriangleAlert size={18} aria-hidden="true" />
                   <p className="text-sm leading-6">删除错题后无法恢复，请确认后再继续。</p>
                 </div>
+              </div>
+            </section>
+
+            <section className="panel p-5 sm:p-6" aria-label="更多 Polaris 组件">
+              <h2 className="section-title">选择、分隔与浮层</h2>
+              <p className="section-subtitle mb-4">
+                复选框、单选按钮、分隔线、链接、加载指示器、提示气泡与按钮组均遵循 Polaris 的尺寸、圆角与语义角色。
+              </p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ink">
+                  <input type="checkbox" className="checkbox" defaultChecked /> 已完成复习
+                </label>
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ink">
+                  <input type="radio" name="spec-radio" className="radio" defaultChecked /> 标准专注
+                </label>
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ink">
+                  <input type="radio" name="spec-radio" className="radio" /> 长时专注
+                </label>
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-ink">
+                  <input type="checkbox" className="checkbox" disabled /> 禁用状态
+                </label>
+              </div>
+
+              <hr className="divider" />
+
+              <div className="flex flex-wrap items-center gap-4">
+                <a href="#spec-input" className="link text-sm">查看任务详情</a>
+                <span className="avatar" aria-hidden="true">学</span>
+                <span className="btn-group">
+                  <button type="button" className="btn btn-secondary btn-sm">今天</button>
+                  <button type="button" className="btn btn-primary btn-sm">本周</button>
+                </span>
+                <span className="inline-flex items-center gap-2 text-xs text-ink-2">
+                  <span className="spinner" aria-hidden="true" /> 正在同步
+                </span>
+                <span className="tooltip" role="tooltip">保存后自动同步到其他设备</span>
+              </div>
+
+              <div className="popover mt-4">
+                <p className="text-sm font-semibold text-ink">操作列表</p>
+                <div className="action-list mt-2 border-0 p-0">
+                  <button type="button" className="action-list-item" data-active="true">
+                    <span>开始专注</span>
+                    <span className="text-xs text-ink-2">Space</span>
+                  </button>
+                  <button type="button" className="action-list-item">
+                    <span>编辑任务</span>
+                    <span className="text-xs text-ink-2">E</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <span className="skeleton h-5 w-32" aria-hidden="true" />
+                <span className="tag tag-critical">高优先级</span>
+                <span className="badge badge-info">信息</span>
               </div>
             </section>
 

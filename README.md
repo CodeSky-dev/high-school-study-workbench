@@ -19,7 +19,7 @@
 
 高中生日常面对的是高密度、强时效的任务排期、表格录入与计时数据。Polaris 是经过大规模后台与工作台验证的企业级产品设计体系，Impeccable `typography.md` 也明确点名 Polaris 的固定 `rem` 字号阶梯（按断点调整、不使用 `clamp()` 流式字号）：
 
-- **尺度与语义分层**：`--p-space-*`（4px 基准）、`--p-border-radius-*`、`--p-font-*`、`--p-shadow-*` 等尺度令牌与 `--p-color-*` 语义角色分离，浅色与深色主题只替换语义映射。
+- **尺度与语义分层**：`--p-space-*`（4px 基准，0–3200 完整阶梯）、`--p-height-*` / `--p-width-*`、`--p-border-radius-*`（0–full）、`--p-border-width-*`、`--p-breakpoints-*`（xs–xl）、`--p-font-*` 固定 `rem` 字号与 `--p-text-body-*` / `--p-text-heading-*` 组合排印角色、`--p-shadow-*`（含 bevel / inset / 按钮色调阴影）、`--p-motion-*`、`--p-z-index-0..12` 等尺度令牌与 `--p-color-*` 语义角色分离，浅色与深色主题只替换语义映射。
 - **一种主色 + 纯暖中性灰**：主色梅 `#C56473` 只承担主按钮、焦点环、选中边框与强调进度，单界面占比 ≤ 5%；界面其余部分由不带冷调的暖中性灰 n-1..n-10 承担，语义色各守其义。
 - **克制的圆角与实体层次**：8px 控件圆角、12px 卡片、16px 弹窗、1px 边框与内嵌 bevel 阴影，既保持工具界面的秩序，也避免直角几何的冷硬。
 - **无障碍优先**：控件边界 ≥ 3:1、正文 ≥ 4.5:1、2px 外部焦点环、44px 移动端触控目标与完整的减少动态效果支持。
@@ -39,11 +39,11 @@
 | 几何与圆角 | 控件 8px、卡片 12px、弹窗 16px（窄屏贴底 sheet）、复选框 4px、标签 8px、进度条 4px；仅头像圆点等小标识使用全圆 |
 | 字体 | 英文与数字使用 `@fontsource-variable/inter`（Inter Variable，连续字重 100–900）；正文 450、按钮/标签 550、标题 650、强调 700；中文回退至苹方 / 思源黑体 / 微软雅黑；字号使用固定 rem 阶梯 |
 | 图标 | 统一使用 `lucide-react`（16 / 20 / 24px，`stroke-width: 1.8`，统一 `aria-hidden` 与可访问标签） |
-| 组件 | Polaris Button（Primary / Secondary / Tertiary / Plain / Danger / Danger Solid）、近白 bevel 次要按钮、完整边框 8px 输入框与 2px 焦点环、8px 圆角语义 Badge、透明选中 Tabs、分段 Switcher、12px 圆角语义 Banner、Action List、inverse Toast、右对齐按钮组页脚 Modal |
+| 组件 | Polaris Button（Primary / Secondary / Tertiary / Plain / Danger / Danger Solid / Success，micro / slim / medium / large）、近白 bevel 次要按钮、完整边框 8px 输入框与 2px 焦点环、8px 圆角语义 Badge / Tag、透明选中 Tabs、分段 Switcher、12px 圆角语义 Banner、Action List、Checkbox（含 indeterminate）/ RadioButton、Divider、Link、Spinner、Tooltip、Popover、ButtonGroup、Avatar、inverse Toast、右对齐按钮组页脚 Modal（含 header / title / description 结构） |
 | 动效 | productive easing `cubic-bezier(0.25, 0.1, 0.25, 1)`，持续 100–200ms，仅作用于 `transform`、`opacity` 与状态颜色，完整支持 `prefers-reduced-motion` |
 | 对比度 | 正文、次级/占位文字、按钮文字、语义标签与外壳文字均满足 WCAG 2.1 AA（正文 ≥ 4.5:1，边框/焦点/图标 ≥ 3:1），由单元测试自动校验 |
 
-设计上下文记录在 `.impeccable.md`，尺度与语义令牌定义在 `packages/core/src/styles.css`，共享组件层定义在 `packages/core/src/components.css`，两端通过 `@theme inline` 映射到 Tailwind CSS v4。色板由 `packages/core/src/design-contract.test.ts` 锁定（含旧版深松绿 / 矿物蓝残留检查与浅色、深色、外壳三套 WCAG AA 对比度校验）。
+设计上下文记录在 `.impeccable.md`，尺度与语义令牌定义在 `packages/core/src/styles.css`，共享组件层定义在 `packages/core/src/components.css`，两端通过 `@theme inline` 映射到 Tailwind CSS v4（主工作台与实验室均直接引用 `--p-color-*` / `--p-font-*` 语义令牌）。热力图与掌握度色阶同样收口为 `--p-color-heatmap-*` / `--p-color-mastery-*` 语义角色，深浅主题自动切换。色板由 `packages/core/src/design-contract.test.ts` 锁定（含旧版深松绿 / 矿物蓝残留检查与浅色、深色、外壳三套 WCAG AA 对比度校验）。
 
 ## 功能模块
 
@@ -63,7 +63,7 @@
 Monorepo 包含两个独立构建的应用与一个共享包：
 
 - `apps/web`：Next.js `16.5.3`（App Router）主工作台，承载七大视图、命令面板、Route Handlers（`/api/state`、`/api/tasks`、`/api/health`）以及可选的账号登录与云端同步。
-- `apps/lab`：Vite `8.4.6`（Rolldown）实验室，提供独立可运行的专注小组件，以及 Polaris 契约验收页：实时读取计算样式的色彩角色色板、Inter Variable 字重与固定 rem 字号标本、按钮/标签/表单/页签/提示条/圆角与阴影刻度预览。
+- `apps/lab`：Vite `8.4.6`（Rolldown）实验室，提供独立可运行的专注小组件，以及 Polaris 契约验收页：实时读取计算样式的色彩角色色板、Inter Variable 字重与固定 rem 字号标本、按钮/标签/表单/页签/提示条/选择控件/浮层/圆角与阴影刻度预览。
 - `packages/core`：共享 Zod Schema、日期与统计计算、间隔复习与周计划算法、`StudyStore`（localStorage + BroadcastChannel 跨标签同步）以及 `styles.css` 令牌层与 `components.css` 组件层。
 
 | 技术 | 版本 | 说明 |
@@ -160,7 +160,7 @@ pnpm verify
 
 仓库包含 `.github/workflows/ci.yml`，推送到 `main` 或提交 Pull Request 时自动执行 `typecheck`、`test`、`lint` 与双应用生产构建，并支持同分支新推送自动取消旧任务。
 
-- `packages/core`（18 个 Vitest 用例）：日期合法性、间隔重复排期、连续学习天数、优先级排序、热力图、周计划倒推配时守恒与同周幂等、旧数据迁移、Store CRUD 与备份导入导出回环；以及 7 个设计契约用例——无 Carbon 令牌/色值/字体残留、`--p-*` 尺度与语义角色齐全、浅色/深色/外壳色板 WCAG AA 对比度、组件层 Polaris 关键契约与桥接别名纯 `var(--p-*)` 引用。
+- `packages/core`（19 个 Vitest 用例）：日期合法性、间隔重复排期、连续学习天数、优先级排序、热力图、周计划倒推配时守恒与同周幂等、旧数据迁移、Store CRUD 与备份导入导出回环；以及 8 个设计契约用例——无 Carbon 令牌/色值/字体残留、`--p-*` 完整尺度（间距 / 尺寸 / 断点 / 圆角 / 字重 / 阴影 / 动效 / z-index）与 `--p-text-body-*` / `--p-text-heading-*` 排印角色齐全、浅色/深色/外壳色板 WCAG AA 对比度、组件层 Polaris 关键契约（含 Radio、Divider、Spinner、Tooltip、Popover、ButtonGroup、Banner、Badge、Modal 结构）与桥接别名纯 `var(--p-*)` 引用。
 - `apps/web`（4 个测试用例）：未认证请求在访问数据库前被拦截、健康检查接口不泄露环境变量、严格 Schema 校验。
 - 浏览器端到端验证（Chromium / Playwright）：桌面 1440/1280px 与移动 375/390px 下 7 个视图及实验室均无横向溢出且底部固定导航可点击；覆盖任务校验与增删改查、专注计时与全屏 ESC、错题详情/翻面/评分、课程编辑、命令面板、设置弹窗、深浅色切换，全程 0 console error / page error。
 

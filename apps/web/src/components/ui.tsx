@@ -49,11 +49,11 @@ export function Button({
 type BannerTone = "info" | "success" | "caution" | "warning" | "critical";
 
 const BANNER_TONE_CLASS: Record<BannerTone, string> = {
-  info: "",
-  success: "inline-note-success",
-  caution: "inline-note-caution",
-  warning: "inline-note-warning",
-  critical: "inline-note-error",
+  info: "banner-info",
+  success: "banner-success",
+  caution: "banner-caution",
+  warning: "banner-warning",
+  critical: "banner-critical",
 };
 
 export function Banner({
@@ -70,7 +70,7 @@ export function Banner({
   role?: "status" | "alert";
 }) {
   return (
-    <div role={role} className={`inline-note ${BANNER_TONE_CLASS[tone]} ${action ? "justify-between" : ""}`}>
+    <div role={role} className={`banner ${BANNER_TONE_CLASS[tone]} ${action ? "justify-between" : ""}`}>
       <div className="flex min-w-0 flex-1 items-start gap-3">
         {icon ? <span className="note-icon shrink-0" aria-hidden="true">{icon}</span> : null}
         <div className="min-w-0 flex-1">{children}</div>
@@ -118,6 +118,7 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
+  const subtitleId = useId();
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -192,18 +193,19 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
         className="modal-panel"
         style={{ maxWidth: MODAL_WIDTHS[maxWidth] ?? "38.75rem" }}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+        <div className="modal-header">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold leading-7 tracking-[-0.0125rem] text-ink">{title}</h2>
-            {subtitle ? <p className="mt-1 text-sm leading-6 text-ink-2">{subtitle}</p> : null}
+            <h2 id={titleId} className="modal-title">{title}</h2>
+            {subtitle ? <p id={subtitleId} className="modal-description">{subtitle}</p> : null}
           </div>
           <button
             type="button"
-            className="btn btn-tertiary btn-icon -mr-1 -mt-1 shrink-0 text-ink"
+            className="btn btn-tertiary btn-icon shrink-0 text-ink"
             onClick={onClose}
             aria-label="关闭对话框"
             title="关闭"

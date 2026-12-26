@@ -3,21 +3,21 @@
 @import "@study/core/components.css";
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
-  --color-paper: var(--surface-elevated);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-secondary);
-  --color-ink-3: var(--ink-muted);
-  --color-brand: var(--brand);
-  --color-brand-soft: var(--brand-soft);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-danger: var(--danger);
-  --color-success: var(--success);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-code);
+  --color-bg: var(--p-color-bg);
+  --color-surface: var(--p-color-bg-surface-secondary);
+  --color-surface-hover: var(--p-color-bg-surface-hover);
+  --color-paper: var(--p-color-bg-surface);
+  --color-ink: var(--p-color-text);
+  --color-ink-2: var(--p-color-text-secondary);
+  --color-ink-3: var(--p-color-text-tertiary);
+  --color-brand: var(--p-color-bg-fill-brand);
+  --color-brand-soft: var(--p-color-bg-surface-emphasis);
+  --color-line: var(--p-color-border);
+  --color-line-strong: var(--p-color-border-input);
+  --color-danger: var(--p-color-text-critical);
+  --color-success: var(--p-color-text-success);
+  --font-sans: var(--p-font-family-sans);
+  --font-mono: var(--p-font-family-mono);
 }
 
 * {
@@ -26,17 +26,17 @@
 
 html {
   min-height: 100%;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--p-color-bg);
+  color: var(--p-color-text);
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-body);
+  background: var(--p-color-bg);
+  color: var(--p-color-text);
+  font-family: var(--p-font-family-sans);
   font-size: var(--p-font-size-350);
   line-height: var(--p-font-line-height-500);
 }

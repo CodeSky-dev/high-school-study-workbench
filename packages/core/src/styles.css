@@ -29,6 +29,9 @@
   --p-space-1200: 3rem;
   --p-space-1600: 4rem;
   --p-space-2000: 5rem;
+  --p-space-2400: 6rem;
+  --p-space-2800: 7rem;
+  --p-space-3200: 8rem;
 
   --p-space-button-group-gap: var(--p-space-200);
   --p-space-card-gap: var(--p-space-400);
@@ -36,7 +39,8 @@
   --p-space-table-cell-padding: var(--p-space-150);
   --p-space-table-cell-padding-inline: var(--p-space-300);
 
-  /* Layer 1b: Border radius, width and height scales */
+  /* Layer 1b: Border radius, border width, height/width and breakpoint scales */
+  --p-border-radius-0: 0rem;
   --p-border-radius-050: 0.125rem;
   --p-border-radius-100: 0.25rem;
   --p-border-radius-150: 0.375rem;
@@ -44,12 +48,64 @@
   --p-border-radius-300: 0.75rem;
   --p-border-radius-400: 1rem;
   --p-border-radius-500: 1.25rem;
-  --p-border-radius-full: 9999px;
+  --p-border-radius-750: 1.875rem;
+  --p-border-radius-full: 624.9375rem;
 
+  --p-border-width-0: 0rem;
+  --p-border-width-0165: 0.04125rem;
   --p-border-width-025: 0.0625rem;
   --p-border-width-050: 0.125rem;
   --p-border-width-100: 0.25rem;
 
+  --p-height-0: 0rem;
+  --p-height-025: 0.0625rem;
+  --p-height-050: 0.125rem;
+  --p-height-100: 0.25rem;
+  --p-height-150: 0.375rem;
+  --p-height-200: 0.5rem;
+  --p-height-300: 0.75rem;
+  --p-height-400: 1rem;
+  --p-height-500: 1.25rem;
+  --p-height-600: 1.5rem;
+  --p-height-700: 1.75rem;
+  --p-height-800: 2rem;
+  --p-height-900: 2.25rem;
+  --p-height-1000: 2.5rem;
+  --p-height-1200: 3rem;
+  --p-height-1600: 4rem;
+  --p-height-2000: 5rem;
+  --p-height-2400: 6rem;
+  --p-height-2800: 7rem;
+  --p-height-3200: 8rem;
+
+  --p-width-0: 0rem;
+  --p-width-025: 0.0625rem;
+  --p-width-050: 0.125rem;
+  --p-width-100: 0.25rem;
+  --p-width-150: 0.375rem;
+  --p-width-200: 0.5rem;
+  --p-width-300: 0.75rem;
+  --p-width-400: 1rem;
+  --p-width-500: 1.25rem;
+  --p-width-600: 1.5rem;
+  --p-width-700: 1.75rem;
+  --p-width-800: 2rem;
+  --p-width-900: 2.25rem;
+  --p-width-1000: 2.5rem;
+  --p-width-1200: 3rem;
+  --p-width-1600: 4rem;
+  --p-width-2000: 5rem;
+  --p-width-2400: 6rem;
+  --p-width-2800: 7rem;
+  --p-width-3200: 8rem;
+
+  --p-breakpoints-xs: 0rem;
+  --p-breakpoints-sm: 30.625rem;
+  --p-breakpoints-md: 48rem;
+  --p-breakpoints-lg: 65rem;
+  --p-breakpoints-xl: 90rem;
+
+  /* Product layout extensions on top of the Polaris scales */
   --p-height-top-bar: 3.5rem;
   --p-height-button: 2.25rem;
   --p-height-input: 2.25rem;
@@ -91,7 +147,65 @@
   --p-font-letter-spacing-dense: -0.0125rem;
   --p-font-letter-spacing-normal: 0rem;
 
-  /* Composite text presets (weight, size / line-height, family) */
+  /* Polaris text presets — structured body / heading roles */
+  --p-text-body-xs-font-family: var(--p-font-family-sans);
+  --p-text-body-xs-font-size: var(--p-font-size-275);
+  --p-text-body-xs-font-weight: var(--p-font-weight-regular);
+  --p-text-body-xs-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-body-xs-font-line-height: var(--p-font-line-height-300);
+  --p-text-body-sm-font-family: var(--p-font-family-sans);
+  --p-text-body-sm-font-size: var(--p-font-size-300);
+  --p-text-body-sm-font-weight: var(--p-font-weight-regular);
+  --p-text-body-sm-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-body-sm-font-line-height: var(--p-font-line-height-400);
+  --p-text-body-md-font-family: var(--p-font-family-sans);
+  --p-text-body-md-font-size: var(--p-font-size-325);
+  --p-text-body-md-font-weight: var(--p-font-weight-regular);
+  --p-text-body-md-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-body-md-font-line-height: var(--p-font-line-height-500);
+  --p-text-body-lg-font-family: var(--p-font-family-sans);
+  --p-text-body-lg-font-size: var(--p-font-size-350);
+  --p-text-body-lg-font-weight: var(--p-font-weight-regular);
+  --p-text-body-lg-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-body-lg-font-line-height: var(--p-font-line-height-500);
+
+  --p-text-heading-xs-font-family: var(--p-font-family-sans);
+  --p-text-heading-xs-font-size: var(--p-font-size-300);
+  --p-text-heading-xs-font-weight: var(--p-font-weight-semibold);
+  --p-text-heading-xs-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-heading-xs-font-line-height: var(--p-font-line-height-400);
+  --p-text-heading-sm-font-family: var(--p-font-family-sans);
+  --p-text-heading-sm-font-size: var(--p-font-size-325);
+  --p-text-heading-sm-font-weight: var(--p-font-weight-semibold);
+  --p-text-heading-sm-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-heading-sm-font-line-height: var(--p-font-line-height-500);
+  --p-text-heading-md-font-family: var(--p-font-family-sans);
+  --p-text-heading-md-font-size: var(--p-font-size-350);
+  --p-text-heading-md-font-weight: var(--p-font-weight-semibold);
+  --p-text-heading-md-font-letter-spacing: var(--p-font-letter-spacing-normal);
+  --p-text-heading-md-font-line-height: var(--p-font-line-height-500);
+  --p-text-heading-lg-font-family: var(--p-font-family-sans);
+  --p-text-heading-lg-font-size: var(--p-font-size-500);
+  --p-text-heading-lg-font-weight: var(--p-font-weight-semibold);
+  --p-text-heading-lg-font-letter-spacing: var(--p-font-letter-spacing-dense);
+  --p-text-heading-lg-font-line-height: var(--p-font-line-height-600);
+  --p-text-heading-xl-font-family: var(--p-font-family-sans);
+  --p-text-heading-xl-font-size: var(--p-font-size-600);
+  --p-text-heading-xl-font-weight: var(--p-font-weight-bold);
+  --p-text-heading-xl-font-letter-spacing: var(--p-font-letter-spacing-dense);
+  --p-text-heading-xl-font-line-height: var(--p-font-line-height-800);
+  --p-text-heading-2xl-font-family: var(--p-font-family-sans);
+  --p-text-heading-2xl-font-size: var(--p-font-size-750);
+  --p-text-heading-2xl-font-weight: var(--p-font-weight-bold);
+  --p-text-heading-2xl-font-letter-spacing: var(--p-font-letter-spacing-denser);
+  --p-text-heading-2xl-font-line-height: var(--p-font-line-height-1000);
+  --p-text-heading-3xl-font-family: var(--p-font-family-sans);
+  --p-text-heading-3xl-font-size: var(--p-font-size-900);
+  --p-text-heading-3xl-font-weight: var(--p-font-weight-bold);
+  --p-text-heading-3xl-font-letter-spacing: var(--p-font-letter-spacing-densest);
+  --p-text-heading-3xl-font-line-height: var(--p-font-line-height-1200);
+
+  /* Composite shorthand presets (weight, size / line-height, family) */
   --p-text-xs: var(--p-font-weight-regular) var(--p-font-size-300) / var(--p-font-line-height-400) var(--p-font-family-sans);
   --p-text-sm: var(--p-font-weight-regular) var(--p-font-size-325) / var(--p-font-line-height-500) var(--p-font-family-sans);
   --p-text-body-md: var(--p-font-weight-regular) var(--p-font-size-350) / var(--p-font-line-height-600) var(--p-font-family-sans);
@@ -110,9 +224,16 @@
   --p-motion-duration-200: 200ms;
   --p-motion-duration-250: 250ms;
   --p-motion-duration-300: 300ms;
+  --p-motion-duration-350: 350ms;
+  --p-motion-duration-400: 400ms;
+  --p-motion-duration-450: 450ms;
+  --p-motion-duration-500: 500ms;
+  --p-motion-duration-5000: 5000ms;
   --p-motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --p-motion-ease-in: cubic-bezier(0.42, 0, 1, 1);
   --p-motion-ease-out: cubic-bezier(0.19, 0.91, 0.38, 1);
   --p-motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --p-motion-linear: cubic-bezier(0, 0, 1, 1);
 
   /* Layer 1e: Elevation, bevel and button shadows (light theme, warm ink tint) */
   --p-shadow-0: none;
@@ -122,6 +243,9 @@
   --p-shadow-400: 0 0.5rem 1.25rem -0.25rem rgba(20, 19, 18, 0.16);
   --p-shadow-500: 0 0.75rem 1.75rem -0.5rem rgba(20, 19, 18, 0.24), 0 0.125rem 0.375rem rgba(20, 19, 18, 0.08);
   --p-shadow-600: 0 1.5rem 3rem -0.75rem rgba(20, 19, 18, 0.28), 0 0.25rem 0.75rem rgba(20, 19, 18, 0.08);
+  --p-shadow-bevel-100: 0.0625rem 0 0 0 rgba(20, 19, 18, 0.12) inset, -0.0625rem 0 0 0 rgba(20, 19, 18, 0.12) inset, 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.18) inset, 0 0.0625rem 0 0 rgba(255, 255, 255, 0.72) inset;
+  --p-shadow-inset-100: 0 0.0625rem 0.125rem 0 rgba(20, 19, 18, 0.14) inset, 0 0.0625rem 0.0625rem 0 rgba(20, 19, 18, 0.12) inset;
+  --p-shadow-inset-200: 0 0.125rem 0.0625rem 0 rgba(20, 19, 18, 0.18) inset, 0.0625rem 0 0.0625rem 0 rgba(20, 19, 18, 0.1) inset, -0.0625rem 0 0.0625rem 0 rgba(20, 19, 18, 0.1) inset;
   --p-shadow-border-inset: inset 0 0 0 0.0625rem var(--p-color-border-secondary);
   --p-shadow-input: inset 0 0.0625rem 0.125rem rgba(20, 19, 18, 0.05);
   --p-shadow-button: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.85), inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.05);
@@ -132,16 +256,27 @@
   --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(20, 19, 18, 0.32);
   --p-shadow-button-critical: inset 0 -0.0625rem 0 0 rgba(74, 16, 24, 0.42), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
   --p-shadow-button-critical-inset: inset 0 0.125rem 0.25rem 0 rgba(58, 10, 17, 0.42);
+  --p-shadow-button-primary-critical: inset 0 -0.0625rem 0 0 rgba(74, 16, 24, 0.55), inset 0 0 0 0.0625rem rgba(124, 36, 46, 0.5), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-primary-critical-hover: inset 0 -0.0625rem 0 0 rgba(58, 10, 17, 0.45), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.26);
+  --p-shadow-button-primary-critical-inset: inset 0 0.125rem 0.25rem 0 rgba(58, 10, 17, 0.45);
+  --p-shadow-button-primary-success: inset 0 -0.0625rem 0 0 rgba(32, 82, 58, 0.5), inset 0 0 0 0.0625rem rgba(60, 120, 90, 0.45), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-primary-success-hover: inset 0 -0.0625rem 0 0 rgba(28, 72, 51, 0.42), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.26);
+  --p-shadow-button-primary-success-inset: inset 0 0.125rem 0.25rem 0 rgba(28, 72, 51, 0.42);
 
-  /* Layer 1f: Z-index scale */
-  --p-z-index-10: 10;
-  --p-z-index-20: 20;
-  --p-z-index-30: 30;
-  --p-z-index-40: 40;
-  --p-z-index-60: 60;
-  --p-z-index-70: 70;
-  --p-z-index-80: 80;
-  --p-z-index-90: 90;
+  /* Layer 1f: Z-index scale (Polaris 0–12 ladder) */
+  --p-z-index-0: auto;
+  --p-z-index-1: 100;
+  --p-z-index-2: 400;
+  --p-z-index-3: 510;
+  --p-z-index-4: 512;
+  --p-z-index-5: 513;
+  --p-z-index-6: 514;
+  --p-z-index-7: 515;
+  --p-z-index-8: 516;
+  --p-z-index-9: 517;
+  --p-z-index-10: 518;
+  --p-z-index-11: 519;
+  --p-z-index-12: 520;
 
   /* Layer 2: Semantic color roles — Light（暖纸白 + 梅 + 纯暖中性灰，零冷色） */
   --p-color-bg: #f9f8f5;
@@ -254,6 +389,109 @@
   --p-color-text-neutral: #403f3a;
   --p-color-icon-neutral: #5c5a55;
 
+  /* Extended Polaris roles — interactive states, nav, form controls and data ramps */
+  --p-color-bg-surface-secondary-hover: #e3e1db;
+  --p-color-bg-surface-secondary-active: #d0cec6;
+  --p-color-bg-surface-secondary-selected: #d0cec6;
+  --p-color-bg-surface-tertiary-hover: #d0cec6;
+  --p-color-bg-surface-tertiary-active: #c9c6be;
+  --p-color-bg-surface-brand: #f5e4e6;
+  --p-color-bg-surface-brand-hover: #f0d8dc;
+  --p-color-bg-surface-brand-active: #ebcbd0;
+  --p-color-bg-surface-brand-selected: #f5e4e6;
+  --p-color-bg-surface-info-active: #d0dfec;
+  --p-color-bg-surface-success-active: #cbe3d6;
+  --p-color-bg-surface-caution-active: #ead9a9;
+  --p-color-bg-surface-warning-active: #e7d3b4;
+  --p-color-bg-surface-critical-active: #e9c8cd;
+  --p-color-bg-surface-emphasis-active: #f0d8dc;
+  --p-color-bg-surface-inverse: #24231f;
+  --p-color-bg-surface-transparent: rgba(0, 0, 0, 0);
+  --p-color-bg-fill-disabled: #e9e7e2;
+  --p-color-bg-fill-secondary-selected: #d0cec6;
+  --p-color-bg-fill-tertiary: #e3e1db;
+  --p-color-bg-fill-tertiary-hover: #d0cec6;
+  --p-color-bg-fill-tertiary-active: #c9c6be;
+  --p-color-bg-fill-brand-selected: #b45564;
+  --p-color-bg-fill-info-hover: #356089;
+  --p-color-bg-fill-info-active: #2d5478;
+  --p-color-bg-fill-success-hover: #4f9070;
+  --p-color-bg-fill-success-active: #447f63;
+  --p-color-bg-fill-warning-hover: #966b33;
+  --p-color-bg-fill-warning-active: #855d2b;
+  --p-color-bg-fill-critical-active: #85353f;
+  --p-color-backdrop-bg: rgba(20, 19, 18, 0.46);
+  --p-color-nav-bg: #141312;
+  --p-color-nav-bg-surface: #201f1c;
+  --p-color-nav-bg-surface-hover: #2a2925;
+  --p-color-nav-bg-surface-active: #34322e;
+  --p-color-nav-bg-surface-selected: #f9f8f5;
+  --p-color-input-bg-surface-active: #f9f8f5;
+  --p-color-input-border: #787670;
+  --p-color-input-border-hover: #5c5a55;
+  --p-color-input-border-active: #c56473;
+  --p-color-checkbox-bg-surface-disabled: #e9e7e2;
+  --p-color-checkbox-icon-disabled: #a8a69f;
+  --p-color-radio-button-bg-surface-disabled: #e9e7e2;
+  --p-color-radio-button-icon-disabled: #a8a69f;
+  --p-color-scrollbar-thumb-bg: #d0cec6;
+  --p-color-scrollbar-thumb-bg-hover: #a8a69f;
+  --p-color-text-link-active: #6f2e39;
+  --p-color-text-brand: #9e4553;
+  --p-color-text-brand-hover: #853845;
+  --p-color-text-brand-on-bg-fill-hover: #141312;
+  --p-color-text-brand-on-bg-fill-active: #141312;
+  --p-color-text-brand-on-bg-fill-disabled: #787670;
+  --p-color-text-info-hover: #22405f;
+  --p-color-text-info-active: #1c3550;
+  --p-color-text-info-secondary: #4a6f92;
+  --p-color-text-info-on-bg-fill: #fdf8f8;
+  --p-color-text-success-hover: #234f3b;
+  --p-color-text-success-active: #1c4030;
+  --p-color-text-success-secondary: #3f7a5e;
+  --p-color-text-success-on-bg-fill: #141312;
+  --p-color-text-caution-hover: #4c3c0c;
+  --p-color-text-caution-active: #3d300a;
+  --p-color-text-caution-secondary: #7a6218;
+  --p-color-text-caution-on-bg-fill: #141312;
+  --p-color-text-warning-hover: #573c18;
+  --p-color-text-warning-active: #463012;
+  --p-color-text-warning-secondary: #8a5f2a;
+  --p-color-text-warning-on-bg-fill: #141312;
+  --p-color-text-critical-hover: #64232b;
+  --p-color-text-critical-active: #501c22;
+  --p-color-text-critical-secondary: #9c3f49;
+  --p-color-text-emphasis-on-bg-fill: #141312;
+  --p-color-text-emphasis-on-bg-fill-hover: #141312;
+  --p-color-text-emphasis-on-bg-fill-active: #141312;
+  --p-color-text-inverse-secondary: #d0cec6;
+  --p-color-text-link-inverse: #e8a9b3;
+  --p-color-icon-hover: #141312;
+  --p-color-icon-active: #141312;
+  --p-color-icon-brand: #9e4553;
+  --p-color-icon-emphasis-hover: #9e4553;
+  --p-color-icon-emphasis-active: #853845;
+  --p-color-icon-inverse: #f9f8f5;
+  --p-color-border-tertiary: #e3e1db;
+  --p-color-border-brand: #c56473;
+  --p-color-border-critical-secondary: #e2b9bf;
+  --p-color-border-emphasis-hover: #b45564;
+  --p-color-border-emphasis-active: #9e4553;
+  --p-color-border-inverse: #4a4740;
+  --p-color-border-inverse-hover: #5c5a55;
+  --p-color-border-inverse-active: #787670;
+
+  /* Sequential data ramps (heatmap: 梅; mastery: 若竹) */
+  --p-color-heatmap-0: #e3e1db;
+  --p-color-heatmap-1: #f0d3d8;
+  --p-color-heatmap-2: #dfa8b2;
+  --p-color-heatmap-3: #c56473;
+  --p-color-heatmap-4: #963e4b;
+  --p-color-mastery-0: #d0cec6;
+  --p-color-mastery-1: #b9d8c7;
+  --p-color-mastery-2: #7fb89a;
+  --p-color-mastery-3: #4a8a6a;
+
   /* Toast (inverse ink surface in both themes for consistency) */
   --p-color-bg-toast: #24231f;
   --p-color-bg-toast-hover: #33322d;
@@ -359,12 +597,12 @@
   --shadow-overlay: var(--p-shadow-600);
   --shadow-popover: var(--p-shadow-400);
 
-  --z-sticky: var(--p-z-index-30);
-  --z-header: var(--p-z-index-40);
-  --z-drawer: var(--p-z-index-60);
-  --z-modal: var(--p-z-index-70);
-  --z-toast: var(--p-z-index-80);
-  --z-immersive: var(--p-z-index-90);
+  --z-sticky: var(--p-z-index-1);
+  --z-header: var(--p-z-index-2);
+  --z-drawer: var(--p-z-index-3);
+  --z-modal: var(--p-z-index-4);
+  --z-toast: var(--p-z-index-5);
+  --z-immersive: var(--p-z-index-6);
 
   --ease-productive: var(--p-motion-ease);
   --ease-entrance: var(--p-motion-ease-out);
@@ -392,6 +630,15 @@
   --p-shadow-button-primary: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.22), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.55);
   --p-shadow-button-primary-hover: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.25), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.4);
   --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(20, 19, 18, 0.24);
+  --p-shadow-bevel-100: 0.0625rem 0 0 0 rgba(0, 0, 0, 0.5) inset, -0.0625rem 0 0 0 rgba(0, 0, 0, 0.5) inset, 0 -0.0625rem 0 0 rgba(0, 0, 0, 0.62) inset, 0 0.0625rem 0 0 rgba(255, 255, 255, 0.08) inset;
+  --p-shadow-inset-100: 0 0.0625rem 0.125rem 0 rgba(0, 0, 0, 0.32) inset, 0 0.0625rem 0.0625rem 0 rgba(0, 0, 0, 0.26) inset;
+  --p-shadow-inset-200: 0 0.125rem 0.0625rem 0 rgba(0, 0, 0, 0.4) inset, 0.0625rem 0 0.0625rem 0 rgba(0, 0, 0, 0.24) inset, -0.0625rem 0 0.0625rem 0 rgba(0, 0, 0, 0.24) inset;
+  --p-shadow-button-primary-critical: inset 0 -0.0625rem 0 0 rgba(20, 8, 10, 0.55), inset 0 0 0 0.0625rem rgba(120, 36, 46, 0.5), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.18);
+  --p-shadow-button-primary-critical-hover: inset 0 -0.0625rem 0 0 rgba(20, 8, 10, 0.45), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-primary-critical-inset: inset 0 0.125rem 0.25rem 0 rgba(20, 8, 10, 0.5);
+  --p-shadow-button-primary-success: inset 0 -0.0625rem 0 0 rgba(10, 36, 24, 0.55), inset 0 0 0 0.0625rem rgba(60, 120, 90, 0.42), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.18);
+  --p-shadow-button-primary-success-hover: inset 0 -0.0625rem 0 0 rgba(10, 36, 24, 0.45), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-primary-success-inset: inset 0 0.125rem 0.25rem 0 rgba(10, 36, 24, 0.5);
 
   --p-color-bg: #141312;
   --p-color-bg-secondary: #0f0e0d;
@@ -498,6 +745,107 @@
   --p-color-border-neutral: #403e39;
   --p-color-text-neutral: #e8e5de;
   --p-color-icon-neutral: #c9c6be;
+
+  --p-color-bg-surface-secondary-hover: #2f2d29;
+  --p-color-bg-surface-secondary-active: #3a3833;
+  --p-color-bg-surface-secondary-selected: #3a3833;
+  --p-color-bg-surface-tertiary-hover: #35332f;
+  --p-color-bg-surface-tertiary-active: #403e39;
+  --p-color-bg-surface-brand: #3a2a2e;
+  --p-color-bg-surface-brand-hover: #452e34;
+  --p-color-bg-surface-brand-active: #52343c;
+  --p-color-bg-surface-brand-selected: #3a2a2e;
+  --p-color-bg-surface-info-active: #23405a;
+  --p-color-bg-surface-success-active: #224535;
+  --p-color-bg-surface-caution-active: #4b401a;
+  --p-color-bg-surface-warning-active: #4f391b;
+  --p-color-bg-surface-critical-active: #53232a;
+  --p-color-bg-surface-emphasis-active: #4c2e35;
+  --p-color-bg-surface-inverse: #f9f8f5;
+  --p-color-bg-surface-transparent: rgba(0, 0, 0, 0);
+  --p-color-bg-fill-disabled: #24231f;
+  --p-color-bg-fill-secondary-selected: #403e39;
+  --p-color-bg-fill-tertiary: #35332f;
+  --p-color-bg-fill-tertiary-hover: #403e39;
+  --p-color-bg-fill-tertiary-active: #4a4843;
+  --p-color-bg-fill-brand-selected: #c56473;
+  --p-color-bg-fill-info-hover: #6a9bc9;
+  --p-color-bg-fill-info-active: #79a8d4;
+  --p-color-bg-fill-success-hover: #79b697;
+  --p-color-bg-fill-success-active: #88c2a4;
+  --p-color-bg-fill-warning-hover: #c7975c;
+  --p-color-bg-fill-warning-active: #d3a36a;
+  --p-color-bg-fill-critical-active: #b55862;
+  --p-color-backdrop-bg: rgba(0, 0, 0, 0.62);
+  --p-color-nav-bg: #141312;
+  --p-color-nav-bg-surface: #201f1c;
+  --p-color-nav-bg-surface-hover: #2a2925;
+  --p-color-nav-bg-surface-active: #34322e;
+  --p-color-nav-bg-surface-selected: #f9f8f5;
+  --p-color-input-bg-surface-active: #24231f;
+  --p-color-input-border: #8c887f;
+  --p-color-input-border-hover: #a8a69f;
+  --p-color-input-border-active: #e29aa6;
+  --p-color-checkbox-bg-surface-disabled: #24231f;
+  --p-color-checkbox-icon-disabled: #7e7b73;
+  --p-color-radio-button-bg-surface-disabled: #24231f;
+  --p-color-radio-button-icon-disabled: #7e7b73;
+  --p-color-scrollbar-thumb-bg: #403e39;
+  --p-color-scrollbar-thumb-bg-hover: #5c5a55;
+  --p-color-text-link-active: #f3d3d8;
+  --p-color-text-brand: #e0a2ac;
+  --p-color-text-brand-hover: #edc0c7;
+  --p-color-text-brand-on-bg-fill-hover: #141312;
+  --p-color-text-brand-on-bg-fill-active: #141312;
+  --p-color-text-brand-on-bg-fill-disabled: #7e7b73;
+  --p-color-text-info-hover: #b8d6ee;
+  --p-color-text-info-active: #c9e0f3;
+  --p-color-text-info-secondary: #8fb8dc;
+  --p-color-text-info-on-bg-fill: #141312;
+  --p-color-text-success-hover: #b2dfc7;
+  --p-color-text-success-active: #c4e8d4;
+  --p-color-text-success-secondary: #86c4a3;
+  --p-color-text-success-on-bg-fill: #141312;
+  --p-color-text-caution-hover: #f0e0a2;
+  --p-color-text-caution-active: #f5e9b8;
+  --p-color-text-caution-secondary: #d6be6f;
+  --p-color-text-caution-on-bg-fill: #141312;
+  --p-color-text-warning-hover: #f0cfa0;
+  --p-color-text-warning-active: #f4d9b4;
+  --p-color-text-warning-secondary: #d9ae7a;
+  --p-color-text-warning-on-bg-fill: #141312;
+  --p-color-text-critical-hover: #f6c5ca;
+  --p-color-text-critical-active: #f9d4d8;
+  --p-color-text-critical-secondary: #e59aa2;
+  --p-color-text-emphasis-on-bg-fill: #141312;
+  --p-color-text-emphasis-on-bg-fill-hover: #141312;
+  --p-color-text-emphasis-on-bg-fill-active: #141312;
+  --p-color-text-inverse-secondary: #403f3a;
+  --p-color-text-link-inverse: #853845;
+  --p-color-icon-hover: #faf8f3;
+  --p-color-icon-active: #faf8f3;
+  --p-color-icon-brand: #e0a2ac;
+  --p-color-icon-emphasis-hover: #edc0c7;
+  --p-color-icon-emphasis-active: #f3d3d8;
+  --p-color-icon-inverse: #141312;
+  --p-color-border-tertiary: #2b2a26;
+  --p-color-border-brand: #d07c89;
+  --p-color-border-critical-secondary: #63272f;
+  --p-color-border-emphasis-hover: #e29aa6;
+  --p-color-border-emphasis-active: #edc0c7;
+  --p-color-border-inverse: #d0cec6;
+  --p-color-border-inverse-hover: #a8a69f;
+  --p-color-border-inverse-active: #787670;
+
+  --p-color-heatmap-0: #2b2a26;
+  --p-color-heatmap-1: #45272d;
+  --p-color-heatmap-2: #6d3a44;
+  --p-color-heatmap-3: #a34d5c;
+  --p-color-heatmap-4: #d98b98;
+  --p-color-mastery-0: #4a4843;
+  --p-color-mastery-1: #2f5643;
+  --p-color-mastery-2: #4e8a6c;
+  --p-color-mastery-3: #8fc9aa;
 
   --chart-muted: #787670;
 }

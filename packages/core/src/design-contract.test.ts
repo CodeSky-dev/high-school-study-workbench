@@ -139,19 +139,43 @@ describe("Polaris design token contract", () => {
       "--p-space-600",
       "--p-space-800",
       "--p-space-1200",
+      "--p-space-1600",
+      "--p-space-2400",
+      "--p-space-2800",
+      "--p-space-3200",
+      "--p-border-radius-0",
       "--p-border-radius-050",
       "--p-border-radius-100",
       "--p-border-radius-150",
       "--p-border-radius-200",
       "--p-border-radius-300",
       "--p-border-radius-400",
+      "--p-border-radius-500",
+      "--p-border-radius-750",
       "--p-border-radius-full",
+      "--p-border-width-0",
+      "--p-border-width-0165",
+      "--p-border-width-025",
+      "--p-border-width-050",
+      "--p-border-width-100",
+      "--p-breakpoints-xs",
+      "--p-breakpoints-sm",
+      "--p-breakpoints-md",
+      "--p-breakpoints-lg",
+      "--p-breakpoints-xl",
+      "--p-height-0",
+      "--p-height-800",
+      "--p-height-1600",
+      "--p-width-0",
+      "--p-width-800",
+      "--p-width-1600",
       "--p-font-size-300",
       "--p-font-size-325",
       "--p-font-size-350",
       "--p-font-size-400",
       "--p-font-size-500",
       "--p-font-size-600",
+      "--p-font-size-900",
       "--p-font-weight-regular",
       "--p-font-weight-medium",
       "--p-font-weight-semibold",
@@ -160,6 +184,13 @@ describe("Polaris design token contract", () => {
       "--p-shadow-200",
       "--p-shadow-500",
       "--p-shadow-600",
+      "--p-shadow-bevel-100",
+      "--p-shadow-inset-100",
+      "--p-shadow-inset-200",
+      "--p-motion-duration-50",
+      "--p-motion-duration-500",
+      "--p-motion-ease-in",
+      "--p-motion-linear",
       "--p-height-top-bar",
     ]) {
       expect(rootTokens.has(token), `missing ${token}`).toBe(true);
@@ -172,8 +203,47 @@ describe("Polaris design token contract", () => {
     expect(resolveToken("--p-border-radius-400", "light")).toBe("1rem");
     expect(resolveToken("--p-font-family-sans", "light")).toContain("Inter Variable");
     expect(resolveToken("--p-height-top-bar", "light")).toBe("3.5rem");
+    expect(resolveToken("--p-breakpoints-sm", "light")).toBe("30.625rem");
+    expect(resolveToken("--p-breakpoints-md", "light")).toBe("48rem");
+    expect(resolveToken("--p-breakpoints-lg", "light")).toBe("65rem");
+    expect(resolveToken("--p-breakpoints-xl", "light")).toBe("90rem");
+    expect(resolveToken("--p-space-2400", "light")).toBe("6rem");
+    expect(resolveToken("--p-space-3200", "light")).toBe("8rem");
+    expect(resolveToken("--p-z-index-0", "light")).toBe("auto");
+    expect(resolveToken("--p-z-index-1", "light")).toBe("100");
+    expect(resolveToken("--p-z-index-2", "light")).toBe("400");
+    expect(resolveToken("--p-z-index-12", "light")).toBe("520");
     expect(tokensCss).not.toMatch(/clamp\(/);
     expect(componentsCss).not.toMatch(/clamp\(/);
+  });
+
+  it("defines complete Polaris text presets for body and heading roles", () => {
+    for (const role of ["body-xs", "body-sm", "body-md", "body-lg"]) {
+      for (const prop of [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "font-letter-spacing",
+        "font-line-height",
+      ]) {
+        expect(rootTokens.has(`--p-text-${role}-${prop}`), `missing --p-text-${role}-${prop}`).toBe(true);
+      }
+    }
+    for (const role of ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"]) {
+      for (const prop of [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "font-letter-spacing",
+        "font-line-height",
+      ]) {
+        expect(rootTokens.has(`--p-text-heading-${role}-${prop}`), `missing --p-text-heading-${role}-${prop}`).toBe(true);
+      }
+    }
+    expect(resolveToken("--p-text-body-sm-font-size", "light")).toBe("0.75rem");
+    expect(resolveToken("--p-text-body-lg-font-weight", "light")).toBe("450");
+    expect(resolveToken("--p-text-heading-xl-font-weight", "light")).toBe("700");
+    expect(resolveToken("--p-text-heading-3xl-font-size", "light")).toBe("2.25rem");
   });
 
   it("locks the 梅 ume palette: primary, neutral ramp and semantic tones", () => {
@@ -357,13 +427,28 @@ describe("Polaris design token contract", () => {
     expect(componentsCss).toMatch(/\.btn-primary\s*\{[^}]*background:\s*var\(--p-color-bg-fill-brand\)/);
     expect(componentsCss).toMatch(/\.btn-primary:active[^{]*\{[^}]*box-shadow:\s*var\(--p-shadow-button-primary-inset\)/);
     expect(componentsCss).toMatch(/\.btn-secondary[\s\S]*?background:\s*var\(--p-color-bg-fill\)/);
+    expect(componentsCss).toMatch(/\.btn-success\s*\{[^}]*background:\s*var\(--p-color-bg-fill-success\)/);
+    expect(componentsCss).toMatch(/\.btn-group\s*\{[^}]*gap:\s*var\(--p-space-button-group-gap\)/);
     expect(componentsCss).toMatch(/\.input\s*\{[^}]*border:\s*var\(--p-border-width-025\) solid var\(--p-color-border-input\)/);
     expect(componentsCss).toMatch(/\.input\s*\{[^}]*border-radius:\s*var\(--p-border-radius-200\)/);
     expect(componentsCss).toMatch(/\.input:focus\s*\{[^}]*outline:\s*var\(--p-border-width-050\) solid var\(--p-color-border-focus\)/);
     expect(componentsCss).toMatch(/\.tag,[\s\S]*?border-radius:\s*var\(--p-border-radius-200\)/);
+    expect(componentsCss).toMatch(/\.badge\s*\{|\.tag,[\s\S]*?\.badge\s*\{/);
+    expect(componentsCss).toMatch(/\.radio\s*\{[^}]*border-radius:\s*var\(--p-border-radius-full\)/);
+    expect(componentsCss).toMatch(/\.checkbox:indeterminate\s*\{/);
+    expect(componentsCss).toMatch(/\.divider\s*\{[^}]*border-top:\s*var\(--p-border-width-025\)/);
+    expect(componentsCss).toMatch(/\.link\s*\{[^}]*color:\s*var\(--p-color-text-link\)/);
+    expect(componentsCss).toMatch(/\.spinner\s*\{[^}]*animation:\s*spinner-rotate/);
+    expect(componentsCss).toMatch(/\.tooltip\s*\{[^}]*background:\s*var\(--p-color-bg-inverse\)/);
+    expect(componentsCss).toMatch(/\.popover\s*\{[^}]*box-shadow:\s*var\(--p-shadow-400\)/);
+    expect(componentsCss).toMatch(/\.avatar\s*\{[^}]*border-radius:\s*var\(--p-border-radius-full\)/);
+    expect(componentsCss).toMatch(/\.modal-header\s*\{/);
+    expect(componentsCss).toMatch(/\.modal-title\s*\{[^}]*color:\s*var\(--p-color-text-heading\)/);
     expect(componentsCss).toMatch(/\.modal-panel\s*\{[^}]*border-radius:\s*var\(--p-border-radius-400\)/);
     expect(componentsCss).toMatch(/\.modal-footer\s*\{[^}]*justify-content:\s*flex-end/);
+    expect(componentsCss).toMatch(/\.banner,\s*\.inline-note\s*\{/);
     expect(componentsCss).toMatch(/\.tab-link\[data-active="true"\][\s\S]*?background:\s*var\(--p-color-bg-fill-transparent-selected\)/);
+    expect(componentsCss).toMatch(/\.progress-track\s*\{[^}]*height:\s*var\(--p-space-100\)/);
     expect(componentsCss).toContain("prefers-reduced-motion");
     expect(componentsCss).toMatch(/min-height:\s*2\.75rem/);
   });
