@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { appStateSchema } from "@study/core";
 import { getRequestIdentity } from "@/lib/auth-context";
-import { loadUserState, saveUserState } from "@/lib/state-service";
+import { describeDbError, loadUserState, saveUserState } from "@/lib/state-service";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,10 @@ export async function GET() {
     );
   } catch (error) {
     console.error("GET /api/state failed", error);
-    return NextResponse.json({ code: "DATABASE_ERROR", message: "云端数据读取失败" }, { status: 500 });
+    return NextResponse.json(
+      { code: "DATABASE_ERROR", message: "云端数据读取失败", detail: describeDbError(error) },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }
 
@@ -72,8 +75,9 @@ export async function PUT(request: Request) {
 
   const parsed = appStateSchema.safeParse(body);
   if (!parsed.success) {
+    const issues = z.treeifyError(parsed.error);
     return NextResponse.json(
-      { code: "VALIDATION_ERROR", issues: z.treeifyError(parsed.error) },
+      { code: "VALIDATION_ERROR", issues },
       { status: 422, headers: { "Cache-Control": "no-store" } },
     );
   }
@@ -93,7 +97,7 @@ export async function PUT(request: Request) {
   } catch (error) {
     console.error("PUT /api/state failed", error);
     return NextResponse.json(
-      { code: "DATABASE_ERROR", message: "云端保存失败，已保留本地数据" },
+      { code: "DATABASE_ERROR", message: "云端保存失败，已保留本地数据", detail: describeDbError(error) },
       { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }

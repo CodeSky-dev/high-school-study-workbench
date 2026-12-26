@@ -1,80 +1,137 @@
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import {
   appStateSchema,
+  courseSlotSchema,
+  createEmptyState,
+  focusSessionSchema,
   isNewerIso,
+  mistakeSchema,
   nowIso,
-  subjectSchema,
+  profileSchema,
+  reflectionSchema,
+  studyPlanSchema,
+  taskSchema,
   type AppState,
-  type Priority,
   type Task,
-  type TaskKind,
 } from "@study/core";
 import { getDb } from "@/db/client";
 import { focusSessionsTable, mistakesTable, tasksTable, userProfilesTable } from "@/db/schema";
+
+function toIso(value: unknown): string {
+  if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
+  if (typeof value === "string" && Number.isFinite(Date.parse(value))) return new Date(value).toISOString();
+  return "1970-01-01T00:00:00.000Z";
+}
+
+function pickValid<T>(
+  items: unknown[],
+  schema: { safeParse: (value: unknown) => { success: boolean; data?: T } },
+  kind: string,
+): T[] {
+  const valid: T[] = [];
+  for (const item of items) {
+    const parsed = schema.safeParse(item);
+    if (parsed.success && parsed.data !== undefined) valid.push(parsed.data);
+  }
+  if (valid.length !== items.length) {
+    console.warn(`[cloud-state] skipped ${items.length - valid.length} invalid ${kind} row(s)`);
+  }
+  return valid;
+}
+
+/** Rebuild a schema-valid state from database rows without failing the whole
+ *  account on a single legacy/corrupted row. Dropping a bad row is far better
+ *  than returning 500 on every GET /api/state. */
+export function sanitizeCloudState(raw: {
+  profile: unknown;
+  courses: unknown;
+  reflections: unknown;
+  studyPlan: unknown;
+  tasks: unknown[];
+  mistakes: unknown[];
+  sessions: unknown[];
+  updatedAt: unknown;
+}): AppState {
+  const fallback = createEmptyState();
+  const profileParsed = profileSchema.safeParse(raw.profile);
+  if (!profileParsed.success) console.warn("[cloud-state] invalid profile row, using defaults");
+
+  const tasks = pickValid(raw.tasks.slice(0, 1000), taskSchema, "task");
+  const mistakes = pickValid(raw.mistakes.slice(0, 2000), mistakeSchema, "mistake");
+  const sessions = pickValid(raw.sessions.slice(0, 5000), focusSessionSchema, "session");
+  const courses = pickValid(Array.isArray(raw.courses) ? raw.courses.slice(0, 300) : [], courseSlotSchema, "course");
+  const reflections = pickValid(Array.isArray(raw.reflections) ? raw.reflections.slice(0, 366) : [], reflectionSchema, "reflection");
+  const studyPlan = studyPlanSchema.safeParse(raw.studyPlan ?? null);
+  if (!studyPlan.success) console.warn("[cloud-state] invalid studyPlan row, ignoring it");
+
+  return appStateSchema.parse({
+    version: 1,
+    profile: profileParsed.success ? profileParsed.data : fallback.profile,
+    tasks,
+    mistakes,
+    courses,
+    sessions,
+    reflections,
+    studyPlan: studyPlan.success ? studyPlan.data : null,
+    updatedAt: toIso(raw.updatedAt),
+  });
+}
 
 export async function loadUserState(userId: string): Promise<AppState | null> {
   const db = getDb();
   const [taskRows, mistakeRows, sessionRows, profileRows] = await Promise.all([
     db.select().from(tasksTable).where(eq(tasksTable.userId, userId)).orderBy(desc(tasksTable.createdAt), asc(tasksTable.id)),
-    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(mistakesTable.id)),
+    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(tasksTable.id)),
     db.select().from(focusSessionsTable).where(eq(focusSessionsTable.userId, userId)).orderBy(asc(focusSessionsTable.completedAt), asc(focusSessionsTable.id)),
     db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)),
   ]);
 
   const profileRow = profileRows[0];
-  if (!profileRow) return null;
+  if (!profileRow) {
+    // A partially migrated account may own tasks/mistakes without a profile row.
+    // Rebuild a valid state from those rows instead of reporting an empty cloud.
+    const hasRows = taskRows.length > 0 || mistakeRows.length > 0 || sessionRows.length > 0;
+    if (!hasRows) return null;
+    const latest = [
+      ...taskRows.map((r) => r.updatedAt),
+      ...mistakeRows.map((r) => r.updatedAt),
+      ...sessionRows.map((r) => r.completedAt),
+    ].sort((a, b) => b.getTime() - a.getTime())[0];
+    console.warn("[cloud-state] profile row missing for user with task data, rebuilding from child rows");
+    return sanitizeCloudState({
+      profile: null,
+      courses: [],
+      reflections: [],
+      studyPlan: null,
+      tasks: taskRows,
+      mistakes: mistakeRows,
+      sessions: sessionRows,
+      updatedAt: latest ?? new Date(0),
+    });
+  }
 
-  const state: AppState = {
-    version: 1,
+  return sanitizeCloudState({
     profile: profileRow.profile,
+    courses: profileRow.courses,
+    reflections: profileRow.reflections,
+    studyPlan: profileRow.studyPlan,
     tasks: taskRows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      subject: subjectSchema.parse(row.subject),
-      priority: row.priority as Priority,
-      kind: row.kind as TaskKind,
-      dueDate: row.dueDate,
-      estimatedPomodoros: row.estimatedPomodoros,
-      completedPomodoros: row.completedPomodoros,
-      completed: row.completed,
-      notes: row.notes,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
+      ...row,
+      createdAt: toIso(row.createdAt),
+      updatedAt: toIso(row.updatedAt),
     })),
     mistakes: mistakeRows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      subject: subjectSchema.parse(row.subject),
-      reason: row.reason as AppState["mistakes"][number]["reason"],
-      mastery: row.mastery,
-      source: row.source,
-      question: row.question,
-      solution: row.solution,
-      tags: row.tags,
-      nextReviewDate: row.nextReviewDate,
-      reviewCount: row.reviewCount,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
+      ...row,
+      createdAt: toIso(row.createdAt),
+      updatedAt: toIso(row.updatedAt),
     })),
-    courses: profileRow.courses,
     sessions: sessionRows.map((row) => ({
-      id: row.id,
-      taskId: row.taskId,
-      subject: subjectSchema.parse(row.subject),
-      minutes: row.minutes,
-      mode: row.mode as AppState["sessions"][number]["mode"],
-      date: row.date,
-      startedAt: row.startedAt.toISOString(),
-      completedAt: row.completedAt.toISOString(),
+      ...row,
+      startedAt: toIso(row.startedAt),
+      completedAt: toIso(row.completedAt),
     })),
-    reflections: profileRow.reflections,
-    studyPlan: profileRow.studyPlan ?? null,
-    updatedAt: profileRow.updatedAt.toISOString(),
-  };
-
-  // Fail loudly on corrupted cloud rows rather than returning null, which would
-  // make the client treat the account as empty and overwrite the cloud data.
-  return appStateSchema.parse(state);
+    updatedAt: toIso(profileRow.updatedAt),
+  });
 }
 
 export async function saveUserState(userId: string, input: AppState): Promise<AppState> {
@@ -84,9 +141,21 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
 
   let conflict = false;
   await db.transaction(async (tx) => {
-    // Serialize concurrent saves for the same account under READ COMMITTED;
-    // a plain SELECT + later UPDATE lets two devices both pass the LWW check.
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${userId}))`);
+    // Ensure the profile row exists before locking it: two concurrent first-time
+    // saves would both see no row with SELECT ... FOR UPDATE and race. INSERT ON
+    // CONFLICT DO NOTHING blocks on the other transaction's uncommitted row, then
+    // the subsequent FOR UPDATE reads the committed winner under READ COMMITTED.
+    // This avoids advisory locks, which some pooled Postgres setups restrict.
+    await tx
+      .insert(userProfilesTable)
+      .values({
+        userId,
+        profile: state.profile,
+        courses: [],
+        reflections: [],
+        updatedAt: new Date(0),
+      })
+      .onConflictDoNothing();
 
     const [existing] = await tx
       .select({ updatedAt: userProfilesTable.updatedAt })
@@ -195,6 +264,13 @@ export async function touchUserProfileUpdatedAt(userId: string, updatedAt = nowI
     .update(userProfilesTable)
     .set({ updatedAt: new Date(updatedAt) })
     .where(eq(userProfilesTable.userId, userId));
+}
+
+export function describeDbError(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return error instanceof Error ? error.name : "UnknownError";
 }
 
 export function taskFromRowForInsert(userId: string, task: Task) {

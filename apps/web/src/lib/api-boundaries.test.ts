@@ -9,10 +9,14 @@ vi.mock("@/lib/auth-context", () => ({
   getRequestIdentity: () => getRequestIdentity(),
 }));
 
-vi.mock("@/lib/state-service", () => ({
-  loadUserState: (userId: string) => loadUserState(userId),
-  saveUserState: (userId: string, state: unknown) => saveUserState(userId, state),
-}));
+vi.mock("@/lib/state-service", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./state-service")>();
+  return {
+    ...actual,
+    loadUserState: (userId: string) => loadUserState(userId),
+    saveUserState: (userId: string, state: unknown) => saveUserState(userId, state),
+  };
+});
 
 import { GET as stateGet, PUT as statePut } from "@/app/api/state/route";
 import { PATCH as taskPatch, DELETE as taskDelete } from "@/app/api/tasks/[id]/route";
@@ -74,6 +78,14 @@ describe("API boundary regression tests", () => {
     const body = await response.json();
     expect(body.code).toBe("CONFLICT");
     expect(body.state.updatedAt).toBe(newer.updatedAt);
+  });
+
+  it("includes a safe SQLSTATE detail on database errors", async () => {
+    loadUserState.mockRejectedValue({ code: "42P01", message: "relation does not exist" });
+    const response = await stateGet();
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ code: "DATABASE_ERROR", detail: "42P01" });
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("uses the same 401/503 auth semantics for task detail routes", async () => {

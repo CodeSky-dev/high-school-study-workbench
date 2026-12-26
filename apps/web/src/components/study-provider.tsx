@@ -85,6 +85,37 @@ function readTheme(): "light" | "dark" {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
+function describeSyncError(status: number, detail?: string): string {
+  if (status === 413) return "数据体积超过 2MB，云端同步失败";
+  if (status === 422) return "云端数据校验失败，请检查本地数据";
+  switch (detail) {
+    case "42P01":
+      return "云端数据表未初始化，请执行数据库迁移";
+    case "28P01":
+    case "28000":
+      return "数据库认证失败，请检查 DATABASE_URL";
+    case "08006":
+    case "08001":
+    case "57P01":
+      return "数据库连接异常，请稍后重试";
+    case "23505":
+      return "云端数据存在冲突，请重试同步";
+    default:
+      return detail ? `云端同步失败（${detail}）` : `云端同步失败（HTTP ${status}）`;
+  }
+}
+
+async function notifySyncFailure(response: Response): Promise<void> {
+  let detail: string | undefined;
+  try {
+    const body = (await response.json()) as { detail?: unknown; message?: unknown };
+    if (typeof body.detail === "string") detail = body.detail;
+  } catch {
+    // Error responses are optional; fall back to the HTTP status.
+  }
+  notifyToast(describeSyncError(response.status, detail));
+}
+
 function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
@@ -191,7 +222,7 @@ export function StudyProvider({
       }
       if (!response.ok) {
         setSyncStatus(response.status === 401 ? "offline" : "error");
-        if (response.status === 413) notifyToast("数据体积超过 2MB，云端同步失败");
+        if (response.status !== 401) await notifySyncFailure(response);
         return;
       }
       const body = (await response.json()) as { updatedAt?: string };
@@ -242,7 +273,10 @@ export function StudyProvider({
       try {
         const response = await fetch("/api/state", { cache: "no-store", signal: controller.signal });
         if (!response.ok) {
-          if (!cancelled) setSyncStatus(response.status === 401 ? "offline" : "error");
+          if (!cancelled) {
+            setSyncStatus(response.status === 401 ? "offline" : "error");
+            if (response.status !== 401) await notifySyncFailure(response);
+          }
           return;
         }
         const body = (await response.json()) as { state?: AppState | null };
@@ -268,7 +302,10 @@ export function StudyProvider({
             }
           }
           if (!pushResponse.ok) {
-            if (!cancelled) setSyncStatus(pushResponse.status === 401 ? "offline" : "error");
+            if (!cancelled) {
+              setSyncStatus(pushResponse.status === 401 ? "offline" : "error");
+              if (pushResponse.status !== 401) await notifySyncFailure(pushResponse);
+            }
             return false;
           }
           lastSyncedVersionRef.current = snapshot.updatedAt;
