@@ -64,7 +64,7 @@ Next.js（Turbopack）与 Vite 是两套独立的应用构建与运行时体系�
 │   └── lab/                        # Vite 8 + Tailwind v4 Focus Dock 小组件实验室
 ├── packages/
 │   └── core/                       # 共享 Schema / 算法 / Store / Token（含 Vitest 单测）
-├── scripts/ci.github-workflow.yml  # GitHub Actions CI 模板（typecheck + test + lint + build）
+├── .github/workflows/ci.yml        # GitHub Actions CI（typecheck + test + lint + build）
 ├── .impeccable.md                  # 设计上下文（用户、品牌性格、审美原则）
 └── pnpm-workspace.yaml
 ```
@@ -124,12 +124,9 @@ pnpm verify
 
 `apps/lab` 也可单独作为 Vercel Static/Vite 项目部署（Root Directory 设为 `apps/lab`，Build Command `cd ../.. && pnpm install && pnpm --filter @study/lab build`，Output Directory `dist`）。
 
-## 🤖 启用 GitHub Actions CI
+## 🤖 GitHub Actions CI
 
-仓库随附完整的 CI 模板 `scripts/ci.github-workflow.yml`（运行 `typecheck`、单测/API 测试、`eslint` 与 Next/Vite 双构建）。由于本次推送使用的 classic PAT 不含 `workflow` scope，GitHub 会拒绝在推送中新建 `.github/workflows/*` 文件，因此：
-
-1. 在 GitHub 仓库网页点击 **Actions → New workflow → set up a workflow yourself**，文件名填 `ci.yml`；
-2. 将 `scripts/ci.github-workflow.yml` 的内容粘贴进去并提交（网页端提交会自动携带 workflow 权限），或日后用带 `workflow` scope 的凭证将文件移到 `.github/workflows/ci.yml`。
+仓库已启用 `.github/workflows/ci.yml`。推送到 `main` 或提交 Pull Request 时，GitHub Actions 会在 Node.js 22 + pnpm 环境中依次运行 strict 类型检查、单测/API 测试、ESLint 与 Next.js 16 / Vite 8 双构建；重复推送会取消同一分支尚未完成的旧任务。
 
 ## ✅ 测试与质量验收
 
