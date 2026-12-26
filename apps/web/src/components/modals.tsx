@@ -147,7 +147,7 @@ function TaskForm({ initial }: { initial: Task | null }) {
 
       <div>
         <label htmlFor="task-notes" className="label">备注 / 验收标准</label>
-        <textarea id="task-notes" className="input min-h-[80px] resize-y" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="写明做到什么程度算完成，减少拖延空间" />
+        <textarea id="task-notes" className="input ruled-textarea min-h-[92px] resize-y" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} placeholder="写明做到什么程度算完成，减少拖延空间" />
       </div>
 
       <div className="flex justify-end gap-2 border-t border-line pt-4">
@@ -316,10 +316,10 @@ function ReviewSession({ initial }: { initial: Mistake }) {
   if (finished) {
     return (
       <div className="py-6 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <div className="mx-auto flex h-16 w-16 -rotate-3 items-center justify-center border-2 border-accent bg-accent-soft text-accent">
           <Check size={28} weight="bold" />
         </div>
-        <h3 className="mt-4 text-xl font-bold">本轮复习完成</h3>
+        <h3 className="mt-5 font-display text-3xl font-semibold text-ink">本轮复习完成</h3>
         <p className="mt-2 text-sm text-ink-2">共完成 {doneCount} 道错题回忆，新的复习日期已排好。</p>
         <button type="button" className="btn btn-primary mt-6" onClick={() => setReviewingMistake(null)}>回到工作台</button>
       </div>
@@ -332,23 +332,23 @@ function ReviewSession({ initial }: { initial: Mistake }) {
         <span>进度 <strong className="font-mono text-ink">{index + 1}</strong> / {initialQueue.length}</span>
         <span>已复习 {doneCount} 题</span>
       </div>
-      <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-cream">
-        <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${(index / initialQueue.length) * 100}%` }} />
+      <div className="mb-5 h-1.5 bg-cream">
+        <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${(index / initialQueue.length) * 100}%` }} />
       </div>
 
-      <article className="rounded-2xl border border-line bg-surface p-5">
+      <article className="border border-line-strong border-t-2 border-t-ink bg-paper p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SubjectBadge subject={current.subject} />
-          <span className="chip bg-cream text-ink-2">{REASON_META[current.reason]}</span>
+          <span className="chip border border-line bg-surface text-ink-2">{REASON_META[current.reason]}</span>
         </div>
-        <h3 className="mt-4 text-lg font-bold leading-relaxed">{current.title}</h3>
-        {current.source ? <p className="mt-1 text-xs text-ink-3">来源：{current.source}</p> : null}
-        <div className="mt-4 rounded-xl border border-dashed border-line-strong bg-paper p-4 text-sm leading-relaxed text-ink-2">
+        <h3 className="mt-4 font-display text-2xl font-semibold leading-snug text-ink">{current.title}</h3>
+        {current.source ? <p className="mt-1 font-mono text-[11px] text-ink-3">来源：{current.source}</p> : null}
+        <div className="mt-4 border border-dashed border-line-strong bg-surface p-4 text-sm leading-relaxed text-ink-2">
           {current.question || "看着标题，在草稿纸上默写关键公式与解题第一步。"}
         </div>
 
         {revealed ? (
-          <div className="mt-4 rounded-xl bg-brand-soft p-4">
+          <div className="mt-4 border-l-2 border-brand bg-brand-soft/60 p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-brand">正确思路与避坑点</p>
             <p className="mt-2 text-sm leading-relaxed text-ink">{current.solution || "对比你的草稿思路，确认是否踩中了原错因。"}</p>
           </div>
@@ -562,6 +562,7 @@ export function CommandPalette() {
   const items = useMemo(() => {
     const nav: { id: string; label: string; hint: string; run: () => void }[] = [
       { id: "nav-today", label: "前往今日驾驶舱", hint: "视图", run: () => setView("today") },
+      { id: "nav-planner", label: "前往目标周计划", hint: "视图", run: () => setView("planner") },
       { id: "nav-tasks", label: "前往学习任务", hint: "视图", run: () => setView("tasks") },
       { id: "nav-focus", label: "前往专注计时", hint: "视图", run: () => setView("focus") },
       { id: "nav-mistakes", label: "前往错题本", hint: "视图", run: () => setView("mistakes") },
@@ -569,7 +570,7 @@ export function CommandPalette() {
       { id: "nav-insights", label: "前往学情复盘", hint: "视图", run: () => setView("insights") },
       { id: "act-task", label: "新建学习任务", hint: "快捷键 N", run: () => setEditingTask(null) },
       { id: "act-mis", label: "录入一道错题", hint: "动作", run: () => setEditingMistake(null) },
-      { id: "act-theme", label: theme === "dark" ? "切换为暖纸浅色模式" : "切换为夜自习深色模式", hint: "外观", run: toggleTheme },
+      { id: "act-theme", label: theme === "dark" ? "切换为白昼制图模式" : "切换为子夜观测模式", hint: "外观", run: toggleTheme },
       { id: "act-sync", label: "立即同步 / 检查同步状态", hint: "云端", run: () => void syncNow() },
       { id: "act-settings", label: "修改考试日期与每日目标", hint: "设置", run: () => setSettingsOpen(true) },
     ];
@@ -622,7 +623,7 @@ export function CommandPalette() {
           aria-label="搜索快捷指令"
         />
       </div>
-      <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line" role="listbox" aria-label="快捷指令结果">
+      <div className="mt-3 divide-y divide-line overflow-hidden rounded-[2px] border border-line-strong" role="listbox" aria-label="快捷指令结果">
         {items.length === 0 ? (
           <p className="p-4 text-center text-sm text-ink-3">没有匹配的指令</p>
         ) : (

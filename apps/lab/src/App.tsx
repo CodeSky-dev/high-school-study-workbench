@@ -96,18 +96,18 @@ export default function App() {
     <div className="lab-shell">
       <header className="lab-header">
         <div className="brand-row">
-          <img src="/favicon.svg" alt="" width={38} height={38} style={{ borderRadius: 12 }} />
+          <img src="/favicon.svg" alt="" width={44} height={44} style={{ borderRadius: 3 }} />
           <div>
-            <h1>Focus Dock · 专注桌面小组件</h1>
-            <p>VITE 8.4 · REACT 19 · TAILWIND-READY TOKENS</p>
+            <h1>Focus Dock · 专注观测仪</h1>
+            <p>MERIDIAN ALMANAC · VITE 8.4 WIDGET LAB</p>
           </div>
         </div>
         <div className="pill-row">
-          <a className="btn btn-outline" href={mainAppUrl} style={{ textDecoration: "none", fontSize: 13 }}>
-            打开 Next.js 16 主工作台 <ArrowUpRight size={15} />
+          <a className="btn btn-outline" href={mainAppUrl} style={{ textDecoration: "none" }}>
+            打开主工作台 <ArrowUpRight size={15} />
           </a>
           <button type="button" className="btn btn-outline" onClick={toggleTheme} aria-label="切换主题">
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "浅色" : "深色"}
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "白昼制图" : "子夜观测"}
           </button>
         </div>
       </header>
@@ -115,13 +115,17 @@ export default function App() {
       <div className="workspace">
         <div>
           <div className="stage">
-            <span className="stage-label">Live Widget Preview · 共享 @study/core Zod 模型</span>
-            <section className="dock" aria-label="专注小组件">
+            <span className="stage-label">
+              <span>SPECIMEN 01 · 桌面专注仪 / 共享 @study/core Zod 模型</span>
+              <span className="stamp-mini">LIVE</span>
+            </span>
+
+            <section className="dock" aria-label="专注小组件" data-running={running}>
               <div className="dock-top">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Timer size={14} /> 笃学 Focus Dock</span>
-                <span className="pill-row">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--plate-ink)" }}><Timer size={14} /> MERIDIAN TIMER</span>
+                <span className="pill-row" role="group" aria-label="预设时长">
                   {POMODORO_PRESETS.map((item) => (
-                    <button key={item.id} type="button" className="preset-btn" data-active={preset.id === item.id} onClick={() => selectPreset(item.id)}>
+                    <button key={item.id} type="button" className="preset-btn-plate" aria-pressed={preset.id === item.id} data-active={preset.id === item.id} onClick={() => selectPreset(item.id)}>
                       {Math.round(item.focus / 60)}m
                     </button>
                   ))}
@@ -129,15 +133,16 @@ export default function App() {
               </div>
 
               <div className="dock-time">{formatTimer(remaining)}</div>
-              <p style={{ margin: 0, fontSize: 13, color: "#c8ded3" }}>{subject} · {running ? "正在专注，先做完这一小节" : "准备好就开始下一段"}</p>
-              <div className="dock-bar"><div style={{ width: `${Math.min(100, progress)}%` }} /></div>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--plate-muted)" }}>{subject} · {running ? "正在专注，先做完这一小节" : "准备好就开始下一段"}</p>
+              <div className="dock-bar" aria-hidden="true"><div style={{ width: `${Math.min(100, progress)}%` }} /></div>
 
-              <div className="pill-row" style={{ marginBottom: 16 }}>
+              <div className="pill-row" style={{ marginBottom: 18 }} role="group" aria-label="科目选择">
                 {SUBJECTS.slice(0, 6).map((item) => (
                   <button
                     key={item}
                     type="button"
-                    className="preset-btn"
+                    className="preset-btn-plate"
+                    aria-pressed={subject === item}
                     data-active={subject === item}
                     onClick={() => setSubject(item)}
                   >
@@ -151,28 +156,29 @@ export default function App() {
                   {running ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}
                   {running ? "暂停" : "开始专注"}
                 </button>
-                <button type="button" className="btn btn-paper" style={{ background: "transparent", color: "#f4f1e8", border: "1px solid rgba(255,255,255,0.28)" }} onClick={() => { setRunning(false); setEndsAt(null); setRemaining(preset.focus); }} aria-label="重置计时器">
+                <button type="button" className="btn btn-plate" onClick={() => { setRunning(false); setEndsAt(null); setRemaining(preset.focus); }} aria-label="重置计时器">
                   <ArrowCounterClockwise size={16} /> 重置
                 </button>
               </div>
             </section>
 
-            <section className="panel" style={{ marginTop: 20, padding: 20 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <strong style={{ fontSize: 15 }}>今日待办（与核心 Store 实时同步）</strong>
-                <span style={{ fontSize: 12, color: "var(--ink-muted)" }}>今日专注 {todayStats.focusMinutes} 分钟</span>
+            <section className="editorial-block" style={{ marginTop: 32 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8, padding: "14px 0", borderBottom: "1px solid var(--line-strong)" }}>
+                <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 23, fontWeight: 600 }}>今日待办账本</h2>
+                <span className="kicker">今日专注 {todayStats.focusMinutes} 分钟</span>
               </div>
-              <ul style={{ listStyle: "none", margin: "14px 0", padding: 0, display: "grid", gap: 8 }}>
-                {openTasks.map((task) => (
-                  <li key={task.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-                    <input type="checkbox" checked={task.completed} onChange={() => store.toggleTask(task.id)} aria-label={`完成任务：${task.title}`} style={{ width: 18, height: 18 }} />
-                    <span style={{ width: 8, height: 8, borderRadius: 3, background: SUBJECT_META[task.subject].color }} />
-                    <span style={{ fontSize: 13, flex: 1 }}>{task.title}</span>
+              <ul style={{ listStyle: "none", margin: "0 0 16px", padding: 0 }}>
+                {openTasks.map((task, idx) => (
+                  <li key={task.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
+                    <input type="checkbox" className="checkbox" checked={task.completed} onChange={() => store.toggleTask(task.id)} aria-label={`完成任务：${task.title}`} />
+                    <span style={{ width: 9, height: 9, flexShrink: 0, background: SUBJECT_META[task.subject].color }} aria-hidden="true" />
+                    <span style={{ fontSize: 13, flex: 1, minWidth: 0 }}>{task.title}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--ink-muted)" }}>0{idx + 1}</span>
                   </li>
                 ))}
               </ul>
               <form onSubmit={addQuickTask} style={{ display: "flex", gap: 8 }}>
-                <input className="field" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="添加一项今日小任务…" aria-label="快速添加任务" maxLength={120} />
+                <input className="field" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="添加一项今日小任务…" aria-label="快速添加任务" maxLength={120} style={{ flex: 1 }} />
                 <button type="submit" className="btn btn-primary" disabled={!taskTitle.trim()}><Plus size={16} /> 添加</button>
               </form>
             </section>
@@ -180,53 +186,62 @@ export default function App() {
         </div>
 
         <div>
-          <section className="panel spec-section">
-            <h2>Design Tokens · 松墨纸间</h2>
-            <p>Next.js 16 与 Vite 8 共用同一套 CSS 变量与 Zod 数据模型。所有正文配色通过 WCAG AA 4.5:1 对比度校验。</p>
+          <section className="spec-section">
+            <h2>Design Tokens · 子午线年鉴</h2>
+            <p>Next.js 16 与 Vite 8 共用 <code>@study/core/styles.css</code> 变量与 Zod 数据模型。冷调星图纸 + 深靛墨 + 群青主墨 + 朱红印泥，全部文本组合实测超过 WCAG AA 4.5:1。</p>
             <div className="swatches">
               {[
-                { name: "--bg / 暖纸", hex: "#F4F1E8" },
-                { name: "--ink / 松墨", hex: "#1B2B25" },
-                { name: "--brand / 主松绿", hex: "#1F4D3F" },
-                { name: "--accent / 陶土", hex: "#B04B2D" },
-                { name: "Dark --bg", hex: "#131C18" },
-                { name: "Dark --brand", hex: "#8CCBB0" },
+                { name: "--bg / 星图纸", hex: "#EEF1F6" },
+                { name: "--ink / 深靛墨", hex: "#101A33" },
+                { name: "--brand / 群青", hex: "#1D3FD1" },
+                { name: "--accent / 朱红", hex: "#BE2B14" },
+                { name: "Dark --bg / 子夜", hex: "#091121" },
+                { name: "Dark --brand", hex: "#8EA9FF" },
               ].map((swatch) => (
                 <div className="swatch" key={swatch.hex}>
                   <div className="swatch-color" style={{ background: swatch.hex }} />
-                  <div className="swatch-meta"><div>{swatch.name}</div><div style={{ color: "var(--ink-muted)", marginTop: 2 }}>{swatch.hex}</div></div>
+                  <div className="swatch-meta"><div>{swatch.name}</div><div style={{ color: "var(--ink-muted)" }}>{swatch.hex}</div></div>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="panel spec-section">
-            <h2>组件标本 · 按钮与状态</h2>
-            <p>最小交互高度 40px（主要触控行 ≥ 44px），支持键盘焦点环、disabled 与 tactile 按压反馈。</p>
+          <section className="spec-section">
+            <h2>Typography · 衬线与刻度数字</h2>
+            <p>Instrument Serif 负责大刻度读数与拉丁标题，中文标题搭配宋体衬线栈；正文与坐标标注分别使用 Geist Sans 与 Geist Mono。</p>
+            <div style={{ borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)", padding: "14px 0", display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <span className="serif-num" style={{ fontSize: 56, lineHeight: 1 }}>25:00</span>
+              <span className="font-display" style={{ fontSize: 28, fontWeight: 600 }}>笃学 · 观测</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--ink-muted)" }}>39°54′N 116°23′E</span>
+            </div>
+          </section>
+
+          <section className="spec-section">
+            <h2>组件标本 · 方角、压印与发丝线</h2>
+            <p>2–3px 方角半径取代胶囊圆角；悬停产生 1–3px 套印偏移与硬投影；最小触控高度 44px，保留键盘焦点环与 reduced-motion 支持。</p>
             <div className="pill-row">
               <button type="button" className="btn btn-primary">主要按钮</button>
               <button type="button" className="btn btn-outline">次要按钮</button>
               <button type="button" className="btn btn-primary" disabled>禁用状态</button>
             </div>
             <div className="pill-row" style={{ marginTop: 14 }}>
-              <span style={{ padding: "4px 10px", borderRadius: 999, background: "var(--brand-soft)", color: "var(--brand)", fontSize: 12 }}><Check size={12} /> 已同步</span>
-              <span style={{ padding: "4px 10px", borderRadius: 999, background: "var(--accent-soft)", color: "var(--accent)", fontSize: 12 }}>今日到期</span>
+              <span className="chip" style={{ background: "var(--brand-soft)", color: "var(--brand)" }}><Check size={12} /> 已同步</span>
+              <span className="chip" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>今日到期</span>
+              <span className="stamp-mini">勘误已核</span>
             </div>
           </section>
 
-          <section className="panel spec-section">
+          <section className="spec-section">
             <h2>为什么同时使用 Next.js 16 与 Vite 8？</h2>
             <p style={{ marginBottom: 0 }}>
-              Next.js 16（App Router + Serverless API）承载完整学习工作台、Clerk 身份认证与 Neon Postgres 持久化；Vite 8（Rolldown）承载轻量桌面专注小组件与组件/Token 预览环境，共享 <code>@study/core</code> 包。两者不会混用同一个构建管线，职责清晰、各自独立构建与部署。
+              Next.js 16（App Router + Serverless API）承载完整学习工作台、Clerk 身份认证与 Neon Postgres 持久化；Vite 8（Rolldown）承载轻量桌面专注小组件与组件/Token 预览环境，共享 <code>@study/core</code> 包。两者不混用构建管线，各自独立构建与部署，同时严格遵循同一套「子午线年鉴」设计规范。
             </p>
           </section>
         </div>
       </div>
 
       {toast ? (
-        <div role="status" style={{ position: "fixed", bottom: 24, right: 24, background: "var(--ink)", color: "var(--bg)", padding: "12px 18px", borderRadius: 12, fontSize: 13, zIndex: 50 }}>
-          {toast}
-        </div>
+        <div role="status" className="toast-slip">{toast}</div>
       ) : null}
     </div>
   );

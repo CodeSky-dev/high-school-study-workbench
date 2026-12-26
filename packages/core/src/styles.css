@@ -1,47 +1,83 @@
 :root {
   color-scheme: light;
-  --bg: #f4f1e8;
-  --surface: #faf8f2;
-  --surface-elevated: #fbf9f4;
-  --surface-muted: #ece8dc;
-  --ink: #1b2b25;
-  --ink-secondary: #4a5c54;
-  --ink-muted: #5a6b63;
-  --brand: #1f4d3f;
-  --brand-strong: #163a2f;
-  --brand-soft: #e2ece5;
+  /* Meridian Almanac · 白昼制图室 (Daylight Drafting Room) */
+  --bg: #eef1f6;
+  --surface: #f6f8fb;
+  --surface-elevated: #fbfcfe;
+  --surface-muted: #e3e8f1;
+  --ink: #101a33;
+  --ink-secondary: #364363;
+  --ink-muted: #525e7a;
+
+  /* Ultramarine primary + cinnabar signal accent */
+  --brand: #1d3fd1;
+  --brand-strong: #1430a8;
+  --brand-soft: #dfe6fc;
   --on-brand: #ffffff;
-  --accent: #b04b2d;
-  --accent-soft: #f6e6de;
+  --accent: #be2b14;
+  --accent-strong: #9e2210;
+  --accent-soft: #fce5df;
   --on-accent: #ffffff;
-  --line: #ddd7c8;
-  --line-strong: #c8c0ae;
-  --success: #2c6b52;
-  --danger: #a83a2d;
-  --shadow-soft: 0 1px 2px rgba(27, 43, 37, 0.04), 0 8px 24px -16px rgba(27, 43, 37, 0.12);
-  --focus-ring: #2a6d58;
+
+  --line: #cbd3e1;
+  --line-strong: #9aa7be;
+  --success: #1d6b4f;
+  --danger: #b42318;
+  --focus-ring: #1d3fd1;
+
+  /* Fixed plate tokens for dark instrument surfaces in either theme */
+  --plate-bg: #101b38;
+  --plate-bg-deep: #0a132b;
+  --plate-ink: #f4f6ff;
+  --plate-muted: #b9c7ec;
+  --plate-line: rgba(185, 199, 236, 0.22);
+  --plate-grid: rgba(142, 169, 255, 0.09);
+  --plate-accent: #ff6b4a;
+  --plate-amber: #ffc15e;
+
+  --font-serif-display: "Instrument Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --shadow-soft: none;
+  --shadow-offset: 3px 3px 0 var(--ink);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #131c18;
-  --surface: #18231e;
-  --surface-elevated: #1d2a24;
-  --surface-muted: #22312a;
-  --ink: #edf1ea;
-  --ink-secondary: #bac7be;
-  --ink-muted: #9fb1a6;
-  --brand: #8ccbb0;
-  --brand-strong: #a4dcc3;
-  --brand-soft: #1f3a2f;
-  --on-brand: #0e1f18;
-  --accent: #eb9a80;
-  --accent-soft: #3b2720;
-  --on-accent: #1f120d;
-  --line: #2c3d34;
-  --line-strong: #3f5549;
-  --success: #8ccbb0;
-  --danger: #f09a8b;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 28px -16px rgba(0, 0, 0, 0.4);
-  --focus-ring: #8ccbb0;
+  /* Meridian Almanac · 子夜观测站 (Midnight Observatory) */
+  --bg: #091121;
+  --surface: #0e1830;
+  --surface-elevated: #131f3b;
+  --surface-muted: #1a294b;
+  --ink: #edf1fc;
+  --ink-secondary: #bfcbe8;
+  --ink-muted: #93a5cc;
+
+  --brand: #8ea9ff;
+  --brand-strong: #aec1ff;
+  --brand-soft: #1a2b59;
+  --on-brand: #0b1733;
+  --accent: #ff8a6b;
+  --accent-strong: #ffa38a;
+  --accent-soft: #3a1d26;
+  --on-accent: #24100b;
+
+  --line: #233256;
+  --line-strong: #3a4e7d;
+  --success: #7de2b8;
+  --danger: #ff9c8f;
+  --focus-ring: #8ea9ff;
+
+  --plate-bg: #0d1834;
+  --plate-bg-deep: #060d1f;
+  --plate-ink: #f4f6ff;
+  --plate-muted: #b9c7ec;
+  --plate-line: rgba(185, 199, 236, 0.24);
+  --plate-grid: rgba(142, 169, 255, 0.1);
+  --plate-accent: #ff6b4a;
+  --plate-amber: #ffc15e;
+
+  --shadow-offset: 3px 3px 0 rgba(142, 169, 255, 0.35);
 }

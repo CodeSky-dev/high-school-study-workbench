@@ -168,6 +168,9 @@ importers:
 
   apps/lab:
     dependencies:
+      '@fontsource/instrument-serif':
+        specifier: 5.2.8
+        version: 5.2.8
       '@phosphor-icons/react':
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -205,6 +208,9 @@ importers:
       '@clerk/nextjs':
         specifier: 7.15.3
         version: 7.15.3(next@16.5.3(@babel/core@7.29.21(supports-color@7.2.0))(@types/node@22.20.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@fontsource/instrument-serif':
+        specifier: 5.2.8
+        version: 5.2.8
       '@neondatabase/serverless':
         specifier: 1.2.2
         version: 1.2.2
@@ -910,6 +916,9 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource/instrument-serif@5.2.8':
+    resolution: {integrity: sha512-s+bkz+syj2rO00Rmq9g0P+PwuLig33DR1xDR8pTWmovH1pUjwnncrFk++q9mmOex8fUQ7oW80gPpPDaw7V1MMw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3725,6 +3734,8 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@fontsource/instrument-serif@5.2.8': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

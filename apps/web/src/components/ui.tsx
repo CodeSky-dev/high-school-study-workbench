@@ -5,6 +5,73 @@ import { createPortal } from "react-dom";
 import { X } from "@phosphor-icons/react";
 import { SUBJECT_META, type Subject } from "@study/core";
 
+export function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0 rounded-[3px]">
+      <rect width="64" height="64" rx="3" fill="#101a33" />
+      <path d="M32 5v54M5 32h54" stroke="#b9c7ec" strokeOpacity="0.32" strokeWidth="1.4" />
+      <circle cx="32" cy="32" r="21" fill="none" stroke="#f4f6ff" strokeWidth="2.4" />
+      <ellipse cx="32" cy="32" rx="10" ry="21" fill="none" stroke="#f4f6ff" strokeWidth="1.8" />
+      <path d="M13 26h38M13 38h38" stroke="#b9c7ec" strokeOpacity="0.7" strokeWidth="1.4" />
+      <rect x="43" y="43" width="14" height="14" fill="#ff5a3c" />
+      <path d="M47 50h6M50 47v6" stroke="#ffffff" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export function PlateCorners() {
+  return (
+    <div className="pointer-events-none absolute inset-3 z-10" aria-hidden="true">
+      <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-current opacity-45" />
+      <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-current opacity-45" />
+      <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-current opacity-45" />
+      <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-current opacity-45" />
+    </div>
+  );
+}
+
+export function TickMarks({
+  cx,
+  cy,
+  radius,
+  count = 120,
+  majorEvery = 10,
+  majorLength = 10,
+  minorLength = 5,
+  color = "currentColor",
+  opacity = 0.5,
+}: {
+  cx: number;
+  cy: number;
+  radius: number;
+  count?: number;
+  majorEvery?: number;
+  majorLength?: number;
+  minorLength?: number;
+  color?: string;
+  opacity?: number;
+}) {
+  return (
+    <g stroke={color} opacity={opacity} aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const major = i % majorEvery === 0;
+        const length = major ? majorLength : minorLength;
+        return (
+          <line
+            key={i}
+            x1={cx}
+            x2={cx}
+            y1={cy - radius}
+            y2={cy - radius + length}
+            strokeWidth={major ? 1.5 : 1}
+            transform={`rotate(${(i * 360) / count} ${cx} ${cy})`}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 export function Modal({
   open,
   onClose,
@@ -77,22 +144,26 @@ export function Modal({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => {
-      if (e.target === e.currentTarget) onClose();
-    }}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#060d1f]/60 p-0 backdrop-blur-[4px] sm:items-center sm:p-6"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`panel max-h-[92dvh] w-full ${maxWidth} overflow-y-auto rounded-b-none rounded-t-[24px] p-5 sm:rounded-[24px] sm:p-6`}
+        className={`panel max-h-[92dvh] w-full ${maxWidth} overflow-y-auto rounded-b-none rounded-t-[3px] border-t-[3px] border-t-[var(--brand)] p-5 shadow-2xl sm:rounded-[3px] sm:p-7`}
       >
-        <div className="mb-5 flex items-start justify-between gap-4 border-b border-line pb-4">
+        <div className="mb-6 flex items-start justify-between gap-4 border-b-2 border-ink pb-4">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
-            {subtitle ? <p className="mt-1 text-xs text-ink-3">{subtitle}</p> : null}
+            <p className="kicker mb-1.5">DAXUE RECORD · 学习记录单</p>
+            <h2 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-[28px]">{title}</h2>
+            {subtitle ? <p className="mt-2 text-xs leading-relaxed text-ink-2">{subtitle}</p> : null}
           </div>
-          <button type="button" className="btn btn-ghost min-h-[40px] min-w-[40px] p-2" onClick={onClose} aria-label="关闭弹窗">
+          <button type="button" className="btn btn-outline min-h-[40px] min-w-[40px] shrink-0 !p-0" onClick={onClose} aria-label="关闭弹窗">
             <X size={18} weight="bold" />
           </button>
         </div>
@@ -107,13 +178,14 @@ export function SubjectBadge({ subject, size = "sm" }: { subject: Subject; size?
   const meta = SUBJECT_META[subject] ?? SUBJECT_META["数学"];
   return (
     <span
-      className={`chip ${size === "xs" ? "!px-2 !py-0 !text-[11px]" : ""}`}
+      className={`chip border ${size === "xs" ? "!px-1.5 !py-0 !text-[11px]" : ""}`}
       style={{
-        backgroundColor: `color-mix(in srgb, ${meta.color} 11%, var(--surface-elevated))`,
+        backgroundColor: `color-mix(in srgb, ${meta.color} 8%, var(--surface-elevated))`,
+        borderColor: `color-mix(in srgb, ${meta.color} 26%, transparent)`,
         color: "var(--ink-secondary)",
       }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: meta.color }} aria-hidden="true" />
+      <span className="h-1.5 w-1.5 shrink-0" style={{ backgroundColor: meta.color }} aria-hidden="true" />
       {subject}
     </span>
   );
@@ -124,33 +196,39 @@ export function ProgressRing({
   size = 120,
   stroke = 9,
   label,
+  color = "currentColor",
+  trackColor = "currentColor",
   children,
 }: {
   value: number;
   size?: number;
   stroke?: number;
   label: string;
+  color?: string;
+  trackColor?: string;
   children?: ReactNode;
 }) {
-  const radius = (size - stroke) / 2;
+  const radius = (size - stroke) / 2 - 14;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, value));
   const offset = circumference - (clamped / 100) * circumference;
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}：${clamped}%`} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeOpacity={0.14} strokeWidth={stroke} />
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}：${clamped}%`}>
+        <TickMarks cx={size / 2} cy={size / 2} radius={size / 2 - 3} count={72} majorEvery={6} majorLength={7} minorLength={3.5} color={trackColor} opacity={0.5} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={trackColor} strokeOpacity={0.18} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="currentColor"
+          stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 400ms ease" }}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{ transition: "stroke-dashoffset 500ms ease" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>

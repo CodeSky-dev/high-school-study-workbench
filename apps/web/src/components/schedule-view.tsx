@@ -7,13 +7,13 @@ import { useStudy } from "./study-provider";
 import { Modal } from "./ui";
 
 const DAYS = [
-  { value: 1, label: "周一" },
-  { value: 2, label: "周二" },
-  { value: 3, label: "周三" },
-  { value: 4, label: "周四" },
-  { value: 5, label: "周五" },
-  { value: 6, label: "周六" },
-  { value: 7, label: "周日" },
+  { value: 1, label: "周一", en: "MON" },
+  { value: 2, label: "周二", en: "TUE" },
+  { value: 3, label: "周三", en: "WED" },
+  { value: 4, label: "周四", en: "THU" },
+  { value: 5, label: "周五", en: "FRI" },
+  { value: 6, label: "周六", en: "SAT" },
+  { value: 7, label: "周日", en: "SUN" },
 ];
 
 const GROUP_LABELS: Record<string, string> = { morning: "上午", afternoon: "下午", evening: "晚自习" };
@@ -28,13 +28,16 @@ export function ScheduleView() {
     state.courses.find((c) => c.dayOfWeek === day && c.periodId === periodId);
 
   return (
-    <div className="space-y-4 view-enter">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm text-ink-2">
-          <CalendarBlank size={18} className="text-brand" />
-          <span>覆盖正课与晚自习，支持自习、周测等自定义名称。</span>
+    <div className="space-y-6 view-enter">
+      <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 lg:flex-row lg:items-end">
+        <div>
+          <p className="kicker text-brand">EPHEMERIS · 每周星历</p>
+          <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
+            <CalendarBlank size={17} className="shrink-0 text-brand" />
+            覆盖正课与晚自习，支持自习、周测等自定义名称。左右滑动可查看完整一周。
+          </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-outline text-xs" onClick={() => {
             store.commitCourses(createSeedCourses());
             window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已恢复示例课表" } }));
@@ -45,17 +48,21 @@ export function ScheduleView() {
         </div>
       </div>
 
-      <section className="panel overflow-hidden" aria-label="每周课程表">
+      <section className="border border-line-strong border-t-2 border-t-ink bg-paper" aria-label="每周课程表">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[940px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-line bg-surface">
-                <th scope="col" className="w-28 px-3 py-3.5 text-xs font-semibold text-ink-3">节次 / 时间</th>
+              <tr className="border-b-2 border-ink bg-surface">
+                <th scope="col" className="w-32 px-3 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-3">节次 / 时间</th>
                 {DAYS.map((day) => {
                   const isToday = day.value === todayDow;
                   return (
-                    <th key={day.value} scope="col" className={`px-2.5 py-3.5 text-center text-xs font-semibold ${isToday ? "bg-brand-soft text-brand" : "text-ink-2"}`}>
-                      {day.label} {isToday ? <span className="ml-1 rounded bg-brand px-1.5 py-0.5 text-[10px] text-white">今</span> : null}
+                    <th key={day.value} scope="col" className={`px-2.5 py-3 text-center text-xs font-semibold ${isToday ? "bg-brand-soft text-brand" : "text-ink"}`}>
+                      <span className="block font-mono text-[9px] font-normal tracking-[0.18em] opacity-75">{day.en}</span>
+                      <span className="mt-0.5 inline-flex items-center justify-center gap-1.5 text-sm">
+                        {day.label}
+                        {isToday ? <span className="bg-accent px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--on-accent)]">今</span> : null}
+                      </span>
                     </th>
                   );
                 })}
@@ -65,28 +72,29 @@ export function ScheduleView() {
               {PERIODS.map((period, idx) => {
                 const prevGroup = idx > 0 ? PERIODS[idx - 1]?.group : null;
                 const groupStart = prevGroup !== period.group;
+                const divider = groupStart ? "border-t-[3px] border-double border-line-strong" : "";
                 return (
                   <tr key={period.id} className="border-b border-line last:border-b-0">
-                    <th scope="row" className={`bg-surface px-3 py-2 text-left align-middle ${groupStart ? "border-t-2 border-line-strong" : ""}`}>
+                    <th scope="row" className={`bg-surface px-3 py-2 text-left align-middle ${divider}`}>
                       <span className="block text-xs font-semibold text-ink">{period.label}</span>
                       <span className="block font-mono text-[10px] text-ink-3 tabular">{period.time}</span>
-                      {groupStart ? <span className="mt-1 inline-block rounded bg-cream px-1.5 text-[10px] text-ink-3">{GROUP_LABELS[period.group]}</span> : null}
+                      {groupStart ? <span className="mt-1 inline-block border border-line bg-cream px-1.5 font-mono text-[10px] text-ink-2">{GROUP_LABELS[period.group]}</span> : null}
                     </th>
                     {DAYS.map((day) => {
                       const course = findCourse(day.value, period.id);
                       const meta = course && course.title in SUBJECT_META ? SUBJECT_META[course.title as keyof typeof SUBJECT_META] : null;
                       const isToday = day.value === todayDow;
                       return (
-                        <td key={day.value} className={`p-1.5 align-middle ${isToday ? "bg-brand-soft/35" : ""} ${groupStart ? "border-t-2 border-line-strong" : ""}`}>
+                        <td key={day.value} className={`p-1.5 align-middle ${isToday ? "bg-brand-soft/35" : ""} ${divider}`}>
                           <button
                             type="button"
-                            className="group relative flex min-h-[58px] w-full flex-col justify-center rounded-xl border border-transparent px-2.5 py-1.5 text-left transition hover:border-brand/40 hover:bg-surface-muted focus-visible:border-brand"
+                            className="group relative flex min-h-[58px] w-full flex-col justify-center overflow-hidden rounded-[2px] border border-transparent px-2.5 py-1.5 text-left transition hover:border-brand/45 hover:bg-surface-muted focus-visible:border-brand"
                             style={
                               course
                                 ? {
                                     backgroundColor: meta
                                       ? `color-mix(in srgb, ${meta.color} 10%, var(--surface-elevated))`
-                                      : "color-mix(in srgb, var(--ink-3) 9%, var(--surface-elevated))",
+                                      : "color-mix(in srgb, var(--ink-muted) 9%, var(--surface-elevated))",
                                   }
                                 : undefined
                             }
@@ -95,12 +103,12 @@ export function ScheduleView() {
                           >
                             {course ? (
                               <>
-                                <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r" style={{ backgroundColor: meta?.color ?? "var(--ink-muted)" }} />
-                                <span className="truncate text-xs font-bold text-ink">{course.title}</span>
-                                <span className="mt-0.5 text-[10px] text-ink-3">{meta ? "正课 / 科目" : "自定义安排"}</span>
+                                <span className="absolute bottom-0 left-0 top-0 w-[3px]" style={{ backgroundColor: meta?.color ?? "var(--ink-muted)" }} />
+                                <span className="truncate pl-1 text-xs font-semibold text-ink">{course.title}</span>
+                                <span className="mt-0.5 pl-1 font-mono text-[9px] uppercase tracking-wider text-ink-3">{meta ? "正课 / 科目" : "自定义安排"}</span>
                               </>
                             ) : (
-                              <span className="w-full text-center text-[11px] text-ink-3 opacity-60 transition group-hover:opacity-100">+</span>
+                              <span className="w-full text-center font-mono text-sm text-ink-3 opacity-45 transition group-hover:text-brand group-hover:opacity-100">+</span>
                             )}
                           </button>
                         </td>
@@ -155,9 +163,9 @@ function CourseCellForm({ dayOfWeek, periodId, initial, onClose }: { dayOfWeek: 
       <input id="course-cell-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={20} placeholder="数学 / 晚自习 / 英语周测" />
       <div className="mt-3 flex flex-wrap gap-1.5">
         {SUBJECTS.map((s) => (
-          <button key={s} type="button" className="btn btn-outline min-h-[34px] px-2.5 text-xs" onClick={() => setTitle(s)}>{s}</button>
+          <button key={s} type="button" className="btn btn-outline min-h-[36px] px-2.5 text-xs" onClick={() => setTitle(s)}>{s}</button>
         ))}
-        <button type="button" className="btn btn-outline min-h-[34px] px-2.5 text-xs" onClick={() => setTitle("自习")}>自习</button>
+        <button type="button" className="btn btn-outline min-h-[36px] px-2.5 text-xs" onClick={() => setTitle("自习")}>自习</button>
       </div>
       <div className="mt-6 flex items-center justify-between">
         <button type="button" className="btn btn-danger text-xs" onClick={() => {

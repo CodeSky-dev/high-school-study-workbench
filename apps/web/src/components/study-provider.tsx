@@ -327,7 +327,7 @@ export function StudyProvider({
     <StudyContext.Provider value={value}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-2 focus:font-semibold focus:text-[var(--on-brand)]"
       >
         跳到主要内容
       </a>
@@ -336,8 +336,9 @@ export function StudyProvider({
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="toast-enter pointer-events-auto rounded-xl border border-line-strong bg-[var(--ink)] px-4 py-3 text-sm text-[var(--bg)] shadow-lg"
+            className="toast-slip toast-enter pointer-events-auto px-4 py-3 text-sm"
           >
+            <span className="mr-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--plate-amber)]">NOTE</span>
             {toast.message}
           </div>
         ))}

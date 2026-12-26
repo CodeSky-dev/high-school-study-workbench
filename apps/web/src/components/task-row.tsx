@@ -13,7 +13,7 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className={`h-2 w-2 rounded-[3px] ${i < done ? "bg-brand" : "bg-line-strong"}`}
+          className={`h-1.5 w-3.5 ${i < done ? "bg-brand" : "bg-line/80"}`}
           aria-hidden="true"
         />
       ))}
@@ -27,7 +27,13 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
   const due = formatDueLabel(task.dueDate, todayKey);
 
   return (
-    <div className={`group flex items-start gap-3 ${compact ? "py-3" : "px-5 py-4"} transition-colors hover:bg-surface`}>
+    <div
+      className={`group relative flex items-start gap-3 transition-colors hover:bg-surface focus-within:bg-surface ${compact ? "py-3.5 pl-1 pr-1" : "px-4 py-4 sm:px-5"}`}
+    >
+      <span
+        className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] scale-y-0 bg-brand transition-transform duration-150 group-hover:scale-y-100 ${task.completed ? "hidden" : ""}`}
+        aria-hidden="true"
+      />
       <input
         type="checkbox"
         className="checkbox mt-0.5"
@@ -38,19 +44,24 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <SubjectBadge subject={task.subject} size="xs" />
-          {task.priority === "high" ? (
-            <span className="chip bg-accent-soft text-accent">{PRIORITY_META[task.priority].badge} 优先</span>
-          ) : (
-            <span className="text-[11px] text-ink-3">{TASK_KIND_META[task.kind]}</span>
-          )}
-          <span className={`text-[11px] ${due.overdue && !task.completed ? "font-semibold text-accent" : "text-ink-3"}`}>
-            · 截止 {task.completed ? "已完成" : due.label}
+          <span
+            className={`font-mono text-[10px] font-semibold tracking-wider ${
+              task.priority === "high"
+                ? "bg-accent-soft px-1.5 py-0.5 text-accent"
+                : "border border-line px-1.5 py-0 text-ink-3"
+            }`}
+          >
+            {PRIORITY_META[task.priority].badge}
+          </span>
+          <span className="text-[11px] text-ink-3">{TASK_KIND_META[task.kind]}</span>
+          <span className={`font-mono text-[11px] ${due.overdue && !task.completed ? "font-semibold text-accent" : "text-ink-3"}`}>
+            / 截止 {task.completed ? "已完成" : due.label}
           </span>
         </div>
-        <p className={`mt-1.5 text-sm font-semibold leading-snug ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
+        <p className={`mt-1.5 text-sm font-semibold leading-snug sm:text-[15px] ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
           {task.title}
         </p>
-        {!compact && task.notes ? <p className="mt-1 text-xs leading-relaxed text-ink-3">{task.notes}</p> : null}
+        {!compact && task.notes ? <p className="mt-1 text-xs leading-relaxed text-ink-2">{task.notes}</p> : null}
         <div className="mt-2 flex items-center gap-2">
           <PomodoroDots done={task.completedPomodoros} total={task.estimatedPomodoros} />
           <span className="font-mono text-[11px] text-ink-3 tabular">{task.completedPomodoros}/{task.estimatedPomodoros}</span>
@@ -58,10 +69,10 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
       </div>
 
       {!task.completed ? (
-        <div className="flex shrink-0 items-center gap-0.5 sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-0.5 sm:opacity-75 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
           <button
             type="button"
-            className="btn btn-ghost min-h-[36px] min-w-[36px] p-1.5 text-brand"
+            className="btn btn-ghost min-h-[44px] min-w-[38px] !p-1.5 text-brand hover:bg-brand-soft sm:min-h-[38px]"
             onClick={() => startFocusForTask(task)}
             aria-label={`开始专注：${task.title}`}
             title="开始专注"
@@ -70,7 +81,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
           </button>
           <button
             type="button"
-            className="btn btn-ghost min-h-[36px] min-w-[36px] p-1.5"
+            className="btn btn-ghost min-h-[44px] min-w-[38px] !p-1.5 sm:min-h-[38px]"
             onClick={() => setEditingTask(task)}
             aria-label={`编辑任务：${task.title}`}
             title="编辑"
@@ -82,7 +93,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
       ) : (
         <button
           type="button"
-          className="btn btn-ghost min-h-[36px] min-w-[36px] p-1.5"
+          className="btn btn-ghost min-h-[40px] min-w-[38px] !p-1.5"
           onClick={() => setEditingTask(task)}
           aria-label={`编辑任务：${task.title}`}
         >

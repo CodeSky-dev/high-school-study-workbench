@@ -17,7 +17,7 @@ export function DeleteButton({ onDelete, label = "删除" }: { onDelete: () => v
     return (
       <button
         type="button"
-        className="btn btn-danger min-h-[34px] px-2 text-xs font-semibold"
+        className="btn btn-danger border border-danger/40 min-h-[36px] px-2 text-xs font-semibold"
         onClick={() => {
           onDelete();
           setConfirming(false);
@@ -35,7 +35,7 @@ export function DeleteButton({ onDelete, label = "删除" }: { onDelete: () => v
   return (
     <button
       type="button"
-      className="btn btn-ghost min-h-[34px] min-w-[34px] p-1.5 text-ink-3 hover:text-[var(--danger)]"
+      className="btn btn-ghost min-h-[44px] min-w-[38px] p-1.5 text-ink-3 hover:text-[var(--danger)] sm:min-h-[36px] sm:min-w-[34px]"
       onClick={() => {
         setConfirming(true);
         timerRef.current = window.setTimeout(() => setConfirming(false), 3500);

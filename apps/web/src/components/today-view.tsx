@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -25,7 +25,7 @@ import {
   type Subject,
 } from "@study/core";
 import { useStudy } from "./study-provider";
-import { ProgressRing, SubjectBadge } from "./ui";
+import { PlateCorners, ProgressRing, SubjectBadge } from "./ui";
 import { TaskRow } from "./task-row";
 
 function useNowMinute(): Date {
@@ -65,6 +65,7 @@ export function TodayView() {
     .filter((entry) => entry.period !== undefined)
     .sort((a, b) => PERIODS.findIndex((p) => p.id === a.course.periodId) - PERIODS.findIndex((p) => p.id === b.course.periodId));
   const activePeriod = currentPeriodId(now);
+  const [salutation = "你好", encouragement = ""] = getGreeting(now).split("，");
   const existingReflection = state.reflections.find((r) => r.date === todayKey)?.content ?? "";
   const [quickTitle, setQuickTitle] = useState("");
   const [quickSubject, setQuickSubject] = useState<Subject>(primarySubject);
@@ -77,113 +78,171 @@ export function TodayView() {
   };
 
   return (
-    <div className="space-y-5 view-enter">
-      {/* Hero: single clear anchor for today's focus */}
-      <section className="paper-grid overflow-hidden rounded-[24px] bg-[#1f4d3f] text-[#f4f1e8] shadow-sm">
-        <div className="grid grid-cols-1 items-center gap-6 p-6 sm:p-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#c8ded3]">
-              <span className="font-mono uppercase tracking-[0.16em]">TODAY&apos;S ANCHOR</span>
-              <span aria-hidden="true">/</span>
-              <span>{parseDateKey(todayKey).getMonth() + 1}月{parseDateKey(todayKey).getDate()}日 · {WEEKDAY_FULL[now.getDay()]}</span>
-              <span className="rounded-full border border-white/20 px-2 py-0.5 text-[11px]">{state.profile.grade}</span>
-            </div>
-            <h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]">
-              {getGreeting(now)}，{state.profile.studentName}。
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#d5e6de]">{state.profile.motto}</p>
+    <div className="space-y-8 view-enter">
+      {/* Front page plate — 今日头版 */}
+      <section className="hero-plate reveal-item" style={{ "--stagger": 0 } as CSSProperties} aria-labelledby="today-anchor-title">
+        <PlateCorners />
+        <svg
+          className="pointer-events-none absolute -right-24 -top-24 h-[520px] w-[520px] text-[var(--plate-muted)] opacity-30"
+          viewBox="0 0 500 500"
+          fill="none"
+          aria-hidden="true"
+        >
+          <g className="orbit-spin">
+            <circle cx="250" cy="250" r="220" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" />
+            <ellipse cx="250" cy="250" rx="220" ry="92" stroke="currentColor" strokeWidth="1" transform="rotate(-24 250 250)" />
+            <circle cx="432" cy="166" r="5" fill="var(--plate-accent)" stroke="none" />
+          </g>
+          <ellipse cx="250" cy="250" rx="95" ry="220" stroke="currentColor" strokeWidth="0.8" transform="rotate(18 250 250)" />
+        </svg>
 
-            <div className="mt-6 rounded-2xl border border-white/15 bg-white/[0.06] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#c8ded3]">
-                <span>建议先做这一件</span>
-                {topTask ? <span className="font-mono">{topTask.estimatedPomodoros} 个番茄 · {topTask.subject}</span> : null}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--plate-line)] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--plate-muted)] sm:px-8">
+          <span className="flex items-center gap-2">
+            <span className="h-2 w-2 bg-[var(--plate-accent)]" aria-hidden="true" />
+            DAXUE FRONT PAGE · 今日头版
+          </span>
+          <span>
+            {parseDateKey(todayKey).getMonth() + 1}月{parseDateKey(todayKey).getDate()}日 · {WEEKDAY_FULL[now.getDay()]} · {state.profile.grade}
+          </span>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 items-center gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-8">
+            <div className="stamp-plate stamp-enter">PRIMARY MERIDIAN · 今日主线</div>
+            <h2 id="today-anchor-title" className="mt-5 whitespace-nowrap font-display text-[32px] font-semibold leading-[1.15] tracking-tight text-[var(--plate-ink)] sm:text-5xl">
+              {salutation}，{state.profile.studentName}。
+            </h2>
+            <p className="mt-2.5 max-w-xl text-pretty text-sm leading-relaxed text-[var(--plate-muted)]">
+              {encouragement ? `${encouragement} · ` : ""}{state.profile.motto}
+            </p>
+
+            <div className="mt-7 border-y border-[var(--plate-line)] py-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--plate-muted)]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--plate-amber)]">建议先做这一件</span>
+                {topTask ? (
+                  <span className="font-mono text-[11px]">{topTask.subject} · 预计 {topTask.estimatedPomodoros} 个番茄</span>
+                ) : null}
               </div>
-              <p className="mt-1.5 text-lg font-semibold leading-snug text-white sm:text-xl">
+              <p className="mt-2.5 text-balance font-display text-[22px] font-semibold leading-snug text-white sm:text-[32px]">
                 {topTask ? topTask.title : "今日重点已清空，可以做一次轻松复盘"}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 {topTask ? (
-                  <button type="button" className="btn btn-paper min-h-[44px] px-4" onClick={() => startFocusForTask(topTask)}>
-                    <Timer size={17} weight="bold" /> 立即专注 25 分钟
+                  <button type="button" className="btn btn-paper min-h-[48px] px-5" onClick={() => startFocusForTask(topTask)}>
+                    <Timer size={18} weight="bold" /> 立即专注 25 分钟
                   </button>
                 ) : (
-                  <button type="button" className="btn btn-paper min-h-[44px] px-4" onClick={() => setEditingTask(null)}>
-                    <Plus size={17} weight="bold" /> 安排下一个任务
+                  <button type="button" className="btn btn-paper min-h-[48px] px-5" onClick={() => setEditingTask(null)}>
+                    <Plus size={18} weight="bold" /> 安排下一个任务
                   </button>
                 )}
-                <button type="button" className="btn min-h-[44px] border border-white/30 bg-transparent text-[#f4f1e8] hover:bg-white/10" onClick={() => setView("focus")}>
+                <button type="button" className="btn btn-plate min-h-[48px]" onClick={() => setView("focus")}>
                   打开专注计时器 <ArrowRight size={15} />
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-start gap-5 lg:col-span-4 lg:justify-center">
-            <div className="text-[#a9d8c3]">
-              <ProgressRing value={stats.goalPercent} size={168} stroke={11} label="今日专注目标完成度">
-                <span className="font-mono text-4xl font-bold text-[#f4f1e8] tabular">{stats.focusMinutes}</span>
-                <span className="mt-0.5 text-xs text-[#c8ded3]">/ {stats.focusGoal} 分钟</span>
-                <span className="mt-1 font-mono text-[11px] text-[#a9d8c3] tabular">{stats.goalPercent}%</span>
-              </ProgressRing>
-            </div>
-            <div className="space-y-2 text-xs text-[#c8ded3] lg:hidden">
-              <p>已完成 <strong className="text-white">{stats.focusSessions}</strong> 段专注</p>
-              <p>距离 {state.profile.examName} 还有 <strong className="font-mono text-white">{stats.examDays}</strong> 天</p>
+          <div className="flex flex-col items-center lg:col-span-4">
+            <ProgressRing value={stats.goalPercent} size={216} stroke={7} label="今日专注目标完成度" color="var(--plate-accent)" trackColor="var(--plate-muted)">
+              <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--plate-muted)]">今日专注</span>
+              <span className="serif-num mt-1 text-[68px] leading-none text-[var(--plate-ink)]">{stats.focusMinutes}</span>
+              <span className="mt-1 font-mono text-[11px] text-[var(--plate-muted)]">/ {stats.focusGoal} MIN</span>
+              <span className="mt-2 bg-[var(--plate-accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#101a33] tabular">{stats.goalPercent}%</span>
+            </ProgressRing>
+            <div className="mt-4 flex items-center gap-4 text-center text-xs text-[var(--plate-muted)]">
+              <span>已完成 <strong className="font-mono text-white">{stats.focusSessions}</strong> 段专注</span>
+              <span className="h-3 w-px bg-[var(--plate-line)]" aria-hidden="true" />
+              <span>{state.profile.examName} <strong className="font-mono text-white">{stats.examDays}</strong> 天</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Hairline KPI strip instead of generic cards */}
-      <section className="panel grid grid-cols-2 overflow-hidden py-4 lg:grid-cols-4 lg:py-5" aria-label="今日关键数据">
-        <div className="px-4 lg:px-6">
-          <div className="flex items-center gap-2 text-xs text-ink-3"><Timer size={15} className="text-brand" /> 今日深度专注</div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular">{stats.focusMinutes}<span className="ml-1 text-sm font-normal text-ink-3">分钟</span></p>
-          <p className="mt-1 text-xs text-ink-3">{stats.focusSessions} 个专注时段已记录</p>
+      {/* Open ledger KPI strip — 通栏数据帐目 */}
+      <section
+        className="grid grid-cols-2 border-y-2 border-ink bg-[color-mix(in_srgb,var(--surface-elevated)_78%,transparent)] lg:grid-cols-4"
+        aria-label="今日关键数据"
+      >
+        <div className="border-b border-r border-line px-4 py-4 sm:px-6 lg:border-b-0 lg:py-5">
+          <div className="flex items-center justify-between text-xs text-ink-3">
+            <span className="flex items-center gap-1.5"><Timer size={14} className="text-brand" /> 今日深度专注</span>
+            <span className="font-mono text-[10px]">01</span>
+          </div>
+          <p className="mt-2 flex items-baseline gap-1.5">
+            <span className="serif-num text-5xl leading-none">{stats.focusMinutes}</span>
+            <span className="text-xs text-ink-3">分钟</span>
+          </p>
+          <p className="mt-2 text-xs text-ink-3">{stats.focusSessions} 个专注时段已记录</p>
         </div>
-        <div className="border-l border-line px-4 lg:px-6">
-          <div className="flex items-center gap-2 text-xs text-ink-3"><CheckCircle size={15} className="text-brand" /> 今日待办推进</div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular">{stats.todayCompleted}<span className="text-lg text-ink-3">/{stats.todayTaskCount}</span></p>
-          <p className="mt-1 text-xs text-ink-3">完成率 {stats.taskPercent}%</p>
+
+        <div className="border-b border-line px-4 py-4 sm:px-6 lg:border-b-0 lg:border-r lg:py-5">
+          <div className="flex items-center justify-between text-xs text-ink-3">
+            <span className="flex items-center gap-1.5"><CheckCircle size={14} className="text-brand" /> 今日待办推进</span>
+            <span className="font-mono text-[10px]">02</span>
+          </div>
+          <p className="mt-2 flex items-baseline gap-1">
+            <span className="serif-num text-5xl leading-none">{stats.todayCompleted}</span>
+            <span className="serif-num text-3xl leading-none text-ink-3">/{stats.todayTaskCount}</span>
+          </p>
+          <p className="mt-2 text-xs text-ink-3">完成率 {stats.taskPercent}%</p>
         </div>
-        <button type="button" className="mt-4 px-4 text-left lg:mt-0 lg:border-l lg:border-line lg:px-6" onClick={() => dueMistakes[0] && setReviewingMistake(dueMistakes[0])}>
-          <div className="flex items-center gap-2 text-xs text-ink-3"><BookOpen size={15} className="text-accent" /> 到期错题复习</div>
-          <p className="mt-2 font-mono text-2xl font-bold text-accent tabular">{dueMistakes.length}<span className="ml-1 text-sm font-normal text-ink-3">题</span></p>
-          <p className="mt-1 flex items-center gap-0.5 text-xs font-medium text-accent">点击开始主动回忆 <ArrowUpRight size={13} /></p>
+
+        <button
+          type="button"
+          className="group border-r border-line px-4 py-4 text-left transition-colors hover:bg-accent-soft/60 sm:px-6 lg:py-5"
+          onClick={() => dueMistakes[0] && setReviewingMistake(dueMistakes[0])}
+        >
+          <div className="flex items-center justify-between text-xs text-ink-3">
+            <span className="flex items-center gap-1.5"><BookOpen size={14} className="text-accent" /> 到期错题复习</span>
+            <span className="font-mono text-[10px]">03</span>
+          </div>
+          <p className="mt-2 flex items-baseline gap-1.5">
+            <span className="serif-num text-5xl leading-none text-accent">{dueMistakes.length}</span>
+            <span className="text-xs text-ink-3">题</span>
+          </p>
+          <p className="mt-2 flex items-center gap-0.5 text-xs font-medium text-accent">点击开始主动回忆 <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></p>
         </button>
-        <div className="mt-4 border-l border-line px-4 lg:mt-0 lg:px-6">
-          <div className="flex items-center gap-2 text-xs text-ink-3"><Fire size={15} className="text-accent" /> 连续学习天数</div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular">{stats.streakDays}<span className="ml-1 text-sm font-normal text-ink-3">天</span></p>
-          <p className="mt-1 text-xs text-ink-3">距{state.profile.examName} {stats.examDays} 天</p>
+
+        <div className="px-4 py-4 sm:px-6 lg:py-5">
+          <div className="flex items-center justify-between text-xs text-ink-3">
+            <span className="flex items-center gap-1.5"><Fire size={14} className="text-accent" /> 连续学习天数</span>
+            <span className="font-mono text-[10px]">04</span>
+          </div>
+          <p className="mt-2 flex items-baseline gap-1.5">
+            <span className="serif-num text-5xl leading-none">{stats.streakDays}</span>
+            <span className="text-xs text-ink-3">天</span>
+          </p>
+          <p className="mt-2 text-xs text-ink-3">距{state.profile.examName} {stats.examDays} 天</p>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-7">
-          <section className="panel overflow-hidden" aria-labelledby="today-tasks-title">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <h3 id="today-tasks-title" className="text-base font-bold tracking-tight">优先推进</h3>
-                <span className="chip bg-brand-soft text-brand">{activeTasks.length} 项待完成</span>
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+        <div className="space-y-9 xl:col-span-7">
+          <section className="editorial-block reveal-item" style={{ "--stagger": 1 } as CSSProperties} aria-labelledby="today-tasks-title">
+            <div className="editorial-block-head !py-3">
+              <div className="flex items-baseline gap-3">
+                <h3 id="today-tasks-title" className="font-display text-2xl font-semibold tracking-tight">优先推进</h3>
+                <span className="font-mono text-[11px] text-ink-3">{activeTasks.length} 项待完成</span>
               </div>
-              <button type="button" className="btn btn-ghost min-h-[36px] text-xs" onClick={() => setView("tasks")}>
+              <button type="button" className="btn btn-ghost min-h-[38px] px-2 text-xs text-brand" onClick={() => setView("tasks")}>
                 全部任务 <ArrowRight size={14} />
               </button>
             </div>
 
             {activeTasks.length === 0 ? (
-              <div className="px-5 py-10 text-center">
+              <div className="px-4 py-10 text-center">
                 <CheckCircle size={32} className="mx-auto text-brand" weight="light" />
                 <p className="mt-3 text-sm font-semibold">今天的任务全部完成了</p>
                 <p className="mt-1 text-xs text-ink-3">可以预习明天的内容，或者给自己留半小时放空。</p>
               </div>
             ) : (
-              <div className="hairline-divide px-5">
+              <div className="hairline-divide px-2 sm:px-3">
                 {activeTasks.slice(0, 5).map((task) => <TaskRow key={task.id} task={task} compact />)}
               </div>
             )}
 
-            <form onSubmit={addQuickTask} className="flex flex-col gap-2 border-t border-line bg-surface p-3.5 sm:flex-row">
+            <form onSubmit={addQuickTask} className="mt-2 flex flex-col gap-2 border-y border-line bg-surface/80 p-3 sm:flex-row">
               <label htmlFor="quick-task-input" className="sr-only">快速添加今日任务</label>
               <input
                 id="quick-task-input"
@@ -198,48 +257,48 @@ export function TodayView() {
                 <select id="quick-task-subject" className="input select !w-auto" value={quickSubject} onChange={(e) => setQuickSubject(e.target.value as Subject)}>
                   {SUBJECTS.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
-                <button type="submit" className="btn btn-primary" disabled={!quickTitle.trim()}>
+                <button type="submit" className="btn btn-primary min-h-[44px]" disabled={!quickTitle.trim()}>
                   <Plus size={16} weight="bold" /> 添加
                 </button>
               </div>
             </form>
           </section>
 
-          <section className="panel p-5" aria-labelledby="reflection-title">
-            <div className="flex items-center justify-between">
+          <section className="editorial-block reveal-item" style={{ "--stagger": 2 } as CSSProperties} aria-labelledby="reflection-title">
+            <div className="editorial-block-head">
               <div className="flex items-center gap-2">
                 <Sparkle size={17} className="text-brand" />
-                <h3 id="reflection-title" className="text-base font-bold">晚间三行复盘</h3>
+                <h3 id="reflection-title" className="font-display text-2xl font-semibold">晚间三行复盘</h3>
               </div>
-              <span className="text-xs text-ink-3">存在本地，自动纳入云端备份</span>
+              <span className="font-mono text-[10px] text-ink-3">LOCAL NOTES · 自动备份</span>
             </div>
             <ReflectionBox key={`${todayKey}-${existingReflection}`} date={todayKey} initial={existingReflection} />
           </section>
         </div>
 
-        <div className="space-y-5 xl:col-span-5">
-          <section className="panel overflow-hidden" aria-labelledby="today-schedule-title">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="space-y-9 xl:col-span-5">
+          <section className="editorial-block reveal-item" style={{ "--stagger": 1 } as CSSProperties} aria-labelledby="today-schedule-title">
+            <div className="editorial-block-head">
               <div className="flex items-center gap-2">
                 <CalendarBlank size={17} className="text-brand" />
-                <h3 id="today-schedule-title" className="text-base font-bold">今日课程节奏</h3>
+                <h3 id="today-schedule-title" className="font-display text-2xl font-semibold">今日课程节奏</h3>
               </div>
-              <button type="button" className="btn btn-ghost min-h-[36px] text-xs" onClick={() => setView("schedule")}>课程表 <ArrowRight size={13} /></button>
+              <button type="button" className="btn btn-ghost min-h-[36px] px-2 text-xs" onClick={() => setView("schedule")}>课程表 <ArrowRight size={13} /></button>
             </div>
             {todayCourses.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-ink-3">今天没有排入课程，点击上方「课程表」自由安排。</p>
+              <p className="py-8 text-center text-sm text-ink-3">今天没有排入课程，点击上方「课程表」自由安排。</p>
             ) : (
-              <ol className="max-h-[320px] divide-y divide-line overflow-y-auto px-5">
+              <ol className="max-h-[330px] divide-y divide-line overflow-y-auto">
                 {todayCourses.slice(0, 8).map(({ course, period }) => {
                   const isCurrent = period?.id === activePeriod;
                   return (
-                    <li key={course.id} className={`flex items-center justify-between py-2.5 text-sm ${isCurrent ? "-mx-2 rounded-lg bg-brand-soft px-2" : ""}`}>
+                    <li key={course.id} className={`flex items-center justify-between py-3 pl-2 pr-1 text-sm transition-colors ${isCurrent ? "border-l-2 border-brand bg-brand-soft/55 pl-3" : ""}`}>
                       <div className="flex items-center gap-3">
-                        <span className="w-14 font-mono text-[11px] text-ink-3 tabular">{period?.time.slice(0, 5)}</span>
+                        <span className="w-12 font-mono text-xs text-ink-3 tabular">{period?.time.slice(0, 5)}</span>
                         <span className="font-medium text-ink">{course.title}</span>
                       </div>
-                      <span className={`text-[11px] ${isCurrent ? "font-semibold text-brand" : "text-ink-3"}`}>
-                        {isCurrent ? "正在上课" : period?.label}
+                      <span className={`font-mono text-[11px] ${isCurrent ? "font-semibold text-brand" : "text-ink-3"}`}>
+                        {isCurrent ? "● 正在上课" : period?.label}
                       </span>
                     </li>
                   );
@@ -248,29 +307,38 @@ export function TodayView() {
             )}
           </section>
 
-          <section className="panel overflow-hidden" aria-labelledby="due-review-title">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h3 id="due-review-title" className="text-base font-bold">错题记忆保鲜</h3>
+          <section className="editorial-block reveal-item" style={{ "--stagger": 2 } as CSSProperties} aria-labelledby="due-review-title">
+            <div className="editorial-block-head">
+              <div>
+                <p className="kicker text-[10px]">Errata · 勘误复习</p>
+                <h3 id="due-review-title" className="mt-0.5 font-display text-2xl font-semibold">错题记忆保鲜</h3>
+              </div>
               {dueMistakes.length > 0 ? <span className="chip bg-accent-soft text-accent">{dueMistakes.length} 题到期</span> : null}
             </div>
             {dueMistakes.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-ink-3">今天的到期错题已清零，记忆保持得很稳。</p>
+              <p className="py-8 text-center text-sm text-ink-3">今天的到期错题已清零，记忆保持得很稳。</p>
             ) : (
               <>
-                <ul className="divide-y divide-line px-5">
-                  {dueMistakes.slice(0, 3).map((item) => (
-                    <li key={item.id} className="py-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <SubjectBadge subject={item.subject} size="xs" />
-                        <span className="text-[11px] text-ink-3">第 {item.reviewCount + 1} 轮</span>
+                <ul className="divide-y divide-line">
+                  {dueMistakes.slice(0, 3).map((item, idx) => (
+                    <li key={item.id} className="flex items-start justify-between gap-3 py-3.5">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[10px] text-ink-3">{String(idx + 1).padStart(2, "0")}</span>
+                          <SubjectBadge subject={item.subject} size="xs" />
+                          <span className="font-mono text-[10px] text-ink-3">第 {item.reviewCount + 1} 轮</span>
+                        </div>
+                        <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug">{item.title}</p>
                       </div>
-                      <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug">{item.title}</p>
+                      <button type="button" className="btn btn-outline min-h-[34px] shrink-0 px-2.5 text-xs" onClick={() => setReviewingMistake(item)}>
+                        复习
+                      </button>
                     </li>
                   ))}
                 </ul>
-                <div className="border-t border-line p-4">
-                  <button type="button" className="btn btn-primary w-full" onClick={() => setReviewingMistake(dueMistakes[0] ?? null)}>
-                    开始今日复习（{dueMistakes.length} 题）
+                <div className="pt-4">
+                  <button type="button" className="btn btn-primary w-full min-h-[46px]" onClick={() => setReviewingMistake(dueMistakes[0] ?? null)}>
+                    开始今日复习（{dueMistakes.length} 题） <ArrowRight size={15} />
                   </button>
                 </div>
               </>
@@ -288,7 +356,7 @@ function ReflectionBox({ date, initial }: { date: string; initial: string }) {
   const [saved, setSaved] = useState(false);
 
   return (
-    <form className="mt-3" onSubmit={(e) => {
+    <form className="mt-4" onSubmit={(e) => {
       e.preventDefault();
       store.saveReflection(date, value);
       setSaved(true);
@@ -297,18 +365,26 @@ function ReflectionBox({ date, initial }: { date: string; initial: string }) {
       <label htmlFor={`reflection-${date}`} className="sr-only">今日复盘内容</label>
       <textarea
         id={`reflection-${date}`}
-        className="input min-h-[88px] resize-y"
+        className="input ruled-textarea min-h-[116px] resize-y"
         value={value}
         maxLength={500}
         onChange={(e) => {
           setValue(e.target.value);
           setSaved(false);
         }}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            store.saveReflection(date, value);
+            setSaved(true);
+            window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "今日复盘已保存" } }));
+          }
+        }}
         placeholder="今天哪道题真正搞懂了？明天第一步先做什么？"
       />
-      <div className="mt-2 flex items-center justify-between">
-        <span className="text-xs text-ink-3">{value.length}/500 · {saved ? "已保存" : "写完点保存或 Ctrl+Enter"}</span>
-        <button type="submit" className="btn btn-outline min-h-[36px] px-3 text-xs">保存复盘</button>
+      <div className="mt-2.5 flex items-center justify-between">
+        <span className="font-mono text-[11px] text-ink-3">{value.length}/500 · {saved ? "已保存" : "Ctrl+Enter 快速保存"}</span>
+        <button type="submit" className="btn btn-outline min-h-[38px] px-3 text-xs">保存复盘</button>
       </div>
     </form>
   );
