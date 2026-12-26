@@ -29,12 +29,12 @@ import {
 const store = new StudyStore();
 
 const SWATCHES = [
-  { name: "画布 n-1", token: "--p-color-bg" },
-  { name: "卡片 n-2", token: "--p-color-bg-surface" },
-  { name: "梅 · 主按钮", token: "--p-color-bg-fill-brand" },
+  { name: "画布", token: "--p-color-bg" },
+  { name: "白纸卡面", token: "--p-color-bg-surface" },
+  { name: "墨 · 主按钮", token: "--p-color-bg-fill-brand" },
   { name: "梅 · 强调 / 焦点", token: "--p-color-bg-fill-emphasis" },
-  { name: "正文 n-9", token: "--p-color-text" },
-  { name: "次要文字 n-8", token: "--p-color-text-secondary" },
+  { name: "正文", token: "--p-color-text" },
+  { name: "次要文字", token: "--p-color-text-secondary" },
   { name: "縹 · 信息", token: "--p-color-bg-fill-info" },
   { name: "若竹 · 成功", token: "--p-color-bg-fill-success" },
   { name: "朽葉 · 警告", token: "--p-color-bg-fill-warning" },
@@ -223,8 +223,8 @@ export default function App() {
               Polaris 设计契约
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-5 text-ink-2">
-              以 Shopify Polaris 的令牌分层与组件契约洁净室实现：梅色主按钮、暖纸白次要按钮、8px 控件圆角、12–16px
-              卡片与弹窗、固定 rem 字号阶梯。浅色顶栏与随主题切换的侧边导航、暖中性灰表面与梅红焦点构成笃学的独特识别，Next.js
+              以 Shopify Polaris 的令牌分层与组件契约洁净室实现：墨色主按钮、白纸卡面与暖灰画布、8px 控件圆角、12–16px
+              卡片与弹窗、固定 rem 字号阶梯。白色顶栏与分组侧边导航、细边框与梅红焦点构成笃学的独特识别，Next.js
               主工作台与 Vite 小组件共享同一套令牌、组件层与数据模型。
             </p>
           </div>

@@ -246,26 +246,26 @@ describe("Polaris design token contract", () => {
     expect(resolveToken("--p-text-heading-3xl-font-size", "light")).toBe("2.25rem");
   });
 
-  it("locks the 梅 ume palette: primary, neutral ramp and semantic tones", () => {
-    // 主色：梅 ume #C56473 承担 CTA 与强调 / 焦点；深色主题提亮为 ume-350 并保持墨色文字
-    expect(resolveToken("--p-color-bg-fill-brand", "light")).toBe("#c56473");
+  it("locks the ink-on-paper palette with 梅 accents", () => {
+    // 主按钮：墨色填充 + 白字；深色主题反转为浅纸按钮 + 墨字
+    expect(resolveToken("--p-color-bg-fill-brand", "light")).toBe("#181816");
+    expect(resolveToken("--p-color-bg-fill-brand", "dark")).toBe("#f2f2f0");
+    expect(resolveToken("--p-color-text-brand-on-bg-fill", "light")).toBe("#ffffff");
+    expect(resolveToken("--p-color-text-brand-on-bg-fill", "dark")).toBe("#111110");
+    // 梅 ume #C56473 保留为强调、焦点与数据色阶的点缀
     expect(resolveToken("--p-color-bg-fill-emphasis", "light")).toBe("#c56473");
     expect(resolveToken("--p-color-border-focus", "light")).toBe("#c56473");
-    expect(resolveToken("--p-color-bg-fill-brand", "dark")).toBe("#d07c89");
-    expect(resolveToken("--p-color-text-brand-on-bg-fill", "light")).toBe("#141312");
-    expect(resolveToken("--p-color-text-brand-on-bg-fill", "dark")).toBe("#141312");
-    // 中性灰 n-1..n-10：页底 / 卡片 / 边框 / 正文 / 标题
-    expect(resolveToken("--p-color-bg", "light")).toBe("#f9f8f5");
-    expect(resolveToken("--p-color-bg-surface", "light")).toBe("#f0efeb");
-    expect(resolveToken("--p-color-border", "light")).toBe("#d0cec6");
-    expect(resolveToken("--p-color-text", "light")).toBe("#24231f");
-    expect(resolveToken("--p-color-text-heading", "light")).toBe("#141312");
+    // 白纸卡面 + 暖灰画布 + 细边框
+    expect(resolveToken("--p-color-bg", "light")).toBe("#f7f7f6");
+    expect(resolveToken("--p-color-bg-surface", "light")).toBe("#ffffff");
+    expect(resolveToken("--p-color-border", "light")).toBe("#dededb");
+    expect(resolveToken("--p-color-text", "light")).toBe("#1c1b19");
+    expect(resolveToken("--p-color-text-heading", "light")).toBe("#111110");
     // 语义色：縹 hanada / 若竹 wakatake / 朽葉 kuchiba / 蘇芳 suoh
     expect(resolveToken("--p-color-bg-fill-info", "light")).toBe("#3d6896");
     expect(resolveToken("--p-color-bg-fill-success", "light")).toBe("#5e9f7e");
     expect(resolveToken("--p-color-bg-fill-warning", "light")).toBe("#a87a3d");
     expect(resolveToken("--p-color-bg-fill-critical", "light")).toBe("#a64953");
-    expect(resolveToken("--p-color-bg-surface", "light")).not.toBe("#ffffff");
     expect(resolveToken("--p-color-bg-surface", "dark")).not.toBe("#000000");
   });
 
@@ -448,6 +448,8 @@ describe("Polaris design token contract", () => {
     expect(componentsCss).toMatch(/\.modal-footer\s*\{[^}]*justify-content:\s*flex-end/);
     expect(componentsCss).toMatch(/\.banner,\s*\.inline-note\s*\{/);
     expect(componentsCss).toMatch(/\.tab-link\[data-active="true"\][\s\S]*?background:\s*var\(--p-color-bg-fill-transparent-selected\)/);
+    expect(componentsCss).toMatch(/\.switcher-btn\[data-active="true"\][\s\S]*?background:\s*var\(--p-color-bg-fill-brand\)/);
+    expect(componentsCss).toMatch(/\.nav-item\[data-active="true"\]\s*\{[^}]*background:\s*var\(--p-color-bg-surface\)/);
     expect(componentsCss).toMatch(/\.progress-track\s*\{[^}]*height:\s*var\(--p-space-100\)/);
     expect(componentsCss).toContain("prefers-reduced-motion");
     expect(componentsCss).toMatch(/min-height:\s*2\.75rem/);

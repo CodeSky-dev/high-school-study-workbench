@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   Book,
   Calendar,
   ChartLine,
   Checkmark,
+  ChevronRight,
   Close,
   CloudOffline,
   Home,
@@ -100,22 +100,22 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
   const { setSettingsOpen, cloudEnabled } = useStudy();
   if (clerkEnabled) {
     return (
-      <div>
+      <div className="rounded-lg border border-line bg-[var(--p-color-bg-surface)] px-2.5 py-2">
         <Show when="signed-in">
           <div className="flex items-center gap-2.5">
             <UserButton />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-ink">账号已登录</p>
-              <p className="text-xs text-ink-3">{cloudEnabled ? "学习数据自动同步" : "数据保存在本机"}</p>
+              <p className="truncate text-[13px] font-medium text-ink">账号已登录</p>
+              <p className="truncate text-xs text-ink-3">{cloudEnabled ? "学习数据自动同步" : "数据保存在本机"}</p>
             </div>
           </div>
         </Show>
         <Show when="signed-out">
-          <p className="flex items-center gap-2 text-sm font-medium text-ink">
-            <UserAvatar size={16} aria-hidden="true" /> 多设备同步
+          <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+            <UserAvatar size={15} aria-hidden="true" /> 多设备同步
           </p>
           <p className="mt-1 text-xs leading-5 text-ink-2">登录后同步任务、错题与专注记录</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-2 flex gap-2">
             <SignInButton mode="modal">
               <button type="button" className="btn btn-outline flex-1 px-2 text-xs">登录</button>
             </SignInButton>
@@ -129,13 +129,20 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-ink">存储方式：本机</span>
+    <div className="rounded-lg border border-line bg-[var(--p-color-bg-surface)] px-2.5 py-2">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="flex items-center gap-1.5 font-medium text-ink">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--p-color-bg-fill-success)]" aria-hidden="true" />
+          本机存储
+        </span>
         <span className="text-ink-3">自动保存</span>
       </div>
-      <button type="button" className="btn btn-tertiary -ml-3 mt-2 px-3 text-xs" onClick={() => setSettingsOpen(true)}>
-        备份与数据管理 <ArrowRight size={14} aria-hidden="true" />
+      <button
+        type="button"
+        className="mt-1 flex w-full items-center justify-between gap-2 text-xs text-ink-2 transition-colors hover:text-ink"
+        onClick={() => setSettingsOpen(true)}
+      >
+        备份与数据管理 <ChevronRight size={14} aria-hidden="true" className="text-ink-3" />
       </button>
     </div>
   );
@@ -157,17 +164,23 @@ function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
   };
 
   return (
-    <div className="border-t border-line px-3 py-3">
-      <p className="text-xs font-medium text-ink-2">{state.profile.examName}</p>
-      <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="data-num text-4xl leading-none text-ink">{daysLeft}</span>
-        <span className="text-xs text-ink-2">天后考试</span>
-      </div>
-      <p className="mt-2 truncate text-xs text-ink-3">
-        {state.profile.targetUniversity ? `目标：${state.profile.targetUniversity}` : "未设置目标院校"}
-      </p>
-      <button type="button" className="btn btn-tertiary -ml-3 mt-2 px-3 text-xs" onClick={open}>
-        修改目标 <ArrowRight size={14} aria-hidden="true" />
+    <div className="border-t border-line p-2">
+      <button
+        type="button"
+        onClick={open}
+        className="flex w-full items-center gap-2.5 rounded-lg border border-line bg-[var(--p-color-bg-surface)] px-2.5 py-2 text-left transition-colors hover:bg-surface-hover"
+        title="修改考试目标"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--p-color-bg-surface-tertiary)] text-ink-2">
+          <Target size={16} aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-medium text-ink">{state.profile.examName}</span>
+          <span className="block truncate text-xs text-ink-3">
+            {daysLeft} 天后 · {state.profile.targetUniversity ? state.profile.targetUniversity : "未设目标"}
+          </span>
+        </span>
+        <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-ink-3" />
       </button>
     </div>
   );
@@ -266,6 +279,12 @@ export function AppShell() {
             </button>
           </div>
 
+          <div className="hidden min-w-0 flex-1 items-center gap-1.5 pl-4 text-sm md:flex">
+            <span className="text-[var(--p-color-shell-muted)]">工作空间</span>
+            <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-[var(--p-color-shell-muted)]" />
+            <span className="truncate font-medium text-[var(--p-color-shell-ink)]">{activeNav.label}</span>
+          </div>
+
           <div className="flex h-14 items-center gap-1">
             <MiniTimerIndicator />
             <SyncIndicator />
@@ -291,12 +310,13 @@ export function AppShell() {
             </button>
             <button
               type="button"
-              className="shell-action"
+              className="shell-outline ml-1"
               onClick={() => setSettingsOpen(true)}
               aria-label="打开设置与数据备份"
               title="设置与数据备份"
             >
-              <Settings size={18} aria-hidden="true" />
+              <Settings size={15} aria-hidden="true" />
+              <span className="hidden xl:inline">系统设置</span>
             </button>
           </div>
         </div>
@@ -340,7 +360,7 @@ export function AppShell() {
 
         <div className="mt-auto">
           <ExamSummary />
-          <div className="border-t border-line px-3 py-3">
+          <div className="border-t border-line p-2">
             <AuthBlock clerkEnabled={clerkEnabled} />
           </div>
         </div>
@@ -408,7 +428,7 @@ export function AppShell() {
             </nav>
             <div className="mt-auto">
               <ExamSummary onOpenSettings={() => setMobileNavOpen(false)} />
-              <div className="border-t border-line px-3 py-3">
+              <div className="border-t border-line p-2">
                 <AuthBlock clerkEnabled={clerkEnabled} />
               </div>
             </div>

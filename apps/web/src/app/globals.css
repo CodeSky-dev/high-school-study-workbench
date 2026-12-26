@@ -105,7 +105,7 @@ svg.lucide {
   text-wrap: pretty;
 }
 
-/* Top bar & shell controls — 56px warm ink top bar (Polaris top bar height contract) */
+/* Top bar & shell controls — 56px paper top bar (Polaris top bar height contract) */
 .shell-header {
   background: var(--p-color-shell-bg);
   color: var(--p-color-shell-ink);
@@ -140,6 +140,32 @@ svg.lucide {
 .shell-action-wide {
   width: auto;
   padding: 0 var(--p-space-300);
+}
+.shell-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p-space-150);
+  height: 2rem;
+  padding: 0 var(--p-space-200);
+  flex-shrink: 0;
+  border: var(--p-border-width-025) solid var(--p-color-shell-border);
+  border-radius: var(--p-border-radius-200);
+  background: var(--p-color-shell-bg);
+  color: var(--p-color-shell-secondary);
+  font-size: var(--p-font-size-300);
+  font-weight: var(--p-font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--p-motion-duration-100) var(--p-motion-ease),
+    color var(--p-motion-duration-100) var(--p-motion-ease);
+}
+.shell-outline:hover {
+  background: var(--p-color-shell-hover);
+  color: var(--p-color-shell-ink);
+}
+.shell-outline:focus-visible {
+  outline-color: var(--p-color-shell-focus);
 }
 
 .shell-search {
@@ -192,10 +218,10 @@ svg.lucide {
   color: var(--p-color-shell-ink);
 }
 
-/* Desktop navigation rail — follows the active theme's nav surface
-   (warm paper in light, elevated ink in dark); shared components adapt on their own. */
+/* Desktop navigation rail — paper surface slightly offset from the white cards,
+   with a hairline border; the active item is a raised white pill. */
 .rail-frame {
-  background: var(--p-color-bg-surface);
+  background: var(--p-color-bg-surface-secondary);
   color: var(--p-color-text);
   border-right: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
@@ -227,12 +253,12 @@ svg.lucide {
 }
 .bottom-nav-item[aria-current="page"],
 .bottom-nav-item[data-active="true"] {
-  color: var(--p-color-text-emphasis);
+  color: var(--p-color-text-heading);
   font-weight: var(--p-font-weight-semibold);
 }
 .bottom-nav-item[aria-current="page"] .bottom-nav-icon,
 .bottom-nav-item[data-active="true"] .bottom-nav-icon {
-  background: var(--p-color-bg-surface-emphasis);
+  background: var(--p-color-bg-surface-tertiary);
 }
 
 @media (min-width: 768px) {
@@ -257,9 +283,14 @@ svg.lucide {
     width: 2.75rem;
     height: 2.75rem;
   }
+  .shell-outline {
+    height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 var(--p-space-200);
+  }
 }
 
-/* Heatmap & mastery scales — sequential ume / wakatake ramps on warm neutrals, 4px corner radius */
+/* Heatmap & mastery scales — sequential ume / wakatake ramps on neutral paper, 4px corner radius */
 .heatmap-0,
 .heatmap-1,
 .heatmap-2,

@@ -147,16 +147,19 @@ export function TodayView() {
 
         {/* Progress & factual metrics */}
         <section className="panel p-4 sm:p-5 xl:col-span-4" aria-labelledby="goal-summary-title">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="goal-summary-title" className="section-title">今日专注目标</h2>
-            <span className="text-sm font-semibold text-brand-ink tabular">{stats.goalPercent}%</span>
+          <div className="flex items-start justify-between gap-2">
+            <h2 id="goal-summary-title" className="text-[13px] font-medium text-ink-2">今日专注目标</h2>
+            <Timer size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-3" />
           </div>
-          <p className="mt-3 flex items-baseline gap-2">
-            <span className="data-num text-4xl text-ink">{stats.focusMinutes}</span>
+          <p className="mt-2 flex items-baseline gap-1.5">
+            <span className="data-num text-3xl font-semibold text-ink">{stats.focusMinutes}</span>
             <span className="text-sm text-ink-2">/ {stats.focusGoal} 分钟</span>
           </p>
           <ProgressBar value={stats.goalPercent} label="今日专注目标完成度" className="mt-3" />
-          <p className="mt-2 text-xs text-ink-3">已完成 {stats.focusSessions} 段专注</p>
+          <p className="mt-2 text-xs text-ink-3">
+            已完成 {stats.focusSessions} 段专注 · 目标完成度{" "}
+            <span className="font-medium text-brand-ink tabular">{stats.goalPercent}%</span>
+          </p>
 
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-3">
             <div>
