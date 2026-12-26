@@ -1,0 +1,161 @@
+# 笃学 Desk · 高中生学习工作台
+
+> 「把大目标拆成今天的一小节，做完它。」
+>
+> 为高中生打造的 **本地先用、登录同步** 学习工作台。暖档案纸与松墨绿的纸感视觉（浅色暖纸 + 夜自习深色主题），围绕「今天最重要的一件事」组织任务、番茄专注、错题间隔复习、课程表与阶段复盘。
+
+![笃学 Desk 今日驾驶舱](./docs/screenshots/today-dashboard.webp)
+
+<table>
+  <tr>
+    <td width="62%"><img src="./docs/screenshots/focus-timer.webp" alt="专注计时器" /></td>
+    <td width="38%"><img src="./docs/screenshots/mobile-view.webp" alt="移动端视图" /></td>
+  </tr>
+</table>
+
+## ✨ 功能全景
+
+| 模块 | 核心能力 |
+| --- | --- |
+| **今日驾驶舱** | 时段问候、考试倒计时、按优先级智能推荐「今日主线」、一键开启专注、今日目标进度环、发丝线 KPI 带、今日课表时间线、到期错题入口、晚间三行复盘 |
+| **学习任务** | Zod 严格校验增删改查、优先级 P1/P2/P3（优先于截止日期排序）、科目/类型/截止日期/预计番茄数、状态/科目/关键词筛选、逾期高亮、localStorage 持久化 |
+| **专注计时** | 25/5 经典番茄、45/10 晚自习深潜、15/3 碎片冲刺与自定义分钟；**防漂移时间戳计时**（切页/刷新不丢进度）、任务绑定自动累积番茄、**Web Audio 本地合成雨声白噪音**、**全屏沉浸模式**、完成提示音与自动写入专注记录 |
+| **错题本** | 题干摘要/来源/错因归因/标签/解析管理，四档掌握度（未掌握 → 已攻克），**简化间隔重复算法（重来 / 困难 / 掌握 / 熟练）**自动排定下次复习日，翻面主动回忆卡片流复习 |
+| **课程表** | 周一至周日 × 正课与晚自习 11 个时段，科目色条与色块区分，今日列高亮，点击任意格子快速改课、清空或排入「自习 / 周测」等自定义项 |
+| **学情复盘** | 近 7 天专注柱状图（含目标虚线）、科目投入环形图与占比、14 周坚持热力图、连续学习天数、掌握度漏斗、错因归因排行 |
+| **效率与无障碍** | `⌘K / Ctrl+K` 命令面板（搜任务直接开始专注）、快捷键 `N` 新建任务、`空格` 暂停/继续计时、`ESC` 退出沉浸；JSON 备份导出/导入（Zod 校验）、恢复示例数据、清空确认 |
+| **Focus Dock 小组件** | Vite 8 驱动的独立桌面专注小组件 + Design Tokens / 组件标本实验室 |
+
+## 🧱 技术栈与双构建职责
+
+| 技术 | 版本 | 角色 |
+| --- | --- | --- |
+| **Next.js** | `16.5.3` | 主应用 App Router、Server Components + 客户端叶子组件、Route Handlers、`proxy.ts`（Next 16 代理约定） |
+| **Vite** | `8.4.6` | `apps/lab` 轻量 Focus Dock 桌面小组件与设计系统实验室（Rolldown 构建） |
+| **React** | `19.2.9` | `useSyncExternalStore` 外部状态订阅，避免计时器每秒重渲染整页 |
+| **Tailwind CSS** | `4.3.5` | v4 `@import "tailwindcss"` + `@theme inline` Token 映射，组件类置于 `@layer components` 保证工具类优先级正确 |
+| **TypeScript** | `5.9.3` (`strict`) | 开启 `noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`noUnusedLocals` 等超严格选项 |
+| **Zod** | `4.6.7` | 领域模型、表单输入、API Body、导入备份、localStorage 反序列化全链路校验（`.strict()` + 无默认值污染补丁） |
+| **Clerk** | `7.15.3` | `<ClerkProvider>`、`proxy.ts` 中 `clerkMiddleware`、`Show when="signed-in"`、`<SignIn />` / `<UserButton />` |
+| **Serverless Postgres** | Neon (`@neondatabase/serverless@1.2.2` + `drizzle-orm@0.45.4`) | PostgreSQL 关系建模、`(user_id, id)` 复合主键 + 复合索引、事务内全量替换同步 |
+
+### 为什么同时存在 Next.js 16 与 Vite 8？
+
+Next.js（Turbopack）与 Vite 是两套独立的应用构建与运行时体系，**不将 Vite 强塞进 Next 内部**，而是按职责拆分在 pnpm Monorepo 中：
+
+- `apps/web`：完整学习工作台、登录与云端持久化（部署到 Vercel / Node 服务器）。
+- `apps/lab`：Focus Dock 轻量专注小组件 + UI Token/组件实验室（可部署为独立静态站点或嵌入桌面壳）。
+- `packages/core`：两端共享的 Zod Schema、日期/统计/间隔复习算法、`StudyStore`（支持 `localStorage` + `BroadcastChannel` 跨标签页同步）与 CSS 设计 Token。
+
+## 🏗 目录结构
+
+```text
+.
+├── apps/
+│   ├── web/                        # Next.js 16 主工作台
+│   │   ├── drizzle/                # drizzle-kit 生成的 SQL 迁移文件
+│   │   ├── src/
+│   │   │   ├── app/                # App Router 页面、API Routes、登录/注册路由
+│   │   │   ├── components/         # 六大视图、弹窗、命令面板、StudyProvider
+│   │   │   ├── db/                 # Drizzle Schema 与 Neon Serverless Pool
+│   │   │   ├── lib/                # 计时器 Store、雨声引擎、权限上下文、状态服务
+│   │   │   └── proxy.ts            # Next 16 proxy（有 Clerk 密钥时挂载 clerkMiddleware）
+│   │   └── drizzle.config.ts
+│   └── lab/                        # Vite 8 + Tailwind v4 Focus Dock 小组件实验室
+├── packages/
+│   └── core/                       # 共享 Schema / 算法 / Store / Token（含 Vitest 单测）
+├── scripts/ci.github-workflow.yml  # GitHub Actions CI 模板（typecheck + test + lint + build）
+├── .impeccable.md                  # 设计上下文（用户、品牌性格、审美原则）
+└── pnpm-workspace.yaml
+```
+
+## 🔄 本地优先与云端同步设计
+
+1. **零配置即可用**：未配置 Clerk 或 `DATABASE_URL` 时，应用自动运行在**本地优先模式**，所有 CRUD、计时、复习算法与数据导出完整可用，数据写入浏览器 `localStorage`。
+2. **配置后自动云同步**：同时设置 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`、`CLERK_SECRET_KEY` 与 `DATABASE_URL` 后：
+   - `StudyProvider` 请求 `GET /api/state` 拉取当前 Clerk 用户的 Postgres 状态；首次无记录时自动将本地数据上传初始化。
+   - 后续本地变更经 **1 秒防抖** 自动 `PUT /api/state`，服务端通过 Zod 校验 + 体积上限（2MB）检查后，在 Drizzle 事务中按 `user_id` 隔离写入。
+3. **安全边界**：未通过 Clerk 认证的请求对 `/api/state` 与 `/api/tasks` 返回 `401`（在触碰数据库前拦截）；所有 SQL 条件强制包含 `user_id`。
+
+## 🚀 快速开始
+
+环境要求：**Node.js ≥ 22.13**，**pnpm 12**。
+
+```bash
+pnpm install
+
+# 启动 Next.js 16 主工作台（http://localhost:3000）——无需环境变量即可完整体验
+pnpm dev
+
+# 另开终端启动 Vite 8 Focus Dock 小组件（http://localhost:5173）
+pnpm dev:lab
+
+# 一键质量门禁（类型检查 + 单测/API 测试 + ESLint + 双应用生产构建）
+pnpm verify
+```
+
+### 开启 Clerk 登录 + Neon 云端同步
+
+1. 复制环境变量模板：
+   ```bash
+   cp .env.example .env.local
+   # 若使用 apps/web 独立命令行工具（如 drizzle-kit），也可复制一份到 apps/web/.env.local
+   cp .env.example apps/web/.env.local
+   ```
+   > Next 读取 `apps/web/.env.local`，因此 **Next 运行时请将变量放入 `apps/web/.env.local`**（根目录 `.env.local` 供根脚本读取）。
+2. 在 [Clerk Dashboard](https://dashboard.clerk.com/) 创建应用，启用 Email 验证码登录，将公钥与私钥填入 `apps/web/.env.local`。项目已内置 `/sign-in`、`/sign-up` 路由。
+3. 在 [Neon](https://neon.tech/) 创建 Serverless Postgres 项目，复制 **Pooled connection string** 到 `DATABASE_URL`。
+4. 执行数据库迁移（或直接使用 Vercel/Neon 集成后手动建表）：
+   ```bash
+   pnpm db:migrate
+   ```
+   首次启动后登录页面左下角会出现「登录 / 注册」入口，登录成功后自动启用云端同步徽标。
+
+### 部署到 Vercel
+
+在 Vercel 导入本仓库后，建议按以下 Monorepo 配置：
+
+- **Root Directory**：`apps/web`
+- **Framework Preset**：Next.js
+- **Install Command**：`cd ../.. && pnpm install --frozen-lockfile`
+- **Build Command**：`cd ../.. && pnpm --filter @study/core typecheck && next build`
+- 在 Environment Variables 中配置 Clerk 的 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`、`CLERK_SECRET_KEY` 与 Neon 的 `DATABASE_URL`。
+- 数据库迁移在本地或 CI 中执行：`DATABASE_URL=... pnpm db:migrate`（Drizzle Kit 读取 `apps/web/drizzle` 下的迁移文件）。
+
+`apps/lab` 也可单独作为 Vercel Static/Vite 项目部署（Root Directory 设为 `apps/lab`，Build Command `cd ../.. && pnpm install && pnpm --filter @study/lab build`，Output Directory `dist`）。
+
+## 🤖 启用 GitHub Actions CI
+
+仓库随附完整的 CI 模板 `scripts/ci.github-workflow.yml`（运行 `typecheck`、单测/API 测试、`eslint` 与 Next/Vite 双构建）。由于本次推送使用的 classic PAT 不含 `workflow` scope，GitHub 会拒绝在推送中新建 `.github/workflows/*` 文件，因此：
+
+1. 在 GitHub 仓库网页点击 **Actions → New workflow → set up a workflow yourself**，文件名填 `ci.yml`；
+2. 将 `scripts/ci.github-workflow.yml` 的内容粘贴进去并提交（网页端提交会自动携带 workflow 权限），或日后用带 `workflow` scope 的凭证将文件移到 `.github/workflows/ci.yml`。
+
+## ✅ 测试与质量验收
+
+- `packages/core`：日期合法性、间隔重复排期、连续学习天数、优先级排序、热力图、Store CRUD 与导出/导入回环、订阅通知等 **8 个 Vitest 用例**。
+- `apps/web`：未登录请求在访问数据库前被 `401` 拦截、健康检查不泄露环境变量、Zod `.strict()` 补丁校验等 **4 个测试用例**。
+- 已通过的本地浏览器（Chromium）端到端验收：桌面/移动端 0 横向溢出、任务校验与刷新持久化、`Ctrl+K` 导航、错题翻面复习评分、番茄倒计时与沉浸模式、课程编辑、深浅色切换、Vite 8 小组件运行，全程 **0 console/page error**。
+
+## 🔁 持续迭代记录
+
+**第 1 轮 · 领域与数据正确性加固**
+- 测试捕获 Zod `.partial()` 对带 `.default()` 字段仍注入默认值的问题：手写补丁会在改标题时把科目/优先级重置为默认值。改为显式可选字段 + `.strict()`，并新增回归测试。
+- 修复 `useSyncExternalStore` 的 `getServerSnapshot` 未缓存引用导致的 React 无限重渲染，外部 Store 全部返回稳定快照引用。
+
+**第 2 轮 · 视觉系统与无障碍打磨**
+- 发现并修复 Tailwind CSS v4 中自定义组件类写在 `@layer` 外会覆盖 `hidden sm:inline-flex` 等响应式工具类的问题，统一收拢进 `@layer components`。
+- 修复热力图 `<div>` 误用 SVG `fill` 导致色块不可见；考试日期改为中文长日期格式；今日主线排序改为「优先级优先于截止日期」，让 P1 任务始终排在首位。
+- 配色经脚本实测达到 WCAG AA：正文深墨 `#1B2B25` 对暖纸对比度 **13.1:1**，次级文字 **6.3:1**，弱化文字 **5.0:1**，陶土强调 **4.78:1**（均高于 4.5:1 门槛）。
+
+## 🗺 后续迭代方向（Roadmap）
+
+- [ ] **AI 错题举一反三**：在服务端 Server Action 中接入大模型 API，基于错题考点与错因生成 2 道变式题（配合 Zod 结构化输出校验）。
+- [ ] **PWA 离线支持**：添加 Web App Manifest、Service Worker 预缓存与 IndexedDB 离线队列，弱网教室场景更好用。
+- [ ] **双向增量同步与冲突合并**：从「全量状态替换」升级为基于实体版本号 `updated_at` 的增量同步与字段级冲突合并。
+- [ ] **周计划模板与考试目标倒推**：输入目标分数差距，自动拆解到每周各科时间配比建议。
+- [ ] **Playwright E2E 纳入 CI**：将本次验证用的浏览器交互脚本固化为仓库内正式 E2E 测试。
+
+## 开源许可
+
+MIT

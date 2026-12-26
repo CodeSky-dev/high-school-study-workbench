@@ -1,0 +1,17 @@
+node_modules/
+.next/
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+.DS_Store
+.vercel
+
+# Next dev auto-generated agent instructions
+apps/web/AGENTS.md

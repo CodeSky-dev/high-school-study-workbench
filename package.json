@@ -1,0 +1,21 @@
+{
+  "name": "study-workbench-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @study/web dev",
+    "dev:lab": "pnpm --filter @study/lab dev",
+    "dev:all": "pnpm --parallel --filter @study/web --filter @study/lab dev",
+    "build": "pnpm --filter @study/lab build && pnpm --filter @study/web build",
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "lint": "pnpm --filter @study/web lint",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "verify": "pnpm typecheck && pnpm test && pnpm lint && pnpm build",
+    "db:generate": "pnpm --filter @study/web db:generate",
+    "db:migrate": "pnpm --filter @study/web db:migrate"
+  }
+}
