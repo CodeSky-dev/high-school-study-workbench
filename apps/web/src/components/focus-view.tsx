@@ -25,7 +25,7 @@ export function FocusTimerReadout({ size = "lg" }: { size?: "lg" | "hero" | "imm
     size === "immersive"
       ? "text-[5rem] leading-none sm:text-[7rem] lg:text-[9rem]"
       : size === "hero"
-        ? "text-[4.25rem] leading-none sm:text-[5.5rem] lg:text-[6.5rem]"
+        ? "text-[3.5rem] leading-none sm:text-[4.5rem] lg:text-[5rem]"
         : "text-6xl leading-none sm:text-7xl";
   return <span className={`data-num ${sizeClass}`}>{formatTimer(timer.remainingSeconds)}</span>;
 }
@@ -118,10 +118,10 @@ export function FocusView() {
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-        <div className="space-y-6 xl:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+        <div className="space-y-4 xl:col-span-7">
           <section className="panel" aria-label="专注计时器">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3 sm:px-5 sm:pt-4">
               <h2 className="text-base font-semibold text-ink">计时器</h2>
               <div className="flex items-center gap-2">
                 <SubjectBadge subject={timer.subject} />
@@ -137,7 +137,7 @@ export function FocusView() {
               </div>
             </div>
 
-            <div className="px-4 pt-4 sm:px-6">
+            <div className="px-4 pt-3 sm:px-5">
               <div className="switcher" role="radiogroup" aria-label="专注时长预设">
                 {POMODORO_PRESETS.map((preset) => {
                   const expectedDuration = timer.phase === "rest" ? preset.rest : preset.focus;
@@ -162,13 +162,13 @@ export function FocusView() {
               </div>
             </div>
 
-            <div className="px-4 py-8 text-center sm:px-6 sm:py-10">
+            <div className="px-4 py-4 text-center sm:px-5 sm:py-5">
               <p className="text-sm font-medium text-ink-2">{timer.phase === "focus" ? "专注倒计时" : "休息倒计时"}</p>
               <div className="mt-3 text-ink" aria-live="off">
                 <FocusTimerReadout size="hero" />
               </div>
 
-              <div className="mx-auto mt-7 max-w-lg text-left">
+              <div className="mx-auto mt-4 max-w-lg text-left">
                 <div className="mb-2 flex items-center justify-between text-xs text-ink-2 tabular">
                   <span>已完成 {Math.min(100, Math.max(0, Math.round(progress)))}%</span>
                   <span>总时长 {Math.round(timer.durationSeconds / 60)} 分钟</span>
@@ -176,7 +176,7 @@ export function FocusView() {
                 <ProgressBar value={progress} label="当前阶段完成进度" />
               </div>
 
-              <div className="mx-auto mt-6 max-w-lg border-t border-line pt-4 text-sm text-ink-2">
+              <div className="mx-auto mt-4 max-w-lg border-t border-line pt-4 text-sm text-ink-2">
                 {boundTask ? (
                   <p className="line-clamp-2">
                     <span className="text-ink-3">关联任务：</span>
@@ -188,7 +188,7 @@ export function FocusView() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] px-4 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center gap-2 rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] px-4 py-3 sm:px-5">
               <button type="button" className="btn btn-primary min-h-[44px] px-5" onClick={() => timerStore.toggle()}>
                 {timer.running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
                 {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
@@ -209,7 +209,7 @@ export function FocusView() {
           </section>
 
           <section className="section-block" aria-label="计时偏好">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <div>
                 <h3 className="text-sm font-semibold text-ink">背景雨声</h3>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -263,7 +263,7 @@ export function FocusView() {
           </section>
         </div>
 
-        <div className="space-y-6 xl:col-span-5">
+        <div className="space-y-4 xl:col-span-5">
           <section className="section-block" aria-labelledby="bind-target-title">
             <div className="section-head">
               <h2 id="bind-target-title" className="section-title">专注目标</h2>
@@ -286,7 +286,7 @@ export function FocusView() {
             </select>
             <p className="field-hint">关联任务完成专注后，会自动累计该任务的已完成番茄数。</p>
 
-            <fieldset className="mt-5 border-0 p-0">
+            <fieldset className="mt-4 border-0 p-0">
               <legend className="label">科目</legend>
               <div className="switcher-grid" role="group" aria-label="选择专注科目">
                 {SUBJECTS.map((item) => (
@@ -305,7 +305,7 @@ export function FocusView() {
             </fieldset>
 
             {boundTask ? (
-              <div className="mt-5 border-t border-line pt-4">
+              <div className="mt-4 border-t border-line pt-4">
                 <p className="text-xs font-medium text-ink-3">当前任务</p>
                 <p className="mt-1.5 text-base font-semibold leading-6 text-ink">{boundTask.title}</p>
                 {boundTask.notes ? <p className="mt-1.5 text-sm leading-6 text-ink-2">{boundTask.notes}</p> : null}
@@ -425,7 +425,7 @@ function ImmersiveOverlay() {
         <p className="text-sm font-medium text-brand-ink">
           {timer.phase === "rest" ? "休息时间" : timer.running ? "专注进行中" : "计时已暂停"}
         </p>
-        <div className="mt-6 text-ink">
+        <div className="mt-4 text-ink">
           <FocusTimerReadout size="immersive" />
         </div>
 
@@ -435,7 +435,7 @@ function ImmersiveOverlay() {
           </div>
         </div>
 
-        {boundTask ? <p className="mt-6 max-w-xl text-pretty text-base text-ink-2 sm:text-lg">{boundTask.title}</p> : null}
+        {boundTask ? <p className="mt-4 max-w-xl text-pretty text-base text-ink-2 sm:text-lg">{boundTask.title}</p> : null}
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button type="button" className="btn btn-primary min-h-[48px] px-8 text-base" onClick={() => timerStore.toggle()}>

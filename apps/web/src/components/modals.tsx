@@ -102,7 +102,7 @@ function TaskForm({ initial }: { initial: Task | null }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-3" noValidate>
       <p className="text-xs text-ink-2">带 * 的字段为必填项</p>
       <div>
         <label htmlFor="task-title" className="label">任务名称 *</label>
@@ -123,7 +123,7 @@ function TaskForm({ initial }: { initial: Task | null }) {
         <FieldError id="task-title-error" message={errors.title} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="task-subject" className="label">科目</label>
           <select id="task-subject" className="input select" value={subject} onChange={(e) => setSubject(e.target.value as Subject)}>
@@ -292,7 +292,7 @@ function MistakeForm({ initial }: { initial: Mistake | null }) {
         <FieldError id="mis-title-error" message={errors.title} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
           <label htmlFor="mis-subject" className="label">科目</label>
           <select id="mis-subject" className="input select" value={subject} onChange={(e) => setSubject(e.target.value as Subject)}>
@@ -394,13 +394,13 @@ function ReviewSession({ initial }: { initial: Mistake }) {
 
   if (finished) {
     return (
-      <div className="py-4">
+      <div className="py-2">
         <p className="flex items-center gap-2 text-sm font-medium text-success">
           <CheckmarkFilled size={20} aria-hidden="true" /> 复习完成
         </p>
-        <h3 className="mt-4 text-2xl font-semibold text-ink">本轮复习已完成</h3>
+        <h3 className="mt-3 text-xl font-semibold text-ink">本轮复习已完成</h3>
         <p className="mt-2 text-sm leading-6 text-ink-2">共完成 {doneCount} 道错题复习，下次复习日期已按自评结果更新。</p>
-        <button type="button" className="btn btn-primary mt-6" onClick={() => setReviewingMistake(null)}>返回工作台</button>
+        <button type="button" className="btn btn-primary mt-4" onClick={() => setReviewingMistake(null)}>返回工作台</button>
       </div>
     );
   }
@@ -413,7 +413,7 @@ function ReviewSession({ initial }: { initial: Mistake }) {
       </div>
       <ProgressBar value={(index / initialQueue.length) * 100} label="本轮复习进度" className="mb-5" />
 
-      <article className="panel p-4 sm:p-5">
+      <article className="panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SubjectBadge subject={current.subject} />
           <Tag tone="neutral">{REASON_META[current.reason]}</Tag>
@@ -434,7 +434,7 @@ function ReviewSession({ initial }: { initial: Mistake }) {
       </article>
 
       {!revealed ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             className="btn btn-ghost"
@@ -450,7 +450,7 @@ function ReviewSession({ initial }: { initial: Mistake }) {
           </button>
         </div>
       ) : (
-        <div className="mt-5">
+        <div className="mt-4">
           <p className="label">根据回忆效果选择（自动安排下次复习）</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {RATING_LABELS.map((item) => {
@@ -540,7 +540,7 @@ function SettingsForm() {
         : "当前仅保存在本机";
 
   return (
-    <form onSubmit={save} className="space-y-4" noValidate>
+    <form onSubmit={save} className="space-y-3" noValidate>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="p-name" className="label">称呼</label>
@@ -601,7 +601,7 @@ function SettingsForm() {
         <input id="p-motto" className="input" value={motto} onChange={(e) => setMotto(e.target.value)} maxLength={80} placeholder="可记录需要注意的学习习惯或阶段提醒" />
       </div>
 
-      <section className="border-t border-line pt-5" aria-labelledby="data-settings-title">
+      <section className="border-t border-line pt-4" aria-labelledby="data-settings-title">
         <h3 id="data-settings-title" className="text-sm font-semibold text-ink">数据与同步</h3>
         <p className="mt-1.5 text-xs leading-5 text-ink-2">
           {cloudEnabled

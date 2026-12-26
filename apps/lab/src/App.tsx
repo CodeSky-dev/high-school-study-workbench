@@ -39,8 +39,8 @@ const SWATCHES = [
   { name: "若竹 · 成功", token: "--p-color-bg-fill-success" },
   { name: "朽葉 · 警告", token: "--p-color-bg-fill-warning" },
   { name: "蘇芳 · 错误", token: "--p-color-bg-fill-critical" },
-  { name: "墨色外壳", token: "--p-color-shell-bg" },
-  { name: "外壳选中纸色", token: "--p-color-shell-paper-pill" },
+  { name: "顶栏表面", token: "--p-color-shell-bg" },
+  { name: "外壳纸色", token: "--p-color-shell-paper-pill" },
 ] as const;
 
 const RADII = [
@@ -194,8 +194,8 @@ export default function App() {
     <div className="lab-shell">
       <header className="lab-header">
         <div className="flex min-w-0 items-center gap-2.5">
-          <BrandMark size={28} />
-          <span className="text-base font-semibold text-[var(--p-color-shell-ink)]">笃学</span>
+          <BrandMark size={26} />
+          <span className="text-[15px] font-semibold text-[var(--p-color-shell-ink)]">笃学</span>
           <span className="mx-1 hidden h-4 w-px bg-[var(--p-color-shell-line)] sm:block" aria-hidden="true" />
           <span className="hidden text-xs text-[var(--p-color-shell-muted)] sm:block">设计系统契约与专注小组件</span>
         </div>
@@ -211,20 +211,20 @@ export default function App() {
             aria-label={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
             title={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
           >
-            {theme === "dark" ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+            {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-24 sm:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-line pb-6 md:flex-row md:items-end">
+      <main className="mx-auto max-w-[1320px] px-4 pb-16 pt-20 sm:px-6">
+        <div className="mb-5 flex flex-col justify-between gap-4 border-b border-line pb-4 md:flex-row md:items-end">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
               Polaris 设计契约
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-2">
+            <p className="mt-2 max-w-2xl text-sm leading-5 text-ink-2">
               以 Shopify Polaris 的令牌分层与组件契约洁净室实现：梅色主按钮、暖纸白次要按钮、8px 控件圆角、12–16px
-              卡片与弹窗、固定 rem 字号阶梯。墨色外壳、暖中性灰表面与梅红焦点构成笃学的独特识别，Next.js
+              卡片与弹窗、固定 rem 字号阶梯。浅色顶栏与随主题切换的侧边导航、暖中性灰表面与梅红焦点构成笃学的独特识别，Next.js
               主工作台与 Vite 小组件共享同一套令牌、组件层与数据模型。
             </p>
           </div>
@@ -237,8 +237,8 @@ export default function App() {
 
         <div className="lab-grid">
           {/* Left column: live widgets */}
-          <div className="min-w-0 space-y-6">
-            <section className="panel p-5 sm:p-7" aria-label="专注计时小组件">
+          <div className="min-w-0 space-y-4">
+            <section className="panel p-4 sm:p-5" aria-label="专注计时小组件">
               <div className="section-head">
                 <div className="flex items-center gap-2 text-ink">
                   <Timer size={18} aria-hidden="true" />
@@ -316,14 +316,14 @@ export default function App() {
             </section>
 
             <section className="panel overflow-hidden" aria-label="今日任务小组件">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
                 <h2 className="section-title">今日任务</h2>
                 <span className="text-xs text-ink-2">今日专注 {todayStats.focusMinutes} 分钟</span>
               </div>
 
               <ul className="hairline-divide m-0 list-none px-5 sm:px-6">
                 {openTasks.length === 0 ? (
-                  <li className="py-6 text-sm text-ink-2">今日任务已全部完成。</li>
+                  <li className="py-4 text-sm text-ink-2">今日任务已全部完成。</li>
                 ) : (
                   openTasks.map((task) => (
                     <li key={task.id} className="flex items-center gap-3 py-3">
@@ -348,7 +348,7 @@ export default function App() {
 
               <form
                 onSubmit={addQuickTask}
-                className="rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] p-5 sm:p-6"
+                className="rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] p-4 sm:p-5"
                 noValidate
               >
                 <label htmlFor="quick-task" className="label">
@@ -383,7 +383,7 @@ export default function App() {
               </form>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="色彩令牌">
+            <section className="panel p-4 sm:p-5" aria-label="色彩令牌">
               <h2 className="section-title">色彩令牌</h2>
               <p className="section-subtitle mb-4">
                 语义角色由 <code className="font-mono text-[11px]">--p-color-*</code> 定义，浅色与深色各自映射。下方数值实时读取自
@@ -410,8 +410,8 @@ export default function App() {
           </div>
 
           {/* Right column: Polaris component specimens */}
-          <div className="min-w-0 space-y-6">
-            <section className="panel p-5 sm:p-6" aria-label="字体排印">
+          <div className="min-w-0 space-y-4">
+            <section className="panel p-4 sm:p-5" aria-label="字体排印">
               <h2 className="section-title">字体排印</h2>
               <p className="section-subtitle mb-4">
                 Inter Variable 提供 450 / 550 / 650 / 700 四档字重；字号采用固定 rem 阶梯并按断点调整，不使用流式字号。
@@ -440,7 +440,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="按钮与标签组件">
+            <section className="panel p-4 sm:p-5" aria-label="按钮与标签组件">
               <h2 className="section-title">按钮与标签</h2>
               <p className="section-subtitle mb-4">
                 主按钮使用深色品牌填充与实体按压反馈，次要按钮为近白表面加 1px 环与内嵌高光；标签使用 8px 圆角与语义色。
@@ -458,7 +458,7 @@ export default function App() {
                 <button type="button" className="btn btn-danger">删除操作</button>
                 <button type="button" className="btn btn-danger-solid">确认删除</button>
               </div>
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <span className="tag tag-neutral">中优先级</span>
                 <span className="tag tag-info">信息</span>
                 <span className="tag tag-success">
@@ -471,7 +471,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="表单与反馈组件">
+            <section className="panel p-4 sm:p-5" aria-label="表单与反馈组件">
               <h2 className="section-title">表单与反馈</h2>
               <p className="section-subtitle mb-4">
                 输入框使用完整 1px 边框与 8px 圆角，焦点态为 2px 外部焦点环；提示条使用语义浅色表面、圆角与状态图标。
@@ -505,7 +505,7 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="tab-list mt-5" role="tablist" aria-label="周期视图">
+              <div className="tab-list mt-4" role="tablist" aria-label="周期视图">
                 {[
                   { id: "week", label: "本周" },
                   { id: "month", label: "本月" },
@@ -525,7 +525,7 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 space-y-2">
                 <div className="flex justify-between text-xs text-ink-2">
                   <span>本周专注目标</span>
                   <span className="data-num">180 / 300 分钟</span>
@@ -542,7 +542,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 space-y-2">
                 <div className="inline-note inline-note-info">
                   <Info size={18} aria-hidden="true" />
                   <p className="text-sm leading-6">
@@ -560,7 +560,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="更多 Polaris 组件">
+            <section className="panel p-4 sm:p-5" aria-label="更多 Polaris 组件">
               <h2 className="section-title">选择、分隔与浮层</h2>
               <p className="section-subtitle mb-4">
                 复选框、单选按钮、分隔线、链接、加载指示器、提示气泡与按钮组均遵循 Polaris 的尺寸、圆角与语义角色。
@@ -616,7 +616,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="圆角、间距与阴影刻度">
+            <section className="panel p-4 sm:p-5" aria-label="圆角、间距与阴影刻度">
               <h2 className="section-title">刻度系统</h2>
               <p className="section-subtitle mb-4">
                 以 4px 为基准的间距刻度、2–20px 的圆角刻度与克制的分层阴影，保证界面节奏一致。
@@ -633,7 +633,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 space-y-2">
                 {SPACES.map((item) => (
                   <div key={item.label} className="flex items-center gap-3">
                     <span className="w-8 shrink-0 font-mono text-[11px] text-ink-2">{item.label}</span>
@@ -645,7 +645,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: "100", shadow: "var(--p-shadow-100)" },
                   { label: "200", shadow: "var(--p-shadow-200)" },
@@ -663,7 +663,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="panel p-5 sm:p-6" aria-label="构建与共享说明">
+            <section className="panel p-4 sm:p-5" aria-label="构建与共享说明">
               <h2 className="section-title">双端共享架构</h2>
               <p className="section-subtitle mb-0">
                 主工作台基于 Next.js 16 App Router，承载完整学习视图、账号认证与云端同步接口；本实验室基于 Vite 8，提供轻量专注小组件与设计契约预览。两端共享{" "}

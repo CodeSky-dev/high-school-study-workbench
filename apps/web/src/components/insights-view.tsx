@@ -57,7 +57,7 @@ export function InsightsView() {
   };
 
   return (
-    <div className="view-enter space-y-6">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="学习分析"
         meta={`${state.profile.examName} · ${formatLongDate(state.profile.examDate)}（还有 ${stats.examDays} 天）`}
@@ -110,7 +110,7 @@ export function InsightsView() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         <section className="section-block xl:col-span-7" aria-labelledby="week-focus-title">
           <div className="section-head">
             <div>
@@ -266,7 +266,7 @@ export function InsightsView() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section className="section-block" aria-labelledby="mastery-insight-title">
           <div className="section-head">
             <h2 id="mastery-insight-title" className="section-title">错题掌握情况</h2>
@@ -291,7 +291,7 @@ export function InsightsView() {
               })}
             </div>
           )}
-          <p className="mt-5 border-t border-line pt-4 text-xs text-ink-2">
+          <p className="mt-4 border-t border-line pt-4 text-xs text-ink-2">
             全部任务总完成率：<strong className="font-semibold text-ink tabular">{stats.taskCompletionRate}%</strong>
           </p>
         </section>

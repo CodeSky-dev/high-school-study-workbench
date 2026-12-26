@@ -29,7 +29,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
   return (
     <div
       className={`group flex items-start gap-3 transition-colors duration-100 hover:bg-surface-hover ${
-        compact ? "-mx-2 px-2 py-3.5" : "px-4 py-4 sm:px-5"
+        compact ? "-mx-2 px-2 py-2.5" : "px-4 py-3 sm:px-5"
       }`}
     >
       <input
@@ -60,12 +60,12 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
           )}
         </div>
 
-        <p className={`mt-1.5 break-words text-[15px] font-semibold leading-6 ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
+        <p className={`mt-1 break-words text-sm font-semibold leading-5 ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
           {task.title}
         </p>
         {!compact && task.notes ? <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-ink-2">{task.notes}</p> : null}
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-2.5" aria-label={`已完成 ${task.completedPomodoros} / ${task.estimatedPomodoros} 个番茄`}>
+        <div className="mt-2 flex flex-wrap items-center gap-2" aria-label={`已完成 ${task.completedPomodoros} / ${task.estimatedPomodoros} 个番茄`}>
           <PomodoroDots done={task.completedPomodoros} total={task.estimatedPomodoros} />
           <span className="text-xs text-ink-3 tabular">{task.completedPomodoros} / {task.estimatedPomodoros} 个番茄</span>
         </div>

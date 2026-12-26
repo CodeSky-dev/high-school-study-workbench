@@ -71,7 +71,7 @@ export function Banner({
 }) {
   return (
     <div role={role} className={`banner ${BANNER_TONE_CLASS[tone]} ${action ? "justify-between" : ""}`}>
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="flex min-w-0 flex-1 items-start gap-2">
         {icon ? <span className="note-icon shrink-0" aria-hidden="true">{icon}</span> : null}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
@@ -90,10 +90,10 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
       <div className="min-w-0">
         <h1 className="page-title">{title}</h1>
-        {meta ? <div className="mt-1.5 text-sm leading-6 text-ink-2">{meta}</div> : null}
+        {meta ? <div className="mt-1 text-[13px] leading-5 text-ink-2">{meta}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

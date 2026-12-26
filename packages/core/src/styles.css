@@ -33,11 +33,11 @@
   --p-space-2800: 7rem;
   --p-space-3200: 8rem;
 
-  --p-space-button-group-gap: var(--p-space-200);
-  --p-space-card-gap: var(--p-space-400);
-  --p-space-card-padding: var(--p-space-400);
-  --p-space-table-cell-padding: var(--p-space-150);
-  --p-space-table-cell-padding-inline: var(--p-space-300);
+  --p-space-button-group-gap: var(--p-space-150);
+  --p-space-card-gap: var(--p-space-300);
+  --p-space-card-padding: var(--p-space-300);
+  --p-space-table-cell-padding: var(--p-space-100);
+  --p-space-table-cell-padding-inline: var(--p-space-200);
 
   /* Layer 1b: Border radius, border width, height/width and breakpoint scales */
   --p-border-radius-0: 0rem;
@@ -107,8 +107,8 @@
 
   /* Product layout extensions on top of the Polaris scales */
   --p-height-top-bar: 3.5rem;
-  --p-height-button: 2.25rem;
-  --p-height-input: 2.25rem;
+  --p-height-button: 2rem;
+  --p-height-input: 2rem;
   --p-width-nav-rail: 16rem;
 
   /* Layer 1c: Typography scale — fixed rem steps (no fluid clamp typography) */
@@ -499,19 +499,19 @@
   --p-color-text-toast-muted: #c9c6be;
   --p-color-icon-toast-success: #8fc9aa;
 
-  /* Layer 3: Top bar chrome (deep warm ink across themes) */
-  --p-color-shell-bg: #141312;
-  --p-color-shell-elevated: #201f1c;
-  --p-color-shell-hover: #2a2925;
-  --p-color-shell-active: #34322e;
-  --p-color-shell-line: #34322e;
-  --p-color-shell-border: #4a4740;
-  --p-color-shell-ink: #f9f8f5;
-  --p-color-shell-secondary: #d0cec6;
-  --p-color-shell-muted: #a8a69f;
+  /* Layer 3: Top bar chrome — light paper bar in light theme */
+  --p-color-shell-bg: #f9f8f5;
+  --p-color-shell-elevated: #f0efeb;
+  --p-color-shell-hover: #e9e7e2;
+  --p-color-shell-active: #e3e1db;
+  --p-color-shell-line: #e3e1db;
+  --p-color-shell-border: #d0cec6;
+  --p-color-shell-ink: #141312;
+  --p-color-shell-secondary: #403f3a;
+  --p-color-shell-muted: #5c5a55;
   --p-color-shell-accent: #c56473;
-  --p-color-shell-danger: #e9a6ae;
-  --p-color-shell-focus: #e8a9b3;
+  --p-color-shell-danger: #9e4553;
+  --p-color-shell-focus: #c56473;
   --p-color-shell-paper-pill: #f9f8f5;
   --p-color-shell-paper-hover: #edeae2;
   --p-color-shell-paper-active: #dfdbd1;
@@ -848,4 +848,22 @@
   --p-color-mastery-3: #8fc9aa;
 
   --chart-muted: #787670;
+
+  /* Layer 3: Top bar chrome — deep ink bar in dark theme */
+  --p-color-shell-bg: #141312;
+  --p-color-shell-elevated: #201f1c;
+  --p-color-shell-hover: #2a2925;
+  --p-color-shell-active: #34322e;
+  --p-color-shell-line: #34322e;
+  --p-color-shell-border: #4a4740;
+  --p-color-shell-ink: #f9f8f5;
+  --p-color-shell-secondary: #d0cec6;
+  --p-color-shell-muted: #a8a69f;
+  --p-color-shell-accent: #c56473;
+  --p-color-shell-danger: #e9a6ae;
+  --p-color-shell-focus: #e8a9b3;
+  --p-color-shell-paper-pill: #f9f8f5;
+  --p-color-shell-paper-hover: #edeae2;
+  --p-color-shell-paper-active: #dfdbd1;
+  --p-color-shell-paper-ink: #141312;
 }

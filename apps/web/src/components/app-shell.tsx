@@ -102,7 +102,7 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
     return (
       <div>
         <Show when="signed-in">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <UserButton />
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink">账号已登录</p>
@@ -157,7 +157,7 @@ function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
   };
 
   return (
-    <div className="border-t border-line px-4 py-4">
+    <div className="border-t border-line px-3 py-3">
       <p className="text-xs font-medium text-ink-2">{state.profile.examName}</p>
       <div className="mt-2 flex items-baseline gap-1.5">
         <span className="data-num text-4xl leading-none text-ink">{daysLeft}</span>
@@ -238,7 +238,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-[100dvh] pt-14">
-      {/* Polaris top bar — 56px warm ink */}
+      {/* Polaris top bar — 56px, light paper in light theme, ink in dark */}
       <header className="shell-header fixed inset-x-0 top-0 z-40 h-14">
         <div className="flex h-14 items-center justify-between px-2 sm:px-3">
           <div className="flex h-14 min-w-0 items-center lg:w-64 lg:border-r lg:border-[var(--p-color-shell-line)]">
@@ -251,15 +251,15 @@ export function AppShell() {
               aria-expanded={mobileNavOpen}
               aria-controls="mobile-navigation"
             >
-              <Menu size={20} aria-hidden="true" />
+              <Menu size={18} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => selectView("today")}
-              className="flex h-11 min-w-0 items-center gap-2.5 rounded-lg px-2 text-left lg:w-full lg:px-3"
+              className="flex h-10 min-w-0 items-center gap-2 rounded-lg px-2 text-left lg:w-full lg:px-3"
               aria-label="笃学首页"
             >
-              <BrandMark size={28} />
+              <BrandMark size={26} />
               <span className="text-base font-semibold tracking-[0.04em] text-[var(--p-color-shell-ink)]">笃学</span>
               <span className="mx-0.5 hidden h-4 w-px bg-[var(--p-color-shell-line)] sm:block" aria-hidden="true" />
               <span className="hidden text-xs text-[var(--p-color-shell-muted)] sm:block">学习工作台</span>
@@ -287,7 +287,7 @@ export function AppShell() {
               aria-label={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
               title={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
             >
-              {theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+              {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -296,21 +296,21 @@ export function AppShell() {
               aria-label="打开设置与数据备份"
               title="设置与数据备份"
             >
-              <Settings size={19} aria-hidden="true" />
+              <Settings size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Desktop ink rail */}
+      {/* Desktop navigation rail */}
       <aside
         className="rail-frame fixed bottom-0 left-0 top-14 z-30 hidden w-64 flex-col lg:flex"
         aria-label="主导航"
       >
-        <nav className="rail-nav mt-2 overflow-y-auto px-3 pb-4" aria-label="工作台功能">
+        <nav className="rail-nav mt-1.5 overflow-y-auto px-2 pb-3" aria-label="工作台功能">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="mb-4 last:mb-0">
-              <p className="px-3 pb-1.5 pt-2 text-xs font-medium text-ink-3">{group.label}</p>
+            <div key={group.label} className="mb-2.5 last:mb-0">
+              <p className="px-2 pb-1 pt-1.5 text-xs font-medium text-ink-3">{group.label}</p>
               <div className="space-y-0.5">
                 {group.keys.map((key) => {
                   const item = NAV_ITEMS.find((entry) => entry.key === key)!;
@@ -340,7 +340,7 @@ export function AppShell() {
 
         <div className="mt-auto">
           <ExamSummary />
-          <div className="border-t border-line px-4 py-4">
+          <div className="border-t border-line px-3 py-3">
             <AuthBlock clerkEnabled={clerkEnabled} />
           </div>
         </div>
@@ -408,7 +408,7 @@ export function AppShell() {
             </nav>
             <div className="mt-auto">
               <ExamSummary onOpenSettings={() => setMobileNavOpen(false)} />
-              <div className="border-t border-line px-4 py-4">
+              <div className="border-t border-line px-3 py-3">
                 <AuthBlock clerkEnabled={clerkEnabled} />
               </div>
             </div>
@@ -417,7 +417,7 @@ export function AppShell() {
       ) : null}
 
       <div className="lg:pl-64">
-        <main id="main-content" className="mx-auto max-w-[96rem] px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10" tabIndex={-1}>
+        <main id="main-content" className="mx-auto max-w-[96rem] px-4 pb-20 pt-4 sm:px-5 sm:pt-5 lg:px-6 lg:pb-8" tabIndex={-1}>
           {view === "today" ? <TodayView /> : null}
           {view === "planner" ? <PlannerView /> : null}
           {view === "tasks" ? <TasksView /> : null}

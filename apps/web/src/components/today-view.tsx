@@ -79,7 +79,7 @@ export function TodayView() {
   };
 
   return (
-    <div className="view-enter space-y-6">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="今日概览"
         meta={`${formatLongDate(todayKey)} · ${WEEKDAY_FULL[now.getDay()]} · ${state.profile.grade}`}
@@ -95,9 +95,9 @@ export function TodayView() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Primary next action */}
-        <section className="panel flex flex-col p-4 sm:p-6 xl:col-span-8" aria-labelledby="next-task-title">
+        <section className="panel flex flex-col p-4 sm:p-5 xl:col-span-8" aria-labelledby="next-task-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-brand-ink">下一项优先任务</p>
             {topTask && topDue ? (
@@ -109,20 +109,20 @@ export function TodayView() {
             ) : null}
           </div>
 
-          <h2 id="next-task-title" className="mt-3 text-balance text-xl font-semibold leading-8 text-ink sm:text-2xl sm:leading-9">
+          <h2 id="next-task-title" className="mt-2 text-balance text-lg font-semibold leading-7 text-ink sm:text-xl sm:leading-8">
             {topTask ? topTask.title : "今天优先安排的任务已完成"}
           </h2>
           {topTask?.notes ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-ink-2">{topTask.notes}</p> : null}
 
           {topTask ? (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <SubjectBadge subject={topTask.subject} />
               <Tag tone={topTask.priority === "high" ? "warning" : "neutral"}>{topTask.priority === "high" ? "高优先级" : topTask.priority === "medium" ? "中优先级" : "低优先级"}</Tag>
               <span className="text-xs text-ink-2">预计 {topTask.estimatedPomodoros} 个番茄 · 已完成 {topTask.completedPomodoros} 个</span>
             </div>
           ) : null}
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          <div className="mt-4 flex flex-wrap gap-2">
             {topTask ? (
               <button type="button" className="btn btn-primary" onClick={() => startFocusForTask(topTask)}>
                 <Play size={16} aria-hidden="true" /> 开始专注
@@ -138,7 +138,7 @@ export function TodayView() {
           </div>
 
           {overdueCount > 0 ? (
-            <div className="inline-note inline-note-warning mt-6" role="status">
+            <div className="inline-note inline-note-warning mt-4" role="status">
               <WarningAltFilled size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p>有 {overdueCount} 项任务已逾期。当前列表已按优先级和截止日期排序，建议先处理逾期项。</p>
             </div>
@@ -146,26 +146,26 @@ export function TodayView() {
         </section>
 
         {/* Progress & factual metrics */}
-        <section className="panel p-4 sm:p-6 xl:col-span-4" aria-labelledby="goal-summary-title">
+        <section className="panel p-4 sm:p-5 xl:col-span-4" aria-labelledby="goal-summary-title">
           <div className="flex items-center justify-between gap-2">
             <h2 id="goal-summary-title" className="section-title">今日专注目标</h2>
             <span className="text-sm font-semibold text-brand-ink tabular">{stats.goalPercent}%</span>
           </div>
-          <p className="mt-4 flex items-baseline gap-2">
-            <span className="data-num text-5xl text-ink">{stats.focusMinutes}</span>
+          <p className="mt-3 flex items-baseline gap-2">
+            <span className="data-num text-4xl text-ink">{stats.focusMinutes}</span>
             <span className="text-sm text-ink-2">/ {stats.focusGoal} 分钟</span>
           </p>
           <ProgressBar value={stats.goalPercent} label="今日专注目标完成度" className="mt-3" />
           <p className="mt-2 text-xs text-ink-3">已完成 {stats.focusSessions} 段专注</p>
 
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-4">
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-3">
             <div>
               <dt className="text-xs text-ink-2">今日任务</dt>
-              <dd className="mt-1 text-lg font-semibold text-ink tabular">{stats.todayCompleted} / {stats.todayTaskCount}</dd>
+              <dd className="mt-0.5 text-base font-semibold text-ink tabular">{stats.todayCompleted} / {stats.todayTaskCount}</dd>
             </div>
             <div>
               <dt className="text-xs text-ink-2">到期错题</dt>
-              <dd className="mt-1 text-lg font-semibold tabular">
+              <dd className="mt-0.5 text-base font-semibold tabular">
                 {dueMistakes.length > 0 ? (
                   <button
                     type="button"
@@ -182,18 +182,18 @@ export function TodayView() {
             </div>
             <div>
               <dt className="text-xs text-ink-2">连续学习</dt>
-              <dd className="mt-1 text-lg font-semibold text-ink tabular">{stats.streakDays} 天</dd>
+              <dd className="mt-0.5 text-base font-semibold text-ink tabular">{stats.streakDays} 天</dd>
             </div>
             <div>
               <dt className="truncate text-xs text-ink-2" title={state.profile.examName}>{state.profile.examName}</dt>
-              <dd className="mt-1 text-lg font-semibold text-ink tabular">{stats.examDays} 天</dd>
+              <dd className="mt-0.5 text-base font-semibold text-ink tabular">{stats.examDays} 天</dd>
             </div>
           </dl>
         </section>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-        <div className="space-y-6 xl:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+        <div className="space-y-4 xl:col-span-7">
           <section className="section-block" aria-labelledby="today-tasks-title">
             <div className="section-head">
               <div className="flex items-baseline gap-3">
@@ -256,7 +256,7 @@ export function TodayView() {
           </section>
         </div>
 
-        <div className="space-y-6 xl:col-span-5">
+        <div className="space-y-4 xl:col-span-5">
           <section className="section-block" aria-labelledby="today-schedule-title">
             <div className="section-head">
               <h2 id="today-schedule-title" className="section-title">今日课程</h2>
@@ -275,7 +275,7 @@ export function TodayView() {
                 {todayCourses.slice(0, 8).map(({ course, period }) => {
                   const isCurrent = period?.id === activePeriod;
                   return (
-                    <li key={course.id} className={`flex items-center justify-between gap-3 py-3 text-sm ${isCurrent ? "rounded-md bg-[var(--p-color-bg-surface-emphasis)] px-2.5 text-ink" : "px-2.5"}`}>
+                    <li key={course.id} className={`flex items-center justify-between gap-3 py-2.5 text-sm ${isCurrent ? "rounded-md bg-[var(--p-color-bg-surface-emphasis)] px-2.5 text-ink" : "px-2.5"}`}>
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="shrink-0 font-mono text-xs text-ink-2 tabular">{period?.time.slice(0, 5)}</span>
                         <span className="truncate font-medium text-ink">{course.title}</span>
@@ -307,7 +307,7 @@ export function TodayView() {
               <>
                 <ul className="divide-y divide-line">
                   {dueMistakes.slice(0, 3).map((item) => (
-                    <li key={item.id} className="flex items-start justify-between gap-3 py-3.5">
+                    <li key={item.id} className="flex items-start justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <SubjectBadge subject={item.subject} size="xs" />
@@ -321,7 +321,7 @@ export function TodayView() {
                     </li>
                   ))}
                 </ul>
-                <div className="pt-4">
+                <div className="pt-3">
                   <button type="button" className="btn btn-primary w-full" onClick={() => dueMistakes[0] && setReviewingMistake(dueMistakes[0])}>
                     开始复习（{dueMistakes.length} 题） <ArrowRight size={16} aria-hidden="true" />
                   </button>

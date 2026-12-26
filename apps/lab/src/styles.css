@@ -70,7 +70,7 @@ svg.lucide {
   min-height: 100dvh;
 }
 
-/* 56px warm ink top bar — matches the web app shell height contract */
+/* 56px top bar — matches the web app shell height contract */
 .lab-header {
   position: fixed;
   inset: 0 0 auto 0;
@@ -79,17 +79,17 @@ svg.lucide {
   height: var(--p-height-top-bar);
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--p-space-300) 0 var(--p-space-400);
+  padding: 0 var(--p-space-200) 0 var(--p-space-300);
   background: var(--p-color-shell-bg);
   border-bottom: var(--p-border-width-025) solid var(--p-color-shell-line);
 }
 
 .lab-header-link {
   display: inline-flex;
-  min-height: 2.5rem;
+  min-height: 2.25rem;
   align-items: center;
   gap: var(--p-space-150);
-  padding: 0 var(--p-space-300);
+  padding: 0 var(--p-space-200);
   border-radius: var(--p-border-radius-200);
   font-size: var(--p-font-size-325);
   font-weight: var(--p-font-weight-medium);
@@ -108,8 +108,8 @@ svg.lucide {
 
 .lab-header-btn {
   display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   align-items: center;
   justify-content: center;
   border: 0;
@@ -127,7 +127,7 @@ svg.lucide {
 .lab-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: var(--p-space-600);
+  gap: var(--p-space-400);
   align-items: start;
 }
 

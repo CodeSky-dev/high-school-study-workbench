@@ -60,7 +60,7 @@ export function TasksView() {
   };
 
   return (
-    <div className="view-enter space-y-5">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="学习任务"
         meta={`共 ${state.tasks.length} 项任务 · ${unfinishedCount} 项未完成`}

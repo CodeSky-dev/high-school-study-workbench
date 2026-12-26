@@ -83,7 +83,7 @@ export function PlannerView() {
   };
 
   return (
-    <div className="view-enter space-y-6">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="周计划"
         meta={`${formatShortDate(weekly.weekStart)} 所在周 · 距 ${state.profile.examName} 还有 ${weekly.daysLeft} 天`}
@@ -104,7 +104,7 @@ export function PlannerView() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         <section className="section-block min-w-0 xl:col-span-5" aria-labelledby="goal-input-title">
           <div className="section-head">
             <h2 id="goal-input-title" className="section-title">科目分数</h2>
@@ -165,7 +165,7 @@ export function PlannerView() {
             <Add size={16} aria-hidden="true" /> {goals.length >= 6 ? "最多规划 6 个科目" : "添加科目"}
           </button>
 
-          <div className="mt-6 border-t border-line pt-5">
+          <div className="mt-4 border-t border-line pt-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <label htmlFor="weekly-minutes" className="label !mb-0">每周可投入时间</label>
               <p className="text-lg font-semibold text-ink tabular">{formatMinutes(weeklyMinutes)}</p>
@@ -196,7 +196,7 @@ export function PlannerView() {
             </div>
           </div>
 
-          <fieldset className="mt-5 border-t border-line pt-5">
+          <fieldset className="mt-4 border-t border-line pt-4">
             <legend className="pr-2 text-sm font-semibold text-ink">分配策略</legend>
             <div className="mt-3 space-y-2">
               {STRATEGIES.map((item) => {
@@ -226,9 +226,9 @@ export function PlannerView() {
           </fieldset>
         </section>
 
-        <div className="min-w-0 space-y-6 xl:col-span-7">
+        <div className="min-w-0 space-y-4 xl:col-span-7">
           <section className="section-block" aria-labelledby="week-plan-title">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
               <div>
                 <h2 id="week-plan-title" className="section-title">本周时间分配</h2>
                 <p className="mt-1 text-xs text-ink-2">剩余 {weekly.weeksLeft} 个学习周 · 距考试 {weekly.daysLeft} 天</p>
@@ -275,7 +275,7 @@ export function PlannerView() {
               </table>
             </div>
 
-            <div className="inline-note mt-5">
+            <div className="inline-note mt-4">
               <InformationFilled size={18} className="shrink-0 text-brand-ink" aria-hidden="true" />
               <p>
                 {topPriority ? `${topPriority.subject} 的目标差距最大，分配 ${topPriority.pomodoros} 个番茄。` : "请先添加科目。"}
@@ -283,7 +283,7 @@ export function PlannerView() {
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
               <button type="button" className="btn btn-primary" disabled={!validation.success || examPassed} onClick={applyPlan}>
                 {currentWeekApplied ? "更新本周学习任务" : "加入学习任务"}
               </button>

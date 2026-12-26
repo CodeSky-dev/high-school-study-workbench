@@ -56,7 +56,7 @@ export function MistakesView() {
   };
 
   return (
-    <div className="view-enter space-y-6">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="错题本"
         meta={`共收录 ${state.mistakes.length} 道错题 · 今天到期 ${dueList.length} 道`}
@@ -191,7 +191,7 @@ export function MistakesView() {
         </div>
       ) : (
         <section className="panel overflow-hidden" aria-label="错题列表">
-          <div className="hidden border-b border-line bg-[var(--surface-muted)] px-5 py-3 text-xs font-semibold text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:gap-4">
+          <div className="hidden border-b border-line bg-[var(--surface-muted)] px-4 py-2.5 text-xs font-semibold text-ink-2 xl:grid xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:gap-3">
             <span>题目与来源</span>
             <span>科目与错因</span>
             <span>复习安排</span>
@@ -203,25 +203,25 @@ export function MistakesView() {
               return (
                 <article
                   key={item.id}
-                  className="grid min-w-0 grid-cols-1 items-start gap-3 px-4 py-4 transition-colors hover:bg-surface-hover md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:items-center xl:gap-4 xl:px-5"
+                  className="grid min-w-0 grid-cols-1 items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-hover md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:items-center xl:gap-3 xl:px-4"
                 >
                   <div className="min-w-0 md:col-span-2 xl:col-span-1">
                     <button
                       type="button"
-                      className="text-left text-[15px] font-semibold leading-6 text-ink underline decoration-transparent underline-offset-4 hover:text-brand-ink hover:decoration-current"
+                      className="text-left text-sm font-semibold leading-5 text-ink underline decoration-transparent underline-offset-4 hover:text-brand-ink hover:decoration-current"
                       onClick={() => setDetailItem(item.id)}
                     >
                       {item.title}
                     </button>
                     {item.source ? <p className="mt-1 text-xs text-ink-3">来源：{item.source}</p> : null}
                     {item.tags.length > 0 ? (
-                      <p className="mt-1.5 text-xs text-ink-3">标签：{item.tags.join(" / ")}</p>
+                      <p className="mt-1 text-xs text-ink-3">标签：{item.tags.join(" / ")}</p>
                     ) : null}
                   </div>
 
                   <div>
                     <SubjectBadge subject={item.subject} size="xs" />
-                    <p className="mt-1.5 text-xs text-ink-2">{REASON_META[item.reason]}</p>
+                    <p className="mt-1 text-xs text-ink-2">{REASON_META[item.reason]}</p>
                   </div>
 
                   <div>
@@ -272,12 +272,12 @@ export function MistakesView() {
               <span className="ml-auto text-xs text-ink-2">下次复习：{formatShortDate(detail.nextReviewDate)}</span>
             </div>
 
-            <section className="mt-5 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
+            <section className="mt-4 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
               <h3 className="text-sm font-semibold text-ink">题干与关键条件</h3>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-2">{detail.question || "未填写题干"}</p>
             </section>
 
-            <section className="mt-5 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
+            <section className="mt-4 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
               <h3 className="text-sm font-semibold text-brand-ink">正确思路与注意事项</h3>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{detail.solution || "未填写解析思路"}</p>
             </section>

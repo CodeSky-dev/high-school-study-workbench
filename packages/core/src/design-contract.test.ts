@@ -324,7 +324,7 @@ describe("Polaris design token contract", () => {
       expect(rootTokens.has(toastRole), `missing ${toastRole}`).toBe(true);
       expect(darkOverrides.has(toastRole), `dark should not override ${toastRole}`).toBe(false);
     }
-    // The warm ink top bar chrome stays consistent across themes, defined once on :root.
+    // Top bar chrome adapts to theme: light paper in light, deep ink in dark.
     for (const shellRole of [
       "--p-color-shell-bg",
       "--p-color-shell-elevated",
@@ -339,7 +339,7 @@ describe("Polaris design token contract", () => {
       "--p-color-shell-paper-ink",
     ]) {
       expect(rootTokens.has(shellRole), `missing ${shellRole}`).toBe(true);
-      expect(darkOverrides.has(shellRole), `dark should not override ${shellRole}`).toBe(false);
+      expect(darkOverrides.has(shellRole), `dark missing ${shellRole}`).toBe(true);
     }
   });
 

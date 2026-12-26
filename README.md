@@ -2,7 +2,7 @@
 
 笃学是一款面向高中生的本地优先学习工作台，覆盖任务管理、番茄专注、错题间隔复习、课程表与考试目标周计划。未登录或未配置后端时即可完整使用，数据自动保存在本机浏览器；配置账号与数据库后可开启跨设备同步。
 
-视觉系统以 **Shopify Polaris Design System** 的令牌分层与组件契约为蓝本洁净室实现，配色采用「梅」系统：一种主色 **梅** `#C56473` + 纯暖中性灰 n-1..n-10 + 四枚和风语义色，配墨色顶栏与随主题切换的侧边导航，建立笃学自有的识别。
+视觉系统以 **Shopify Polaris Design System** 的令牌分层与组件契约为蓝本洁净室实现，配色采用「梅」系统：一种主色 **梅** `#C56473` + 纯暖中性灰 n-1..n-10 + 四枚和风语义色，配随主题切换的浅色顶栏与侧边导航，建立笃学自有的识别。
 
 ![今日概览](./docs/screenshots/today-dashboard.webp)
 
@@ -35,8 +35,9 @@
 | 中性灰 n-1..n-10 | `#f9f8f5` 页底 / 最浅填充 → `#f0efeb` 卡片底 → `#e3e1db` 微填充 / hover → `#d0cec6` 强填充 → `#a8a69f` 边框 → `#787670` 图标 / 小标签 → `#5c5a55` 次要文本 → `#403f3a` 加强次要文本 → `#24231f` 正文 → `#141312` 标题；中性灰不带绿蓝冷调 |
 | 浅色主题 | 画布 `#f9f8f5`（n-1），卡片 `#f0efeb`（n-2），次级表面 `#e9e7e2`，正文 `#24231f`（n-9），标题 `#141312`（n-10），次要文字 `#403f3a`（n-8），输入边框 `#787670`（n-6） |
 | 深色主题 | 画布 `#141312`（n-10 反转），卡片 `#1f1e1b`，次级表面 `#24231f`（n-9），正文 `#f2f0ea`，次要文字 `#c9c6be`，输入边框 `#8c887f`；主按钮提亮为 `#d07c89` 配墨色文字 |
-| 顶栏与导航 | 固定 56px 墨色顶栏（`#141312`）；桌面 256px 侧轨随主题切换——浅色用暖灰纸面 `#f0efeb`、深色用抬升墨面 `#1f1e1b`，选中项为梅色浅底 `#f5e4e6` 圆角药丸；移动端抽屉与底部 5 项导航 |
+| 顶栏与导航 | 固定 56px 顶栏随主题切换——浅色纸白 `#f9f8f5`、深色墨色 `#141312`；桌面 256px 侧轨浅色用暖灰纸面 `#f0efeb`、深色用抬升墨面 `#1f1e1b`，选中项为梅色浅底 `#f5e4e6` 圆角药丸；移动端抽屉与底部 5 项导航 |
 | 几何与圆角 | 控件 8px、卡片 12px、弹窗 16px（窄屏贴底 sheet）、复选框 4px、标签 8px、进度条 4px；仅头像圆点等小标识使用全圆 |
+| 紧凑密度 | 桌面按钮与输入框 32px 高、导航项 36px、标签 20px、弹窗内边距 16–20px、卡片内边距 12–16px，页面区块间距 16px；移动端仍保留 ≥ 44px 触控目标 |
 | 字体 | 英文与数字使用 `@fontsource-variable/inter`（Inter Variable，连续字重 100–900）；正文 450、按钮/标签 550、标题 650、强调 700；中文回退至苹方 / 思源黑体 / 微软雅黑；字号使用固定 rem 阶梯 |
 | 图标 | 统一使用 `lucide-react`（16 / 20 / 24px，`stroke-width: 1.8`，统一 `aria-hidden` 与可访问标签） |
 | 组件 | Polaris Button（Primary / Secondary / Tertiary / Plain / Danger / Danger Solid / Success，micro / slim / medium / large）、近白 bevel 次要按钮、完整边框 8px 输入框与 2px 焦点环、8px 圆角语义 Badge / Tag、透明选中 Tabs、分段 Switcher、12px 圆角语义 Banner、Action List、Checkbox（含 indeterminate）/ RadioButton、Divider、Link、Spinner、Tooltip、Popover、ButtonGroup、Avatar、inverse Toast、右对齐按钮组页脚 Modal（含 header / title / description 结构） |

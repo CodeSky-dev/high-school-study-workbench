@@ -28,7 +28,7 @@ export function ScheduleView() {
     state.courses.find((c) => c.dayOfWeek === day && c.periodId === periodId);
 
   return (
-    <div className="view-enter space-y-5">
+    <div className="view-enter space-y-4">
       <PageHeader
         title="课程表"
         meta="周一至周日 · 正课与晚自习 · 点击任意时段编辑或清空"
@@ -62,7 +62,7 @@ export function ScheduleView() {
           <table className="w-full min-w-[980px] table-fixed border-collapse text-left">
             <thead>
               <tr>
-                <th scope="col" className="w-36 border-b border-r border-line bg-[var(--surface-muted)] px-4 py-3 text-xs font-semibold text-ink-2">
+                <th scope="col" className="w-36 border-b border-r border-line bg-[var(--surface-muted)] px-3 py-2.5 text-xs font-semibold text-ink-2">
                   节次与时间
                 </th>
                 {DAYS.map((day) => {
@@ -71,7 +71,7 @@ export function ScheduleView() {
                     <th
                       key={day.value}
                       scope="col"
-                      className={`border-b border-r border-line px-3 py-3 text-center text-sm font-semibold last:border-r-0 ${isToday ? "bg-[var(--brand-soft)] text-brand-ink shadow-[inset_0_-2px_0_var(--brand)]" : "bg-[var(--surface-muted)] text-ink"}`}
+                      className={`border-b border-r border-line px-2 py-2.5 text-center text-sm font-semibold last:border-r-0 ${isToday ? "bg-[var(--brand-soft)] text-brand-ink shadow-[inset_0_-2px_0_var(--brand)]" : "bg-[var(--surface-muted)] text-ink"}`}
                     >
                       <span>{day.label}</span>
                       {isToday ? <span className="ml-1.5 text-xs font-normal">（今天）</span> : null}
@@ -87,7 +87,7 @@ export function ScheduleView() {
                 const divider = groupStart && idx > 0 ? "border-t-2 border-t-[var(--line-strong)]" : "";
                 return (
                   <tr key={period.id}>
-                    <th scope="row" className={`border-b border-r border-line bg-[var(--surface)] px-4 py-2.5 align-middle ${divider}`}>
+                    <th scope="row" className={`border-b border-r border-line bg-[var(--surface)] px-3 py-2 align-middle ${divider}`}>
                       <span className="block text-xs font-semibold text-ink">
                         {period.label}
                         <span className="ml-1.5 font-normal text-ink-3">{GROUP_LABELS[period.group]}</span>
@@ -108,7 +108,7 @@ export function ScheduleView() {
                         >
                           <button
                             type="button"
-                            className={`group flex min-h-[50px] w-full items-center justify-center rounded-md border border-transparent px-2 py-1.5 text-left transition-colors hover:border-[var(--p-color-border-emphasis)] hover:bg-surface-hover focus-visible:border-[var(--p-color-border-emphasis)] ${course ? "justify-start" : ""}`}
+                            className={`group flex min-h-[44px] w-full items-center justify-center rounded-md border border-transparent px-2 py-1 text-left transition-colors hover:border-[var(--p-color-border-emphasis)] hover:bg-surface-hover focus-visible:border-[var(--p-color-border-emphasis)] ${course ? "justify-start" : ""}`}
                             style={
                               course
                                 ? {

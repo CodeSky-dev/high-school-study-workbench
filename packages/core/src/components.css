@@ -28,16 +28,16 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--p-space-300);
-  padding-bottom: var(--p-space-300);
-  margin-bottom: var(--p-space-400);
+  gap: var(--p-space-200);
+  padding-bottom: var(--p-space-200);
+  margin-bottom: var(--p-space-300);
   border-bottom: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
 
 .section-title {
-  font-size: var(--p-font-size-400);
+  font-size: var(--p-font-size-350);
   font-weight: var(--p-font-weight-semibold);
-  line-height: var(--p-font-line-height-600);
+  line-height: var(--p-font-line-height-500);
   letter-spacing: var(--p-font-letter-spacing-dense);
   color: var(--p-color-text-heading);
 }
@@ -80,7 +80,7 @@
   justify-content: center;
   gap: var(--p-space-100);
   min-height: var(--p-height-button);
-  padding: var(--p-space-150) var(--p-space-300);
+  padding: var(--p-space-100) var(--p-space-300);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: var(--p-color-bg-fill);
@@ -215,22 +215,22 @@
 }
 
 .btn-sm {
-  min-height: 2rem;
+  min-height: 1.75rem;
   padding: var(--p-space-050) var(--p-space-200);
   font-size: var(--p-font-size-300);
   line-height: var(--p-font-line-height-400);
 }
 
 .btn-micro {
-  min-height: 1.5rem;
+  min-height: 1.375rem;
   padding: 0 var(--p-space-150);
   font-size: var(--p-font-size-300);
   line-height: var(--p-font-line-height-400);
 }
 
 .btn-lg {
-  min-height: 2.75rem;
-  padding: var(--p-space-200) var(--p-space-400);
+  min-height: 2.5rem;
+  padding: var(--p-space-150) var(--p-space-400);
   font-size: var(--p-font-size-400);
   line-height: var(--p-font-line-height-600);
 }
@@ -262,7 +262,7 @@
 .input {
   width: 100%;
   min-height: var(--p-height-input);
-  padding: var(--p-space-150) var(--p-space-300);
+  padding: var(--p-space-100) var(--p-space-300);
   border: var(--p-border-width-025) solid var(--p-color-border-input);
   border-radius: var(--p-border-radius-200);
   background: var(--p-color-input-bg-surface);
@@ -304,8 +304,8 @@
 }
 
 textarea.input {
-  padding-top: var(--p-space-200);
-  padding-bottom: var(--p-space-200);
+  padding-top: var(--p-space-150);
+  padding-bottom: var(--p-space-150);
   line-height: var(--p-font-line-height-600);
 }
 
@@ -329,7 +329,7 @@ textarea.input {
 
 .label {
   display: block;
-  margin-bottom: var(--p-space-100);
+  margin-bottom: var(--p-space-050);
   font-size: var(--p-font-size-325);
   font-weight: var(--p-font-weight-medium);
   line-height: var(--p-font-line-height-500);
@@ -337,7 +337,7 @@ textarea.input {
 }
 
 .field-hint {
-  margin-top: var(--p-space-100);
+  margin-top: var(--p-space-050);
   font-size: var(--p-font-size-300);
   line-height: var(--p-font-line-height-500);
   color: var(--p-color-text-secondary);
@@ -347,7 +347,7 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   gap: var(--p-space-100);
-  margin-top: var(--p-space-150);
+  margin-top: var(--p-space-100);
   font-size: var(--p-font-size-300);
   font-weight: var(--p-font-weight-medium);
   line-height: var(--p-font-line-height-500);
@@ -363,10 +363,10 @@ textarea.input {
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--p-space-100);
+  gap: var(--p-space-050);
   width: fit-content;
-  min-height: 1.5rem;
-  padding: var(--p-space-050) var(--p-space-200);
+  min-height: 1.25rem;
+  padding: var(--p-space-025) var(--p-space-150);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: var(--p-color-bg-surface-neutral);
@@ -419,7 +419,7 @@ textarea.input {
   align-items: center;
   gap: var(--p-space-050);
   overflow-x: auto;
-  padding: 0 var(--p-space-100);
+  padding: 0 var(--p-space-050);
   border-bottom: var(--p-border-width-025) solid var(--p-color-border);
   scrollbar-width: thin;
 }
@@ -429,10 +429,10 @@ textarea.input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--p-space-150);
+  gap: var(--p-space-100);
   min-height: var(--p-height-button);
-  margin: var(--p-space-100) 0;
-  padding: 0 var(--p-space-300);
+  margin: var(--p-space-050) 0;
+  padding: 0 var(--p-space-200);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: transparent;
@@ -474,8 +474,8 @@ textarea.input {
   align-items: center;
   justify-content: center;
   gap: var(--p-space-100);
-  min-height: 2.125rem;
-  padding: var(--p-space-100) var(--p-space-300);
+  min-height: 1.875rem;
+  padding: var(--p-space-050) var(--p-space-200);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: transparent;
@@ -513,7 +513,7 @@ textarea.input {
 }
 .switcher-grid .switcher-btn {
   width: 100%;
-  padding: var(--p-space-100) var(--p-space-200);
+  padding: var(--p-space-050) var(--p-space-150);
 }
 
 /* Navigation item — 8px radius, no leading bar by default */
@@ -521,10 +521,10 @@ textarea.input {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--p-space-300);
+  gap: var(--p-space-200);
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0 var(--p-space-300);
+  min-height: 2.25rem;
+  padding: 0 var(--p-space-200);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: transparent;
@@ -552,8 +552,8 @@ textarea.input {
 .checkbox {
   appearance: none;
   position: relative;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   margin: 0;
   border: 1.5px solid var(--p-color-border-input);
@@ -580,8 +580,8 @@ textarea.input {
 }
 .checkbox:checked::after {
   content: "";
-  width: 0.5rem;
-  height: 0.3125rem;
+  width: 0.4375rem;
+  height: 0.25rem;
   border-left: 2px solid var(--p-color-text-brand-on-bg-fill);
   border-bottom: 2px solid var(--p-color-text-brand-on-bg-fill);
   transform: rotate(-45deg) translate(0.0625rem, -0.0625rem);
@@ -610,8 +610,8 @@ textarea.input {
 .radio {
   appearance: none;
   position: relative;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   margin: 0;
   border: 1.5px solid var(--p-color-border-input);
@@ -631,8 +631,8 @@ textarea.input {
 }
 .radio::after {
   content: "";
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: var(--p-border-radius-full);
   background: var(--p-color-text-brand-on-bg-fill);
   transform: scale(0);
@@ -661,7 +661,7 @@ textarea.input {
 /* Divider */
 .divider {
   height: 0;
-  margin: var(--p-space-400) 0;
+  margin: var(--p-space-300) 0;
   border: 0;
   border-top: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
@@ -669,7 +669,7 @@ textarea.input {
   width: 0;
   height: auto;
   align-self: stretch;
-  margin: 0 var(--p-space-300);
+  margin: 0 var(--p-space-200);
   border-top: 0;
   border-left: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
@@ -722,7 +722,7 @@ textarea.input {
 }
 .popover {
   min-width: 12rem;
-  padding: var(--p-space-300);
+  padding: var(--p-space-200);
   border: var(--p-border-width-025) solid var(--p-color-border-secondary);
   border-radius: var(--p-border-radius-300);
   background: var(--p-color-bg-surface);
@@ -735,8 +735,8 @@ textarea.input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   flex-shrink: 0;
   border: var(--p-border-width-025) solid var(--p-color-border-secondary);
   border-radius: var(--p-border-radius-full);
@@ -752,9 +752,9 @@ textarea.input {
   display: flex;
   cursor: pointer;
   align-items: flex-start;
-  gap: var(--p-space-300);
-  min-height: 3.75rem;
-  padding: var(--p-space-300);
+  gap: var(--p-space-200);
+  min-height: 3rem;
+  padding: var(--p-space-200);
   border: var(--p-border-width-025) solid var(--p-color-border);
   border-radius: var(--p-border-radius-200);
   background: var(--p-color-bg-surface);
@@ -803,7 +803,7 @@ textarea.input {
   text-align: left;
 }
 .data-table thead th {
-  padding: var(--p-space-200) var(--p-space-table-cell-padding-inline);
+  padding: var(--p-space-150) var(--p-space-table-cell-padding-inline);
   background: var(--p-color-bg-surface-secondary);
   color: var(--p-color-text-secondary);
   font-size: var(--p-font-size-300);
@@ -813,7 +813,7 @@ textarea.input {
 }
 .data-table tbody td,
 .data-table tbody th {
-  padding: var(--p-space-300) var(--p-space-table-cell-padding-inline);
+  padding: var(--p-space-150) var(--p-space-table-cell-padding-inline);
   border-top: var(--p-border-width-025) solid var(--p-color-border-secondary);
   font-weight: var(--p-font-weight-regular);
   vertical-align: middle;
@@ -830,14 +830,14 @@ textarea.input {
 .inline-note {
   display: flex;
   align-items: flex-start;
-  gap: var(--p-space-300);
-  padding: var(--p-space-300) var(--p-space-400);
+  gap: var(--p-space-200);
+  padding: var(--p-space-200) var(--p-space-300);
   border: var(--p-border-width-025) solid var(--p-color-border-info);
   border-radius: var(--p-border-radius-300);
   background: var(--p-color-bg-surface-info);
   color: var(--p-color-text);
   font-size: var(--p-font-size-350);
-  line-height: var(--p-font-line-height-600);
+  line-height: var(--p-font-line-height-500);
 }
 .banner > svg:first-child,
 .banner > .note-icon,
@@ -920,10 +920,10 @@ textarea.input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--p-space-300);
+  gap: var(--p-space-200);
   width: 100%;
-  min-height: 2.5rem;
-  padding: var(--p-space-150) var(--p-space-300);
+  min-height: 2.25rem;
+  padding: var(--p-space-100) var(--p-space-200);
   border: 0;
   border-radius: var(--p-border-radius-150);
   background: transparent;
@@ -946,9 +946,9 @@ textarea.input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--p-space-300);
-  width: min(25rem, calc(100vw - 2rem));
-  padding: var(--p-space-200) var(--p-space-200) var(--p-space-200) var(--p-space-400);
+  gap: var(--p-space-200);
+  width: min(24rem, calc(100vw - 2rem));
+  padding: var(--p-space-150) var(--p-space-150) var(--p-space-150) var(--p-space-300);
   border: 0;
   border-radius: var(--p-border-radius-200);
   background: var(--p-color-bg-toast);
@@ -1004,29 +1004,29 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--p-space-400);
-  padding: var(--p-space-400) var(--p-space-500);
+  gap: var(--p-space-300);
+  padding: var(--p-space-300) var(--p-space-400);
   border-bottom: var(--p-border-width-025) solid var(--p-color-border);
 }
 
 .modal-title {
-  font-size: var(--p-font-size-450);
+  font-size: var(--p-font-size-400);
   font-weight: var(--p-font-weight-semibold);
-  line-height: var(--p-font-line-height-700);
+  line-height: var(--p-font-line-height-600);
   letter-spacing: var(--p-font-letter-spacing-dense);
   color: var(--p-color-text-heading);
 }
 
 .modal-description {
-  margin-top: var(--p-space-100);
+  margin-top: var(--p-space-050);
   font-size: var(--p-font-size-350);
-  line-height: var(--p-font-line-height-600);
+  line-height: var(--p-font-line-height-500);
   color: var(--p-color-text-secondary);
 }
 
 .modal-body {
   overflow-y: auto;
-  padding: var(--p-space-400) var(--p-space-500) var(--p-space-500);
+  padding: var(--p-space-300) var(--p-space-400) var(--p-space-400);
 }
 
 .modal-footer {
@@ -1035,8 +1035,8 @@ textarea.input {
   align-items: center;
   justify-content: flex-end;
   gap: var(--p-space-button-group-gap);
-  margin-top: var(--p-space-600);
-  padding-top: var(--p-space-400);
+  margin-top: var(--p-space-400);
+  padding-top: var(--p-space-300);
   border-top: var(--p-border-width-025) solid var(--p-color-border-secondary);
   background: transparent;
 }
@@ -1049,9 +1049,9 @@ textarea.input {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--p-space-300);
-  margin-top: var(--p-space-600);
-  padding-top: var(--p-space-400);
+  gap: var(--p-space-200);
+  margin-top: var(--p-space-400);
+  padding-top: var(--p-space-300);
   border-top: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
 
@@ -1062,14 +1062,14 @@ textarea.input {
   border: var(--p-border-width-025) solid var(--p-color-border-secondary);
   border-radius: var(--p-border-radius-400);
   box-shadow: var(--p-shadow-200);
-  padding: var(--p-space-600);
+  padding: var(--p-space-500);
 }
 
 .kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 1.25rem;
+  min-height: 1.125rem;
   padding: 0 var(--p-space-100);
   border: var(--p-border-width-025) solid var(--p-color-border);
   border-radius: var(--p-border-radius-100);
@@ -1090,8 +1090,8 @@ textarea.input {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--p-space-200);
-  padding: var(--p-space-800) var(--p-space-400);
+  gap: var(--p-space-150);
+  padding: var(--p-space-600) var(--p-space-300);
 }
 
 .skeleton {
@@ -1143,17 +1143,17 @@ input[type="range"]::-moz-range-thumb {
 
 @media (min-width: 640px) {
   .section-block {
-    padding: var(--p-space-500);
+    padding: var(--p-space-400);
   }
   .section-title {
-    font-size: var(--p-font-size-450);
+    font-size: var(--p-font-size-400);
   }
   .page-title {
-    font-size: var(--p-font-size-600);
-    line-height: var(--p-font-line-height-800);
+    font-size: var(--p-font-size-550);
+    line-height: var(--p-font-line-height-700);
   }
   .auth-card {
-    padding: var(--p-space-800);
+    padding: var(--p-space-600);
   }
 }
 
@@ -1167,10 +1167,10 @@ input[type="range"]::-moz-range-thumb {
     border-radius: var(--p-border-radius-400);
   }
   .modal-header {
-    padding: var(--p-space-500) var(--p-space-600);
+    padding: var(--p-space-400) var(--p-space-500);
   }
   .modal-body {
-    padding: var(--p-space-500) var(--p-space-600) var(--p-space-600);
+    padding: var(--p-space-400) var(--p-space-500) var(--p-space-500);
   }
 }
 
