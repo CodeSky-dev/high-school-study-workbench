@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDaysKey,
   appStateSchema,
+  buildWeeklyPlan,
   computeNextReview,
   createSeedState,
   daysBetween,
@@ -75,6 +76,47 @@ describe("spaced repetition & analytics", () => {
     const weeks = getHeatmapWeeks(state, todayKey, 4);
     expect(weeks).toHaveLength(4);
     expect(weeks[0]).toHaveLength(7);
+  });
+});
+
+describe("weekly goal planning", () => {
+  const plan = {
+    subjects: [
+      { subject: "数学" as const, currentScore: 80, targetScore: 120 },
+      { subject: "英语" as const, currentScore: 105, targetScore: 120 },
+      { subject: "物理" as const, currentScore: 70, targetScore: 80 },
+    ],
+    weeklyMinutes: 300,
+    strategy: "steady" as const,
+    lastAppliedWeek: null,
+    updatedAt: "2026-12-26T12:00:00.000Z",
+  };
+
+  it("allocates the exact weekly time toward larger score gaps", () => {
+    const weekly = buildWeeklyPlan(plan, "2027-02-06", new Date(2026, 11, 26, 12));
+    expect(weekly.totalPomodoros).toBe(12);
+    expect(weekly.totalMinutes).toBe(300);
+    expect(weekly.weeksLeft).toBe(6);
+    expect(weekly.subjects[0]?.subject).toBe("数学");
+    expect(weekly.subjects[0]?.pomodoros).toBeGreaterThan(weekly.subjects[1]?.pomodoros ?? 0);
+  });
+
+  it("applies a week idempotently while preserving completed tasks", () => {
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const created = store.applyWeeklyPlan(plan, new Date(2026, 11, 26, 12));
+    const generated = store.getSnapshot().tasks.filter((task) => task.id.startsWith("week-plan-2026-12-21-"));
+    expect(created).toBe(generated.length);
+    store.toggleTask(generated[0]!.id);
+    expect(store.applyWeeklyPlan(plan, new Date(2026, 11, 27, 12))).toBe(0);
+    expect(store.getSnapshot().tasks.filter((task) => task.id.startsWith("week-plan-2026-12-21-"))).toHaveLength(generated.length);
+    expect(store.getSnapshot().tasks.find((task) => task.id === generated[0]!.id)?.completed).toBe(true);
+  });
+
+  it("migrates older saved states without a study plan", () => {
+    const state = createSeedState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
+    delete state.studyPlan;
+    const parsed = appStateSchema.parse(state);
+    expect(parsed.studyPlan).toBeNull();
   });
 });
 

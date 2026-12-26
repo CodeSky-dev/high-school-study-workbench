@@ -12,6 +12,7 @@ import {
   Moon,
   Plus,
   Sun,
+  MapTrifold,
   Target,
   Timer,
   type Icon,
@@ -20,6 +21,7 @@ import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { toDateKey } from "@study/core";
 import { useStudy, type ViewKey } from "./study-provider";
 import { TodayView } from "./today-view";
+import { PlannerView } from "./planner-view";
 import { TasksView } from "./tasks-view";
 import { FocusView, MiniTimerPill } from "./focus-view";
 import { MistakesView } from "./mistakes-view";
@@ -29,6 +31,7 @@ import { CommandPalette, MistakeModal, ReviewModal, SettingsModal, TaskModal, VI
 
 const NAV_ITEMS: { key: ViewKey; label: string; icon: Icon }[] = [
   { key: "today", label: "今日驾驶舱", icon: House },
+  { key: "planner", label: "目标周计划", icon: MapTrifold },
   { key: "tasks", label: "学习任务", icon: ListChecks },
   { key: "focus", label: "专注计时", icon: Timer },
   { key: "mistakes", label: "错题本", icon: BookOpen },
@@ -103,7 +106,7 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
 }
 
 export function AppShell() {
-  const { view, setView, state, theme, toggleTheme, setEditingTask, setPaletteOpen, setSettingsOpen, clerkEnabled } = useStudy();
+  const { view, setView, state, theme, toggleTheme, setEditingTask, setPaletteOpen, clerkEnabled } = useStudy();
   const todayKey = toDateKey(new Date());
   const daysLeft = Math.max(0, Math.round((new Date(`${state.profile.examDate}T12:00:00`).getTime() - new Date(`${todayKey}T12:00:00`).getTime()) / 86_400_000));
   const dueMistakeCount = state.mistakes.filter((m) => m.nextReviewDate <= todayKey && m.mastery < 3).length;
@@ -138,7 +141,7 @@ export function AppShell() {
         <div className="space-y-3 p-4">
           <button
             type="button"
-            onClick={() => setSettingsOpen(true)}
+            onClick={() => setView("planner")}
             className="w-full rounded-2xl border border-line bg-brand-soft/70 p-4 text-left transition hover:border-brand/40"
           >
             <div className="flex items-center gap-1.5 text-xs font-semibold text-brand">
@@ -196,6 +199,7 @@ export function AppShell() {
 
         <main id="main-content" className="mx-auto max-w-[1380px] px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10" tabIndex={-1}>
           {view === "today" ? <TodayView /> : null}
+          {view === "planner" ? <PlannerView /> : null}
           {view === "tasks" ? <TasksView /> : null}
           {view === "focus" ? <FocusView /> : null}
           {view === "mistakes" ? <MistakesView /> : null}
@@ -205,10 +209,10 @@ export function AppShell() {
       </div>
 
       {/* Mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-[color-mix(in_srgb,var(--surface-elevated)_95%,transparent)] backdrop-blur-md lg:hidden" aria-label="移动端底部导航">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-line bg-[color-mix(in_srgb,var(--surface-elevated)_95%,transparent)] backdrop-blur-md lg:hidden" aria-label="移动端底部导航">
         {NAV_ITEMS.map((item) => {
           const ItemIcon = item.icon;
-          const shortLabels: Record<ViewKey, string> = { today: "今日", tasks: "任务", focus: "专注", mistakes: "错题", schedule: "课表", insights: "复盘" };
+          const shortLabels: Record<ViewKey, string> = { today: "今日", planner: "计划", tasks: "任务", focus: "专注", mistakes: "错题", schedule: "课表", insights: "复盘" };
           const shortLabel = shortLabels[item.key];
           return (
             <button

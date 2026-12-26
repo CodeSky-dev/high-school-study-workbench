@@ -13,11 +13,13 @@ import {
   type FocusSessionInput,
   type Profile,
   type ReviewRating,
+  type StudyPlan,
   type Subject,
   type UpdateMistakeInput,
   type UpdateTaskInput,
 } from "./schemas";
 import { computeNextReview } from "./logic";
+import { buildWeeklyPlan, getWeekStartKey, weeklyPlanToTasks } from "./planning";
 import { createEmptyState, createSeedState } from "./seed";
 
 export const STORAGE_KEY = "daxue.desk.state.v1";
@@ -355,6 +357,28 @@ export class StudyStore {
         ...(trimmed ? [{ date, content: trimmed }] : []),
       ],
     }));
+  }
+
+  applyWeeklyPlan(input: StudyPlan, fromDate: Date = new Date()): number {
+    const plan = { ...input, lastAppliedWeek: getWeekStartKey(fromDate), updatedAt: nowIso() };
+    const weekly = buildWeeklyPlan(plan, this.state.profile.examDate, fromDate);
+    const drafts = weeklyPlanToTasks(plan, weekly, this.state.profile.examName);
+    const prefix = `week-plan-${weekly.weekStart}-`;
+    const timestamp = nowIso();
+    const previous = new Map(this.state.tasks.filter((task) => task.id.startsWith(prefix)).map((task) => [task.id, task]));
+    const generated = drafts.map((draft) => {
+      const existing = previous.get(draft.id);
+      if (existing) {
+        return { ...existing, ...draft, completedPomodoros: Math.min(existing.completedPomodoros, draft.estimatedPomodoros), updatedAt: timestamp };
+      }
+      return { ...draft, completed: false, completedPomodoros: 0, createdAt: timestamp, updatedAt: timestamp };
+    });
+    this.commit((prev) => ({
+      ...prev,
+      studyPlan: plan,
+      tasks: [...generated, ...prev.tasks.filter((task) => !task.id.startsWith(prefix))],
+    }));
+    return generated.filter((task) => !previous.has(task.id)).length;
   }
 
   applyRemoteState(incoming: AppState, force = false): boolean {

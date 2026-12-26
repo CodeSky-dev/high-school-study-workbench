@@ -652,6 +652,7 @@ export function CommandPalette() {
 
 export const VIEW_LABELS: Record<ViewKey, string> = {
   today: "今日",
+  planner: "计划",
   tasks: "任务",
   focus: "专注",
   mistakes: "错题",

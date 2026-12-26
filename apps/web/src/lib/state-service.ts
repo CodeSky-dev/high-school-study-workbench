@@ -66,6 +66,7 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
       completedAt: row.completedAt.toISOString(),
     })),
     reflections: profileRow.reflections,
+    studyPlan: profileRow.studyPlan ?? null,
     updatedAt: profileRow.updatedAt.toISOString(),
   };
 
@@ -149,6 +150,7 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
         profile: state.profile,
         courses: state.courses,
         reflections: state.reflections,
+        studyPlan: state.studyPlan,
         updatedAt,
       })
       .onConflictDoUpdate({
@@ -157,6 +159,7 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
           profile: state.profile,
           courses: state.courses,
           reflections: state.reflections,
+          studyPlan: state.studyPlan,
           updatedAt,
         },
       });

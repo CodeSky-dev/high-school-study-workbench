@@ -8,6 +8,13 @@
       "when": 1798257837682,
       "tag": "0000_init_study_desk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798264649552,
+      "tag": "0001_concerned_night_thrasher",
+      "breakpoints": true
     }
   ]
 }

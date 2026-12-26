@@ -18,7 +18,7 @@ import { getBrowserTimerStore, notifyToast, type TimerStore } from "@/lib/timer-
 import { noiseEngine } from "@/lib/noise";
 import type { AppState, Mistake, StudyStore, Subject, Task } from "@study/core";
 
-export type ViewKey = "today" | "tasks" | "focus" | "mistakes" | "schedule" | "insights";
+export type ViewKey = "today" | "planner" | "tasks" | "focus" | "mistakes" | "schedule" | "insights";
 export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
 
 interface ToastItem {

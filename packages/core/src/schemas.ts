@@ -85,6 +85,20 @@ export const reflectionSchema = z.object({
   content: z.string().trim().max(500),
 });
 
+export const subjectGoalSchema = z.object({
+  subject: subjectSchema,
+  currentScore: z.number().int().min(0).max(150),
+  targetScore: z.number().int().min(0).max(150),
+});
+
+export const studyPlanSchema = z.object({
+  subjects: z.array(subjectGoalSchema).min(1, "至少选择一门科目").max(6),
+  weeklyMinutes: z.number().int().min(120).max(1800),
+  strategy: z.enum(["steady", "foundation", "sprint"]),
+  lastAppliedWeek: dateKeySchema.nullable().default(null),
+  updatedAt: isoLikeSchema,
+});
+
 export const appStateSchema = z.object({
   version: z.literal(1),
   profile: profileSchema,
@@ -93,6 +107,7 @@ export const appStateSchema = z.object({
   courses: z.array(courseSlotSchema).max(300),
   sessions: z.array(focusSessionSchema).max(5000),
   reflections: z.array(reflectionSchema).max(366),
+  studyPlan: studyPlanSchema.nullable().default(null),
   updatedAt: isoLikeSchema,
 });
 
@@ -165,6 +180,23 @@ export type CourseSlot = z.infer<typeof courseSlotSchema>;
 export type FocusSession = z.infer<typeof focusSessionSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type Reflection = z.infer<typeof reflectionSchema>;
+export type SubjectGoal = z.infer<typeof subjectGoalSchema>;
+export type StudyPlan = z.infer<typeof studyPlanSchema>;
+export interface WeeklyPlanSubject extends SubjectGoal {
+  gap: number;
+  pomodoros: number;
+  minutes: number;
+  percent: number;
+}
+export interface WeeklyPlan {
+  weekStart: string;
+  daysLeft: number;
+  weeksLeft: number;
+  totalGap: number;
+  totalPomodoros: number;
+  totalMinutes: number;
+  subjects: WeeklyPlanSubject[];
+}
 export type AppState = z.infer<typeof appStateSchema>;
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
 export type UpdateTaskInput = z.input<typeof updateTaskSchema>;

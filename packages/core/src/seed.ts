@@ -271,6 +271,17 @@ export function createSeedState(referenceDate: Date = new Date()): AppState {
     mistakes,
     courses: createSeedCourses(),
     sessions,
+    studyPlan: {
+      subjects: [
+        { subject: "数学", currentScore: 92, targetScore: 120 },
+        { subject: "物理", currentScore: 68, targetScore: 85 },
+        { subject: "英语", currentScore: 108, targetScore: 120 },
+      ],
+      weeklyMinutes: 300,
+      strategy: "steady",
+      lastAppliedWeek: null,
+      updatedAt: stamp,
+    },
     reflections: [
       { date: addDaysKey(today, -1), content: "物理电磁感应最后一道大题时间不够，明天做一次 45 分钟限时训练，先拿前两问。" },
       { date: today, content: "今天早读状态不错，晚自习先把导数错题清零。" },
@@ -289,6 +300,7 @@ export function createEmptyState(profile?: AppState["profile"]): AppState {
     mistakes: [],
     courses: [],
     sessions: [],
+    studyPlan: null,
     reflections: [],
     updatedAt: now.toISOString(),
   };
