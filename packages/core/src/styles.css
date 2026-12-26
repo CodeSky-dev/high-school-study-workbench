@@ -1,7 +1,7 @@
 /* Duxue Design Tokens — 洁净室 Polaris 分层结构 · 梅（Ume）配色系统
  * Layer 1: --p-* foundation scales (4px spacing grid, rem type scale, border radius, motion, elevation)
  * Layer 2: --p-color-* semantic roles (light + dark themes, brand fill vs emphasis focus separated)
- * Layer 3: product bridge aliases (var(--p-*) references only) and ink shell chrome tokens
+ * Layer 3: product bridge aliases (var(--p-*) references only) and ink top bar chrome tokens
  * Palette: 主色 梅 ume #C56473（CTA / focus / 引文边，单界面占比 ≤ 5%）+ 暖中性灰 n-1..n-10 + 四枚和风语义色
  *   n-1 #F9F8F5 页底 / 最浅填充   n-2 #F0EFEB 卡片底        n-3 #E3E1DB 微填充 / hover
  *   n-4 #D0CEC6 强填充            n-5 #A8A69F 边框          n-6 #787670 图标 / 小标签
@@ -499,7 +499,7 @@
   --p-color-text-toast-muted: #c9c6be;
   --p-color-icon-toast-success: #8fc9aa;
 
-  /* Layer 3: Shell chrome (deep warm ink L-frame across themes) */
+  /* Layer 3: Top bar chrome (deep warm ink across themes) */
   --p-color-shell-bg: #141312;
   --p-color-shell-elevated: #201f1c;
   --p-color-shell-hover: #2a2925;

@@ -310,7 +310,7 @@ export function AppShell() {
         <nav className="rail-nav mt-2 overflow-y-auto px-3 pb-4" aria-label="工作台功能">
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="mb-4 last:mb-0">
-              <p className="px-3 pb-1.5 pt-2 text-xs font-medium text-[var(--p-color-shell-muted)]">{group.label}</p>
+              <p className="px-3 pb-1.5 pt-2 text-xs font-medium text-ink-3">{group.label}</p>
               <div className="space-y-0.5">
                 {group.keys.map((key) => {
                   const item = NAV_ITEMS.find((entry) => entry.key === key)!;

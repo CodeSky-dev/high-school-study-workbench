@@ -192,81 +192,12 @@ svg.lucide {
   color: var(--p-color-shell-ink);
 }
 
-/* Desktop ink rail — local bridge overrides let shared components adapt to dark chrome */
+/* Desktop navigation rail — follows the active theme's nav surface
+   (warm paper in light, elevated ink in dark); shared components adapt on their own. */
 .rail-frame {
-  background: var(--p-color-shell-bg);
-  color: var(--p-color-shell-ink);
-  border-right: var(--p-border-width-025) solid var(--p-color-shell-line);
-  /* Re-point shared semantic roles at the ink chrome: Tailwind utilities inline
-     var(--p-color-*), so the rail must remap the roles themselves to stay legible. */
-  --p-color-text: var(--p-color-shell-ink);
-  --p-color-text-heading: var(--p-color-shell-ink);
-  --p-color-text-secondary: var(--p-color-shell-secondary);
-  --p-color-text-tertiary: var(--p-color-shell-muted);
-  --p-color-border: var(--p-color-shell-line);
-  --p-color-bg-surface: var(--p-color-shell-elevated);
-  --p-color-bg-surface-secondary: var(--p-color-shell-elevated);
-  --p-color-bg-surface-tertiary: var(--p-color-shell-elevated);
-  --p-color-bg-surface-hover: var(--p-color-shell-hover);
-  --ink: var(--p-color-shell-ink);
-  --ink-secondary: var(--p-color-shell-secondary);
-  --ink-muted: var(--p-color-shell-muted);
-  --line: var(--p-color-shell-line);
-  --surface-hover: var(--p-color-shell-hover);
-  --surface-elevated: var(--p-color-shell-elevated);
-  --surface-muted: var(--p-color-shell-elevated);
-  --brand-text: var(--p-color-shell-focus);
-  --brand-soft: var(--p-color-shell-elevated);
-}
-
-.rail-nav .nav-item {
-  color: var(--p-color-shell-secondary);
-}
-.rail-nav .nav-item:hover {
-  background: var(--p-color-shell-hover);
-  color: var(--p-color-shell-ink);
-}
-.rail-nav .nav-item[data-active="true"] {
-  background: var(--p-color-shell-paper-pill);
-  color: var(--p-color-shell-paper-ink);
-  font-weight: var(--p-font-weight-semibold);
-  box-shadow: var(--p-shadow-100);
-}
-
-.rail-frame .btn-tertiary,
-.rail-frame .btn-ghost {
-  color: var(--p-color-shell-secondary);
-}
-.rail-frame .btn-tertiary:hover,
-.rail-frame .btn-ghost:hover {
-  background: var(--p-color-shell-hover);
-  color: var(--p-color-shell-ink);
-}
-.rail-frame .btn-outline {
-  background: var(--p-color-shell-elevated);
-  color: var(--p-color-shell-ink);
-  box-shadow: 0 0 0 var(--p-border-width-025) var(--p-color-shell-border);
-}
-.rail-frame .btn-outline:hover {
-  background: var(--p-color-shell-hover);
-  color: var(--p-color-shell-ink);
-  box-shadow: 0 0 0 var(--p-border-width-025) var(--p-color-shell-muted);
-}
-.rail-frame .btn-primary {
-  background: var(--p-color-shell-paper-pill);
-  color: var(--p-color-shell-paper-ink);
-  box-shadow: var(--p-shadow-button-primary);
-}
-.rail-frame .btn-primary:hover {
-  background: var(--p-color-shell-paper-hover);
-  color: var(--p-color-shell-paper-ink);
-}
-.rail-frame .btn-primary:active {
-  background: var(--p-color-shell-paper-active);
-  color: var(--p-color-shell-paper-ink);
-}
-.rail-frame :focus-visible {
-  outline-color: var(--p-color-shell-focus);
+  background: var(--p-color-bg-surface);
+  color: var(--p-color-text);
+  border-right: var(--p-border-width-025) solid var(--p-color-border-secondary);
 }
 
 /* Mobile bottom navigation — rounded pill highlight, no top rule */
