@@ -105,7 +105,7 @@ svg.lucide {
   text-wrap: pretty;
 }
 
-/* Top bar & shell controls — 56px deep pine top bar (Polaris top bar height contract) */
+/* Top bar & shell controls — 56px warm ink top bar (Polaris top bar height contract) */
 .shell-header {
   background: var(--p-color-shell-bg);
   color: var(--p-color-shell-ink);
@@ -192,11 +192,22 @@ svg.lucide {
   color: var(--p-color-shell-ink);
 }
 
-/* Desktop pine rail — local bridge overrides let shared components adapt to dark chrome */
+/* Desktop ink rail — local bridge overrides let shared components adapt to dark chrome */
 .rail-frame {
   background: var(--p-color-shell-bg);
   color: var(--p-color-shell-ink);
   border-right: var(--p-border-width-025) solid var(--p-color-shell-line);
+  /* Re-point shared semantic roles at the ink chrome: Tailwind utilities inline
+     var(--p-color-*), so the rail must remap the roles themselves to stay legible. */
+  --p-color-text: var(--p-color-shell-ink);
+  --p-color-text-heading: var(--p-color-shell-ink);
+  --p-color-text-secondary: var(--p-color-shell-secondary);
+  --p-color-text-tertiary: var(--p-color-shell-muted);
+  --p-color-border: var(--p-color-shell-line);
+  --p-color-bg-surface: var(--p-color-shell-elevated);
+  --p-color-bg-surface-secondary: var(--p-color-shell-elevated);
+  --p-color-bg-surface-tertiary: var(--p-color-shell-elevated);
+  --p-color-bg-surface-hover: var(--p-color-shell-hover);
   --ink: var(--p-color-shell-ink);
   --ink-secondary: var(--p-color-shell-secondary);
   --ink-muted: var(--p-color-shell-muted);
@@ -234,7 +245,7 @@ svg.lucide {
 .rail-frame .btn-outline {
   background: var(--p-color-shell-elevated);
   color: var(--p-color-shell-ink);
-  box-shadow: 0 0 0 var(--p-border-width-025) #6d9484;
+  box-shadow: 0 0 0 var(--p-border-width-025) var(--p-color-shell-border);
 }
 .rail-frame .btn-outline:hover {
   background: var(--p-color-shell-hover);
@@ -247,11 +258,11 @@ svg.lucide {
   box-shadow: var(--p-shadow-button-primary);
 }
 .rail-frame .btn-primary:hover {
-  background: #e8e3d6;
+  background: var(--p-color-shell-paper-hover);
   color: var(--p-color-shell-paper-ink);
 }
 .rail-frame .btn-primary:active {
-  background: #d9d3c3;
+  background: var(--p-color-shell-paper-active);
   color: var(--p-color-shell-paper-ink);
 }
 .rail-frame :focus-visible {
@@ -304,7 +315,7 @@ svg.lucide {
   }
   .shell-search:hover {
     background: var(--p-color-shell-hover);
-    border-color: #6d9484;
+    border-color: var(--p-color-shell-border);
     color: var(--p-color-shell-ink);
   }
 }
@@ -317,7 +328,7 @@ svg.lucide {
   }
 }
 
-/* Heatmap & mastery scales — sequential pine / sage ramps, 4px corner radius */
+/* Heatmap & mastery scales — sequential ume / wakatake ramps on warm neutrals, 4px corner radius */
 .heatmap-0,
 .heatmap-1,
 .heatmap-2,
@@ -325,27 +336,27 @@ svg.lucide {
 .heatmap-4 {
   border-radius: var(--p-border-radius-100);
 }
-.heatmap-0 { background-color: #e8eae4; }
-.heatmap-1 { background-color: #cde6da; }
-.heatmap-2 { background-color: #8ec9ae; }
-.heatmap-3 { background-color: #3f9c74; }
-.heatmap-4 { background-color: #1d6b4c; }
+.heatmap-0 { background-color: #e3e1db; }
+.heatmap-1 { background-color: #f0d3d8; }
+.heatmap-2 { background-color: #dfa8b2; }
+.heatmap-3 { background-color: #c56473; }
+.heatmap-4 { background-color: #963e4b; }
 
-[data-theme="dark"] .heatmap-0 { background-color: #26312c; }
-[data-theme="dark"] .heatmap-1 { background-color: #1b4233; }
-[data-theme="dark"] .heatmap-2 { background-color: #27664c; }
-[data-theme="dark"] .heatmap-3 { background-color: #3c926b; }
-[data-theme="dark"] .heatmap-4 { background-color: #67c598; }
+[data-theme="dark"] .heatmap-0 { background-color: #2b2a26; }
+[data-theme="dark"] .heatmap-1 { background-color: #45272d; }
+[data-theme="dark"] .heatmap-2 { background-color: #6d3a44; }
+[data-theme="dark"] .heatmap-3 { background-color: #a34d5c; }
+[data-theme="dark"] .heatmap-4 { background-color: #d98b98; }
 
-.mastery-0 { background-color: #a3ada7; }
-.mastery-1 { background-color: #8ec9ae; }
-.mastery-2 { background-color: #3f9c74; }
-.mastery-3 { background-color: #1d6b4c; }
+.mastery-0 { background-color: #d0cec6; }
+.mastery-1 { background-color: #b9d8c7; }
+.mastery-2 { background-color: #7fb89a; }
+.mastery-3 { background-color: #4a8a6a; }
 
-[data-theme="dark"] .mastery-0 { background-color: #66756d; }
-[data-theme="dark"] .mastery-1 { background-color: #2c7457; }
-[data-theme="dark"] .mastery-2 { background-color: #4ba87e; }
-[data-theme="dark"] .mastery-3 { background-color: #7fd0ab; }
+[data-theme="dark"] .mastery-0 { background-color: #4a4843; }
+[data-theme="dark"] .mastery-1 { background-color: #2f5643; }
+[data-theme="dark"] .mastery-2 { background-color: #4e8a6c; }
+[data-theme="dark"] .mastery-3 { background-color: #8fc9aa; }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(0.375rem); }

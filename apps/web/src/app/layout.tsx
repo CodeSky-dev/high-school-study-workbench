@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1c2d28" },
-    { media: "(prefers-color-scheme: dark)", color: "#141b18" },
+    { media: "(prefers-color-scheme: light)", color: "#141312" },
+    { media: "(prefers-color-scheme: dark)", color: "#141312" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -25,10 +25,10 @@ export const viewport: Viewport = {
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#22342f",
-    colorText: "#1f2a25",
-    colorTextSecondary: "#525d57",
-    colorBackground: "#fcfcfa",
+    colorPrimary: "#c56473",
+    colorText: "#24231f",
+    colorTextSecondary: "#403f3a",
+    colorBackground: "#f0efeb",
     borderRadius: "8px",
     fontFamily: '"Inter Variable", Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
   },

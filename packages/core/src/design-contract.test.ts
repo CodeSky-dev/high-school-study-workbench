@@ -112,6 +112,17 @@ describe("Polaris design token contract", () => {
       "#0043ce",
       "#a8a8a8",
       "#42be65",
+      // 旧版深松绿 + 矿物蓝 + 杏色配色，已由「梅」系统替换
+      "#22342f",
+      "#1a2823",
+      "#121d19",
+      "#1c2d28",
+      "#005bd3",
+      "#004bb5",
+      "#e59a52",
+      "#f2f1ec",
+      "#fcfcfa",
+      "#e8eee9",
     ]) {
       expect(combined.toLowerCase()).not.toContain(legacy);
     }
@@ -165,11 +176,25 @@ describe("Polaris design token contract", () => {
     expect(componentsCss).not.toMatch(/clamp\(/);
   });
 
-  it("keeps brand fill and emphasis roles separate and inverts brand fill in dark mode", () => {
-    expect(resolveToken("--p-color-bg-fill-brand", "light")).toBe("#22342f");
-    expect(resolveToken("--p-color-bg-fill-emphasis", "light")).toBe("#005bd3");
-    expect(resolveToken("--p-color-bg-fill-brand", "dark")).toBe("#e8eee9");
-    expect(resolveToken("--p-color-text-brand-on-bg-fill", "dark")).toBe("#17241f");
+  it("locks the 梅 ume palette: primary, neutral ramp and semantic tones", () => {
+    // 主色：梅 ume #C56473 承担 CTA 与强调 / 焦点；深色主题提亮为 ume-350 并保持墨色文字
+    expect(resolveToken("--p-color-bg-fill-brand", "light")).toBe("#c56473");
+    expect(resolveToken("--p-color-bg-fill-emphasis", "light")).toBe("#c56473");
+    expect(resolveToken("--p-color-border-focus", "light")).toBe("#c56473");
+    expect(resolveToken("--p-color-bg-fill-brand", "dark")).toBe("#d07c89");
+    expect(resolveToken("--p-color-text-brand-on-bg-fill", "light")).toBe("#141312");
+    expect(resolveToken("--p-color-text-brand-on-bg-fill", "dark")).toBe("#141312");
+    // 中性灰 n-1..n-10：页底 / 卡片 / 边框 / 正文 / 标题
+    expect(resolveToken("--p-color-bg", "light")).toBe("#f9f8f5");
+    expect(resolveToken("--p-color-bg-surface", "light")).toBe("#f0efeb");
+    expect(resolveToken("--p-color-border", "light")).toBe("#d0cec6");
+    expect(resolveToken("--p-color-text", "light")).toBe("#24231f");
+    expect(resolveToken("--p-color-text-heading", "light")).toBe("#141312");
+    // 语义色：縹 hanada / 若竹 wakatake / 朽葉 kuchiba / 蘇芳 suoh
+    expect(resolveToken("--p-color-bg-fill-info", "light")).toBe("#3d6896");
+    expect(resolveToken("--p-color-bg-fill-success", "light")).toBe("#5e9f7e");
+    expect(resolveToken("--p-color-bg-fill-warning", "light")).toBe("#a87a3d");
+    expect(resolveToken("--p-color-bg-fill-critical", "light")).toBe("#a64953");
     expect(resolveToken("--p-color-bg-surface", "light")).not.toBe("#ffffff");
     expect(resolveToken("--p-color-bg-surface", "dark")).not.toBe("#000000");
   });
@@ -187,6 +212,9 @@ describe("Polaris design token contract", () => {
       "--p-color-bg-fill-brand-active",
       "--p-color-bg-fill-emphasis",
       "--p-color-bg-fill-critical",
+      "--p-color-bg-fill-info",
+      "--p-color-bg-fill-success",
+      "--p-color-bg-fill-warning",
       "--p-color-input-bg-surface",
       "--p-color-text",
       "--p-color-text-secondary",
@@ -215,7 +243,7 @@ describe("Polaris design token contract", () => {
       expect(rootTokens.has(role), `light missing ${role}`).toBe(true);
       expect(darkOverrides.has(role), `dark missing ${role}`).toBe(true);
     }
-    // Toast uses an inverse pine surface in both themes, so it is defined once on :root.
+    // Toast uses an inverse ink surface in both themes, so it is defined once on :root.
     for (const toastRole of [
       "--p-color-bg-toast",
       "--p-color-bg-toast-hover",
@@ -226,12 +254,13 @@ describe("Polaris design token contract", () => {
       expect(rootTokens.has(toastRole), `missing ${toastRole}`).toBe(true);
       expect(darkOverrides.has(toastRole), `dark should not override ${toastRole}`).toBe(false);
     }
-    // The deep pine shell chrome stays consistent across themes, defined once on :root.
+    // The warm ink shell chrome stays consistent across themes, defined once on :root.
     for (const shellRole of [
       "--p-color-shell-bg",
       "--p-color-shell-elevated",
       "--p-color-shell-hover",
       "--p-color-shell-line",
+      "--p-color-shell-border",
       "--p-color-shell-ink",
       "--p-color-shell-secondary",
       "--p-color-shell-muted",

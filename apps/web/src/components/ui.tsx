@@ -8,10 +8,10 @@ import { SUBJECT_META, type Subject } from "@study/core";
 export function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#22342f" stroke="#3d5b50" />
-      <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f7f5ee" />
-      <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#e59a52" />
-      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#22342f" strokeWidth="2" strokeLinecap="round" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#24231f" stroke="#403f3a" />
+      <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f9f8f5" />
+      <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#c56473" />
+      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#24231f" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

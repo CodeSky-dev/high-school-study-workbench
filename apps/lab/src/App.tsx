@@ -29,15 +29,17 @@ import {
 const store = new StudyStore();
 
 const SWATCHES = [
-  { name: "画布", token: "--p-color-bg" },
-  { name: "表面", token: "--p-color-bg-surface" },
-  { name: "主按钮填充", token: "--p-color-bg-fill-brand" },
-  { name: "强调 / 焦点", token: "--p-color-bg-fill-emphasis" },
-  { name: "主文字", token: "--p-color-text" },
-  { name: "次要文字", token: "--p-color-text-secondary" },
-  { name: "成功表面", token: "--p-color-bg-surface-success" },
-  { name: "危险填充", token: "--p-color-bg-fill-critical" },
-  { name: "深松绿外壳", token: "--p-color-shell-bg" },
+  { name: "画布 n-1", token: "--p-color-bg" },
+  { name: "卡片 n-2", token: "--p-color-bg-surface" },
+  { name: "梅 · 主按钮", token: "--p-color-bg-fill-brand" },
+  { name: "梅 · 强调 / 焦点", token: "--p-color-bg-fill-emphasis" },
+  { name: "正文 n-9", token: "--p-color-text" },
+  { name: "次要文字 n-8", token: "--p-color-text-secondary" },
+  { name: "縹 · 信息", token: "--p-color-bg-fill-info" },
+  { name: "若竹 · 成功", token: "--p-color-bg-fill-success" },
+  { name: "朽葉 · 警告", token: "--p-color-bg-fill-warning" },
+  { name: "蘇芳 · 错误", token: "--p-color-bg-fill-critical" },
+  { name: "墨色外壳", token: "--p-color-shell-bg" },
   { name: "外壳选中纸色", token: "--p-color-shell-paper-pill" },
 ] as const;
 
@@ -60,10 +62,10 @@ const SPACES = [
 function BrandMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
-      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#22342f" stroke="#3d5b50" />
-      <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f7f5ee" />
-      <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#e59a52" />
-      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#22342f" strokeWidth="2" strokeLinecap="round" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#24231f" stroke="#403f3a" />
+      <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f9f8f5" />
+      <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#c56473" />
+      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#24231f" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -217,8 +219,8 @@ export default function App() {
               Polaris 设计契约
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-2">
-              以 Shopify Polaris 的令牌分层与组件契约洁净室实现：深色主按钮、近白次要按钮、8px 控件圆角、12–16px
-              卡片与弹窗、固定 rem 字号阶梯。深松绿外壳、暖纸白表面与矿物蓝焦点构成笃学的独特识别，Next.js
+              以 Shopify Polaris 的令牌分层与组件契约洁净室实现：梅色主按钮、暖纸白次要按钮、8px 控件圆角、12–16px
+              卡片与弹窗、固定 rem 字号阶梯。墨色外壳、暖中性灰表面与梅红焦点构成笃学的独特识别，Next.js
               主工作台与 Vite 小组件共享同一套令牌、组件层与数据模型。
             </p>
           </div>

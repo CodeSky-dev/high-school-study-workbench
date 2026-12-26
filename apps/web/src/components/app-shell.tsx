@@ -238,7 +238,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-[100dvh] pt-14">
-      {/* Polaris top bar — 56px deep pine */}
+      {/* Polaris top bar — 56px warm ink */}
       <header className="shell-header fixed inset-x-0 top-0 z-40 h-14">
         <div className="flex h-14 items-center justify-between px-2 sm:px-3">
           <div className="flex h-14 min-w-0 items-center lg:w-64 lg:border-r lg:border-[var(--p-color-shell-line)]">
@@ -302,7 +302,7 @@ export function AppShell() {
         </div>
       </header>
 
-      {/* Desktop pine rail */}
+      {/* Desktop ink rail */}
       <aside
         className="rail-frame fixed bottom-0 left-0 top-14 z-30 hidden w-64 flex-col lg:flex"
         aria-label="主导航"

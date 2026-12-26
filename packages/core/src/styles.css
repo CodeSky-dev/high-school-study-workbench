@@ -1,7 +1,13 @@
-/* Duxue Design Tokens — clean-room Polaris Design System contract
+/* Duxue Design Tokens — 洁净室 Polaris 分层结构 · 梅（Ume）配色系统
  * Layer 1: --p-* foundation scales (4px spacing grid, rem type scale, border radius, motion, elevation)
  * Layer 2: --p-color-* semantic roles (light + dark themes, brand fill vs emphasis focus separated)
- * Layer 3: product bridge aliases (var(--p-*) references only) and pine shell chrome tokens
+ * Layer 3: product bridge aliases (var(--p-*) references only) and ink shell chrome tokens
+ * Palette: 主色 梅 ume #C56473（CTA / focus / 引文边，单界面占比 ≤ 5%）+ 暖中性灰 n-1..n-10 + 四枚和风语义色
+ *   n-1 #F9F8F5 页底 / 最浅填充   n-2 #F0EFEB 卡片底        n-3 #E3E1DB 微填充 / hover
+ *   n-4 #D0CEC6 强填充            n-5 #A8A69F 边框          n-6 #787670 图标 / 小标签
+ *   n-7 #5C5A55 次要文本          n-8 #403F3A 加强次要文本   n-9 #24231F 正文
+ *   n-10 #141312 标题 / 最强强调
+ *   縹 hanada #3D6896 info · 若竹 wakatake #5E9F7E success · 朽葉 kuchiba #A87A3D warning · 蘇芳 suoh #A64953 critical
  * Implemented in project-owned code to fit React 19 and Duxue's brand identity.
  */
 :root {
@@ -108,24 +114,24 @@
   --p-motion-ease-out: cubic-bezier(0.19, 0.91, 0.38, 1);
   --p-motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
 
-  /* Layer 1e: Elevation, bevel and button shadows (light theme) */
+  /* Layer 1e: Elevation, bevel and button shadows (light theme, warm ink tint) */
   --p-shadow-0: none;
-  --p-shadow-100: 0 0.0625rem 0 0 rgba(23, 36, 31, 0.06);
-  --p-shadow-200: 0 0.0625rem 0 0 rgba(23, 36, 31, 0.04), 0 0.1875rem 0.375rem -0.0625rem rgba(23, 36, 31, 0.08);
-  --p-shadow-300: 0 0.25rem 0.75rem -0.125rem rgba(23, 36, 31, 0.12);
-  --p-shadow-400: 0 0.5rem 1.25rem -0.25rem rgba(23, 36, 31, 0.16);
-  --p-shadow-500: 0 0.75rem 1.75rem -0.5rem rgba(23, 36, 31, 0.24), 0 0.125rem 0.375rem rgba(23, 36, 31, 0.08);
-  --p-shadow-600: 0 1.5rem 3rem -0.75rem rgba(23, 36, 31, 0.28), 0 0.25rem 0.75rem rgba(23, 36, 31, 0.08);
+  --p-shadow-100: 0 0.0625rem 0 0 rgba(20, 19, 18, 0.06);
+  --p-shadow-200: 0 0.0625rem 0 0 rgba(20, 19, 18, 0.04), 0 0.1875rem 0.375rem -0.0625rem rgba(20, 19, 18, 0.08);
+  --p-shadow-300: 0 0.25rem 0.75rem -0.125rem rgba(20, 19, 18, 0.12);
+  --p-shadow-400: 0 0.5rem 1.25rem -0.25rem rgba(20, 19, 18, 0.16);
+  --p-shadow-500: 0 0.75rem 1.75rem -0.5rem rgba(20, 19, 18, 0.24), 0 0.125rem 0.375rem rgba(20, 19, 18, 0.08);
+  --p-shadow-600: 0 1.5rem 3rem -0.75rem rgba(20, 19, 18, 0.28), 0 0.25rem 0.75rem rgba(20, 19, 18, 0.08);
   --p-shadow-border-inset: inset 0 0 0 0.0625rem var(--p-color-border-secondary);
-  --p-shadow-input: inset 0 0.0625rem 0.125rem rgba(23, 36, 31, 0.05);
-  --p-shadow-button: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.85), inset 0 -0.0625rem 0 0 rgba(23, 36, 31, 0.05);
-  --p-shadow-button-hover: 0 0 0 0.0625rem var(--p-color-border-hover), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.7), inset 0 -0.0625rem 0 0 rgba(23, 36, 31, 0.06);
-  --p-shadow-button-inset: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.125rem 0.1875rem 0 rgba(23, 36, 31, 0.14);
-  --p-shadow-button-primary: inset 0 -0.0625rem 0 0 rgba(0, 0, 0, 0.38), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.16);
-  --p-shadow-button-primary-hover: inset 0 -0.0625rem 0 0 rgba(0, 0, 0, 0.42), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.14);
-  --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(0, 0, 0, 0.36);
-  --p-shadow-button-critical: inset 0 -0.0625rem 0 0 rgba(90, 0, 14, 0.45), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
-  --p-shadow-button-critical-inset: inset 0 0.125rem 0.25rem 0 rgba(70, 0, 10, 0.45);
+  --p-shadow-input: inset 0 0.0625rem 0.125rem rgba(20, 19, 18, 0.05);
+  --p-shadow-button: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.85), inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.05);
+  --p-shadow-button-hover: 0 0 0 0.0625rem var(--p-color-border-hover), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.7), inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.06);
+  --p-shadow-button-inset: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.125rem 0.1875rem 0 rgba(20, 19, 18, 0.14);
+  --p-shadow-button-primary: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.3), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.24);
+  --p-shadow-button-primary-hover: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.34), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(20, 19, 18, 0.32);
+  --p-shadow-button-critical: inset 0 -0.0625rem 0 0 rgba(74, 16, 24, 0.42), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.22);
+  --p-shadow-button-critical-inset: inset 0 0.125rem 0.25rem 0 rgba(58, 10, 17, 0.42);
 
   /* Layer 1f: Z-index scale */
   --p-z-index-10: 10;
@@ -137,133 +143,141 @@
   --p-z-index-80: 80;
   --p-z-index-90: 90;
 
-  /* Layer 2: Semantic color roles — Light (warm paper + pine + mineral blue) */
-  --p-color-bg: #f2f1ec;
-  --p-color-bg-secondary: #ecebe5;
-  --p-color-bg-surface: #fcfcfa;
-  --p-color-bg-surface-secondary: #f7f6f2;
-  --p-color-bg-surface-tertiary: #ecebe5;
-  --p-color-bg-surface-hover: #efeee8;
-  --p-color-bg-surface-active: #e5e4dd;
-  --p-color-bg-surface-selected: #e5eae6;
-  --p-color-bg-surface-disabled: #ecebe5;
-  --p-color-bg-inverse: #22342f;
-  --p-color-bg-backdrop: rgba(23, 36, 31, 0.46);
+  /* Layer 2: Semantic color roles — Light（暖纸白 + 梅 + 纯暖中性灰，零冷色） */
+  --p-color-bg: #f9f8f5;
+  --p-color-bg-secondary: #f0efeb;
+  --p-color-bg-surface: #f0efeb;
+  --p-color-bg-surface-secondary: #e9e7e2;
+  --p-color-bg-surface-tertiary: #e3e1db;
+  --p-color-bg-surface-hover: #e3e1db;
+  --p-color-bg-surface-active: #d0cec6;
+  --p-color-bg-surface-selected: #f5e4e6;
+  --p-color-bg-surface-disabled: #e9e7e2;
+  --p-color-bg-inverse: #24231f;
+  --p-color-bg-backdrop: rgba(20, 19, 18, 0.46);
 
-  --p-color-bg-fill: #fcfcfa;
-  --p-color-bg-fill-hover: #f1f0eb;
-  --p-color-bg-fill-active: #e6e5de;
-  --p-color-bg-fill-selected: #e5eae6;
-  --p-color-bg-fill-secondary: #ecece6;
-  --p-color-bg-fill-secondary-hover: #e1e1da;
-  --p-color-bg-fill-secondary-active: #d5d6ce;
-  --p-color-bg-fill-brand: #22342f;
-  --p-color-bg-fill-brand-hover: #1a2823;
-  --p-color-bg-fill-brand-active: #121d19;
-  --p-color-bg-fill-emphasis: #005bd3;
-  --p-color-bg-fill-emphasis-hover: #004fc4;
-  --p-color-bg-fill-emphasis-active: #0041a3;
-  --p-color-bg-fill-transparent-hover: rgba(31, 42, 37, 0.06);
-  --p-color-bg-fill-transparent-selected: rgba(31, 42, 37, 0.08);
+  --p-color-bg-fill: #f9f8f5;
+  --p-color-bg-fill-hover: #ebe9e4;
+  --p-color-bg-fill-active: #e3e1db;
+  --p-color-bg-fill-selected: #f5e4e6;
+  --p-color-bg-fill-secondary: #e9e7e2;
+  --p-color-bg-fill-secondary-hover: #e3e1db;
+  --p-color-bg-fill-secondary-active: #d0cec6;
+  --p-color-bg-fill-brand: #c56473;
+  --p-color-bg-fill-brand-hover: #c96b7a;
+  --p-color-bg-fill-brand-active: #c56473;
+  --p-color-bg-fill-emphasis: #c56473;
+  --p-color-bg-fill-emphasis-hover: #b45564;
+  --p-color-bg-fill-emphasis-active: #9e4553;
+  --p-color-bg-fill-transparent-hover: rgba(36, 35, 31, 0.05);
+  --p-color-bg-fill-transparent-selected: rgba(36, 35, 31, 0.08);
 
-  --p-color-input-bg-surface: #fcfcfa;
-  --p-color-input-bg-surface-hover: #f7f6f2;
+  --p-color-input-bg-surface: #f9f8f5;
+  --p-color-input-bg-surface-hover: #f4f3ef;
 
-  --p-color-text: #1f2a25;
-  --p-color-text-heading: var(--p-color-text);
-  --p-color-text-secondary: #525d57;
-  --p-color-text-tertiary: #5c6661;
-  --p-color-text-disabled: #6d7872;
-  --p-color-text-link: #004fc4;
-  --p-color-text-link-hover: #003f9e;
-  --p-color-text-emphasis: #004bb5;
-  --p-color-text-emphasis-hover: #003a8f;
-  --p-color-text-brand-on-bg-fill: #f7f5ee;
-  --p-color-text-on-emphasis: #fcfcfa;
-  --p-color-text-inverse: #f4f1e8;
+  --p-color-text: #24231f;
+  --p-color-text-heading: #141312;
+  --p-color-text-secondary: #403f3a;
+  --p-color-text-tertiary: #5c5a55;
+  --p-color-text-disabled: #787670;
+  --p-color-text-link: #9e4553;
+  --p-color-text-link-hover: #853845;
+  --p-color-text-emphasis: #9e4553;
+  --p-color-text-emphasis-hover: #853845;
+  --p-color-text-brand-on-bg-fill: #141312;
+  --p-color-text-on-emphasis: #141312;
+  --p-color-text-inverse: #f9f8f5;
 
-  --p-color-icon: #2b3832;
-  --p-color-icon-secondary: #525d57;
-  --p-color-icon-disabled: #7d8781;
-  --p-color-icon-emphasis: #005bd3;
-  --p-color-icon-on-emphasis: #fcfcfa;
-  --p-color-icon-brand-on-bg-fill: #f7f5ee;
+  --p-color-icon: #403f3a;
+  --p-color-icon-secondary: #5c5a55;
+  --p-color-icon-disabled: #a8a69f;
+  --p-color-icon-emphasis: #c56473;
+  --p-color-icon-on-emphasis: #141312;
+  --p-color-icon-brand-on-bg-fill: #141312;
 
-  --p-color-border: #dcded7;
-  --p-color-border-secondary: #e7e8e2;
-  --p-color-border-input: #74807a;
-  --p-color-border-hover: #5c6661;
-  --p-color-border-disabled: #d0d4ce;
-  --p-color-border-focus: #005bd3;
-  --p-color-border-emphasis: #005bd3;
+  --p-color-border: #d0cec6;
+  --p-color-border-secondary: #e3e1db;
+  --p-color-border-input: #787670;
+  --p-color-border-hover: #5c5a55;
+  --p-color-border-disabled: #e3e1db;
+  --p-color-border-focus: #c56473;
+  --p-color-border-emphasis: #c56473;
+
+  /* Semantic solid fills — 縹 hanada / 若竹 wakatake / 朽葉 kuchiba / 蘇芳 suoh */
+  --p-color-bg-fill-info: #3d6896;
+  --p-color-bg-fill-success: #5e9f7e;
+  --p-color-bg-fill-warning: #a87a3d;
 
   /* Semantic tone families (Badge, Banner, Toast, InlineError) */
-  --p-color-bg-surface-info: #e5f3fd;
-  --p-color-bg-surface-info-hover: #d7ecfc;
-  --p-color-border-info: #b2dcf7;
-  --p-color-text-info: #0a4a73;
-  --p-color-icon-info: #0b6ea8;
+  --p-color-bg-surface-info: #e9eff5;
+  --p-color-bg-surface-info-hover: #dce6f0;
+  --p-color-border-info: #bccedf;
+  --p-color-text-info: #2a4d72;
+  --p-color-icon-info: #3d6896;
 
-  --p-color-bg-surface-success: #dff5e8;
-  --p-color-bg-surface-success-hover: #d0eedc;
-  --p-color-border-success: #a8dfc2;
-  --p-color-text-success: #0d5237;
-  --p-color-icon-success: #147a52;
+  --p-color-bg-surface-success: #e8f1ec;
+  --p-color-bg-surface-success-hover: #d9e9e0;
+  --p-color-border-success: #b9d8c7;
+  --p-color-text-success: #2b5f47;
+  --p-color-icon-success: #4a8a6a;
 
-  --p-color-bg-surface-caution: #fff8d6;
-  --p-color-bg-surface-caution-hover: #f8efc2;
-  --p-color-border-caution: #ead98b;
-  --p-color-text-caution: #524400;
-  --p-color-icon-caution: #7a6700;
+  --p-color-bg-surface-caution: #f8f1d9;
+  --p-color-bg-surface-caution-hover: #f1e7c2;
+  --p-color-border-caution: #e3d08e;
+  --p-color-text-caution: #5e4a0f;
+  --p-color-icon-caution: #94741e;
 
-  --p-color-bg-surface-warning: #fff0db;
-  --p-color-bg-surface-warning-hover: #fbe5c6;
-  --p-color-border-warning: #f2cf9c;
-  --p-color-text-warning: #6b3d00;
-  --p-color-icon-warning: #9c5d00;
+  --p-color-bg-surface-warning: #f6eee0;
+  --p-color-bg-surface-warning-hover: #efe2cd;
+  --p-color-border-warning: #dfc7a0;
+  --p-color-text-warning: #6b4a1e;
+  --p-color-icon-warning: #a87a3d;
 
-  --p-color-bg-surface-critical: #fdebed;
-  --p-color-bg-surface-critical-hover: #fbdde1;
-  --p-color-border-critical: #f5b8c0;
-  --p-color-text-critical: #8f1023;
-  --p-color-icon-critical: #c61b32;
-  --p-color-bg-fill-critical: #c81d34;
-  --p-color-bg-fill-critical-hover: #b0182d;
-  --p-color-text-critical-on-fill: #fff8f8;
-  --p-color-icon-critical-on-fill: #fff8f8;
+  --p-color-bg-surface-critical: #f7e8ea;
+  --p-color-bg-surface-critical-hover: #f0dadd;
+  --p-color-border-critical: #e2b9bf;
+  --p-color-text-critical: #7a2c35;
+  --p-color-icon-critical: #a64953;
+  --p-color-bg-fill-critical: #a64953;
+  --p-color-bg-fill-critical-hover: #933d47;
+  --p-color-text-critical-on-fill: #fdf8f8;
+  --p-color-icon-critical-on-fill: #fdf8f8;
 
-  --p-color-bg-surface-emphasis: #e8f0fe;
-  --p-color-bg-surface-emphasis-hover: #dce9fd;
-  --p-color-border-emphasis-subtle: #b9d1f8;
-  --p-color-text-emphasis-on-soft: #004bb5;
-  --p-color-icon-emphasis-subtle: #005bd3;
+  --p-color-bg-surface-emphasis: #faf1f2;
+  --p-color-bg-surface-emphasis-hover: #f5e4e6;
+  --p-color-border-emphasis-subtle: #ebcbd0;
+  --p-color-text-emphasis-on-soft: #853845;
+  --p-color-icon-emphasis-subtle: #c56473;
 
-  --p-color-bg-surface-neutral: #ecece6;
-  --p-color-border-neutral: #d6d8d0;
-  --p-color-text-neutral: #38433e;
-  --p-color-icon-neutral: #525d57;
+  --p-color-bg-surface-neutral: #e9e7e2;
+  --p-color-border-neutral: #d0cec6;
+  --p-color-text-neutral: #403f3a;
+  --p-color-icon-neutral: #5c5a55;
 
-  /* Toast (inverse pine surface in both themes for consistency) */
-  --p-color-bg-toast: #22342f;
-  --p-color-bg-toast-hover: #2f453e;
-  --p-color-text-toast: #f7f5ee;
-  --p-color-text-toast-muted: #c3d3cb;
-  --p-color-icon-toast-success: #7fd8b8;
+  /* Toast (inverse ink surface in both themes for consistency) */
+  --p-color-bg-toast: #24231f;
+  --p-color-bg-toast-hover: #33322d;
+  --p-color-text-toast: #f9f8f5;
+  --p-color-text-toast-muted: #c9c6be;
+  --p-color-icon-toast-success: #8fc9aa;
 
-  /* Layer 3: Shell chrome (deep pine L-frame across themes) */
-  --p-color-shell-bg: #1c2d28;
-  --p-color-shell-elevated: #253b34;
-  --p-color-shell-hover: #2d473e;
-  --p-color-shell-active: #355249;
-  --p-color-shell-line: #38544b;
-  --p-color-shell-ink: #f4f1e8;
-  --p-color-shell-secondary: #d2dfd9;
-  --p-color-shell-muted: #b9cdc4;
-  --p-color-shell-accent: #e59a52;
-  --p-color-shell-danger: #ffb3bc;
-  --p-color-shell-focus: #9fd0ff;
-  --p-color-shell-paper-pill: #f4f1e8;
-  --p-color-shell-paper-ink: #1c2d28;
+  /* Layer 3: Shell chrome (deep warm ink L-frame across themes) */
+  --p-color-shell-bg: #141312;
+  --p-color-shell-elevated: #201f1c;
+  --p-color-shell-hover: #2a2925;
+  --p-color-shell-active: #34322e;
+  --p-color-shell-line: #34322e;
+  --p-color-shell-border: #4a4740;
+  --p-color-shell-ink: #f9f8f5;
+  --p-color-shell-secondary: #d0cec6;
+  --p-color-shell-muted: #a8a69f;
+  --p-color-shell-accent: #c56473;
+  --p-color-shell-danger: #e9a6ae;
+  --p-color-shell-focus: #e8a9b3;
+  --p-color-shell-paper-pill: #f9f8f5;
+  --p-color-shell-paper-hover: #edeae2;
+  --p-color-shell-paper-active: #dfdbd1;
+  --p-color-shell-paper-ink: #141312;
 
   /* Product bridge aliases — pure var(--p-*) indirection for Tailwind & legacy hooks */
   --bg: var(--p-color-bg);
@@ -357,7 +371,7 @@
   --duration-fast: var(--p-motion-duration-100);
   --duration-moderate: var(--p-motion-duration-200);
 
-  --chart-muted: #8e9993;
+  --chart-muted: #a8a69f;
   --chart-highlight: var(--p-color-bg-fill-emphasis);
 }
 
@@ -375,110 +389,115 @@
   --p-shadow-button: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.06), inset 0 -0.0625rem 0 0 rgba(0, 0, 0, 0.24);
   --p-shadow-button-hover: 0 0 0 0.0625rem var(--p-color-border-hover), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.08), inset 0 -0.0625rem 0 0 rgba(0, 0, 0, 0.28);
   --p-shadow-button-inset: 0 0 0 0.0625rem var(--p-color-border-input), inset 0 0.125rem 0.1875rem 0 rgba(0, 0, 0, 0.32);
-  --p-shadow-button-primary: inset 0 -0.0625rem 0 0 rgba(23, 36, 31, 0.22), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.55);
-  --p-shadow-button-primary-hover: inset 0 -0.0625rem 0 0 rgba(23, 36, 31, 0.25), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.4);
-  --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(23, 36, 31, 0.24);
+  --p-shadow-button-primary: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.22), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.55);
+  --p-shadow-button-primary-hover: inset 0 -0.0625rem 0 0 rgba(20, 19, 18, 0.25), inset 0 0.0625rem 0 0 rgba(255, 255, 255, 0.4);
+  --p-shadow-button-primary-inset: inset 0 0.125rem 0.25rem 0 rgba(20, 19, 18, 0.24);
 
-  --p-color-bg: #141b18;
-  --p-color-bg-secondary: #101613;
-  --p-color-bg-surface: #1d2622;
-  --p-color-bg-surface-secondary: #232e29;
-  --p-color-bg-surface-tertiary: #2c3832;
-  --p-color-bg-surface-hover: #27332d;
-  --p-color-bg-surface-active: #2e3b34;
-  --p-color-bg-surface-selected: #2f3d36;
-  --p-color-bg-surface-disabled: #242e29;
-  --p-color-bg-inverse: #e8eee9;
-  --p-color-bg-backdrop: rgba(8, 14, 11, 0.62);
+  --p-color-bg: #141312;
+  --p-color-bg-secondary: #0f0e0d;
+  --p-color-bg-surface: #1f1e1b;
+  --p-color-bg-surface-secondary: #24231f;
+  --p-color-bg-surface-tertiary: #2b2a26;
+  --p-color-bg-surface-hover: #2a2925;
+  --p-color-bg-surface-active: #34322e;
+  --p-color-bg-surface-selected: #3a2a2e;
+  --p-color-bg-surface-disabled: #24231f;
+  --p-color-bg-inverse: #f9f8f5;
+  --p-color-bg-backdrop: rgba(0, 0, 0, 0.62);
 
-  --p-color-bg-fill: #2a3630;
-  --p-color-bg-fill-hover: #34423b;
-  --p-color-bg-fill-active: #3e4e46;
-  --p-color-bg-fill-selected: #2f3d36;
-  --p-color-bg-fill-secondary: #2c3832;
-  --p-color-bg-fill-secondary-hover: #38463f;
-  --p-color-bg-fill-secondary-active: #43524a;
-  --p-color-bg-fill-brand: #e8eee9;
-  --p-color-bg-fill-brand-hover: #d6dfd9;
-  --p-color-bg-fill-brand-active: #c4cfc7;
-  --p-color-bg-fill-emphasis: #6aa9ff;
-  --p-color-bg-fill-emphasis-hover: #8cc2ff;
-  --p-color-bg-fill-emphasis-active: #5b97e6;
-  --p-color-bg-fill-transparent-hover: rgba(232, 237, 233, 0.07);
-  --p-color-bg-fill-transparent-selected: rgba(232, 237, 233, 0.11);
+  --p-color-bg-fill: #262521;
+  --p-color-bg-fill-hover: #2f2d29;
+  --p-color-bg-fill-active: #3a3833;
+  --p-color-bg-fill-selected: #3a2a2e;
+  --p-color-bg-fill-secondary: #2b2a26;
+  --p-color-bg-fill-secondary-hover: #35332f;
+  --p-color-bg-fill-secondary-active: #403e39;
+  --p-color-bg-fill-brand: #d07c89;
+  --p-color-bg-fill-brand-hover: #da8f9b;
+  --p-color-bg-fill-brand-active: #c56473;
+  --p-color-bg-fill-emphasis: #db9fa8;
+  --p-color-bg-fill-emphasis-hover: #e4b0b8;
+  --p-color-bg-fill-emphasis-active: #ce7482;
+  --p-color-bg-fill-transparent-hover: rgba(249, 248, 245, 0.07);
+  --p-color-bg-fill-transparent-selected: rgba(249, 248, 245, 0.11);
 
-  --p-color-input-bg-surface: #232e29;
-  --p-color-input-bg-surface-hover: #293730;
+  --p-color-input-bg-surface: #24231f;
+  --p-color-input-bg-surface-hover: #2b2a26;
 
-  --p-color-text: #e8ede9;
-  --p-color-text-secondary: #bfcbc4;
-  --p-color-text-tertiary: #b2bfb7;
-  --p-color-text-disabled: #7b8b82;
-  --p-color-text-link: #8cc2ff;
-  --p-color-text-link-hover: #b3d8ff;
-  --p-color-text-emphasis: #a3ccff;
-  --p-color-text-emphasis-hover: #c4dfff;
-  --p-color-text-brand-on-bg-fill: #17241f;
-  --p-color-text-on-emphasis: #10243d;
-  --p-color-text-inverse: #17241f;
+  --p-color-text: #f2f0ea;
+  --p-color-text-heading: #faf8f3;
+  --p-color-text-secondary: #c9c6be;
+  --p-color-text-tertiary: #b4b1a8;
+  --p-color-text-disabled: #7e7b73;
+  --p-color-text-link: #e0a2ac;
+  --p-color-text-link-hover: #edc0c7;
+  --p-color-text-emphasis: #e0a2ac;
+  --p-color-text-emphasis-hover: #edc0c7;
+  --p-color-text-brand-on-bg-fill: #141312;
+  --p-color-text-on-emphasis: #141312;
+  --p-color-text-inverse: #141312;
 
-  --p-color-icon: #d5dfd9;
-  --p-color-icon-secondary: #bfcbc4;
-  --p-color-icon-disabled: #7b8b82;
-  --p-color-icon-emphasis: #7cb5ff;
-  --p-color-icon-on-emphasis: #10243d;
-  --p-color-icon-brand-on-bg-fill: #17241f;
+  --p-color-icon: #e4e1d9;
+  --p-color-icon-secondary: #c9c6be;
+  --p-color-icon-disabled: #7e7b73;
+  --p-color-icon-emphasis: #e0a2ac;
+  --p-color-icon-on-emphasis: #141312;
+  --p-color-icon-brand-on-bg-fill: #141312;
 
-  --p-color-border: #36443d;
-  --p-color-border-secondary: #2c3832;
-  --p-color-border-input: #7f8e86;
-  --p-color-border-hover: #9aaba2;
-  --p-color-border-disabled: #36443d;
-  --p-color-border-focus: #6aa9ff;
-  --p-color-border-emphasis: #6aa9ff;
+  --p-color-border: #35332e;
+  --p-color-border-secondary: #2b2a26;
+  --p-color-border-input: #8c887f;
+  --p-color-border-hover: #a8a69f;
+  --p-color-border-disabled: #35332e;
+  --p-color-border-focus: #e29aa6;
+  --p-color-border-emphasis: #e29aa6;
 
-  --p-color-bg-surface-info: #132e3e;
-  --p-color-bg-surface-info-hover: #183a4f;
-  --p-color-border-info: #27506b;
-  --p-color-text-info: #96d4f7;
-  --p-color-icon-info: #6dc1f2;
+  --p-color-bg-fill-info: #5b8cbb;
+  --p-color-bg-fill-success: #6aa88a;
+  --p-color-bg-fill-warning: #b98a4e;
 
-  --p-color-bg-surface-success: #12362a;
-  --p-color-bg-surface-success-hover: #184334;
-  --p-color-border-success: #245c47;
-  --p-color-text-success: #8fe0ba;
-  --p-color-icon-success: #5fd19d;
+  --p-color-bg-surface-info: #182a3b;
+  --p-color-bg-surface-info-hover: #1d3348;
+  --p-color-border-info: #2b4c69;
+  --p-color-text-info: #a6cbe8;
+  --p-color-icon-info: #7fb2da;
 
-  --p-color-bg-surface-caution: #383210;
-  --p-color-bg-surface-caution-hover: #453d15;
-  --p-color-border-caution: #665c22;
-  --p-color-text-caution: #f3df7a;
-  --p-color-icon-caution: #d8c355;
+  --p-color-bg-surface-success: #162b22;
+  --p-color-bg-surface-success-hover: #1c3529;
+  --p-color-border-success: #2a5341;
+  --p-color-text-success: #9fd4b8;
+  --p-color-icon-success: #72be97;
 
-  --p-color-bg-surface-warning: #3b2b12;
-  --p-color-bg-surface-warning-hover: #4b3717;
-  --p-color-border-warning: #6b5122;
-  --p-color-text-warning: #f5cb7a;
-  --p-color-icon-warning: #e5b257;
+  --p-color-bg-surface-caution: #332b12;
+  --p-color-bg-surface-caution-hover: #3f3516;
+  --p-color-border-caution: #5c4e22;
+  --p-color-text-caution: #e8d486;
+  --p-color-icon-caution: #c9ae55;
 
-  --p-color-bg-surface-critical: #3d191f;
-  --p-color-bg-surface-critical-hover: #4c2027;
-  --p-color-border-critical: #6b2a33;
-  --p-color-text-critical: #ffb3bc;
-  --p-color-icon-critical: #ff8a96;
-  --p-color-bg-fill-critical: #c81d34;
-  --p-color-bg-fill-critical-hover: #b0182d;
+  --p-color-bg-surface-warning: #352512;
+  --p-color-bg-surface-warning-hover: #423017;
+  --p-color-border-warning: #5f4522;
+  --p-color-text-warning: #e8be85;
+  --p-color-icon-warning: #d4a263;
 
-  --p-color-bg-surface-emphasis: #172f4d;
-  --p-color-bg-surface-emphasis-hover: #1d3c61;
-  --p-color-border-emphasis-subtle: #2d5384;
-  --p-color-text-emphasis-on-soft: #a3ccff;
-  --p-color-icon-emphasis-subtle: #7cb5ff;
+  --p-color-bg-surface-critical: #38181d;
+  --p-color-bg-surface-critical-hover: #451e24;
+  --p-color-border-critical: #63272f;
+  --p-color-text-critical: #f2b3b9;
+  --p-color-icon-critical: #e88c95;
+  --p-color-bg-fill-critical: #a64953;
+  --p-color-bg-fill-critical-hover: #933d47;
 
-  --p-color-bg-surface-neutral: #2c3832;
-  --p-color-border-neutral: #43524a;
-  --p-color-text-neutral: #e8ede9;
-  --p-color-icon-neutral: #bfcbc4;
+  --p-color-bg-surface-emphasis: #332024;
+  --p-color-bg-surface-emphasis-hover: #3f272c;
+  --p-color-border-emphasis-subtle: #5a343b;
+  --p-color-text-emphasis-on-soft: #edbcc4;
+  --p-color-icon-emphasis-subtle: #db9fa8;
 
-  --chart-muted: #66756d;
+  --p-color-bg-surface-neutral: #2b2a26;
+  --p-color-border-neutral: #403e39;
+  --p-color-text-neutral: #e8e5de;
+  --p-color-icon-neutral: #c9c6be;
+
+  --chart-muted: #787670;
 }

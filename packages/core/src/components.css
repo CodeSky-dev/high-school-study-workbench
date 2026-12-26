@@ -719,7 +719,7 @@ textarea.input {
   font-weight: var(--p-font-weight-medium);
 }
 
-/* Toast — inverse pine surface, 8px radius, floating shadow */
+/* Toast — inverse ink surface, 8px radius, floating shadow */
 .toast-item {
   display: flex;
   align-items: center;

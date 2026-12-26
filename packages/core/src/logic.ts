@@ -9,15 +9,15 @@ import type {
 } from "./schemas";
 
 export const SUBJECT_META: Record<Subject, { color: string; soft: string; label: string }> = {
-  语文: { color: "#b8372a", soft: "#fbeae7", label: "语文" },
-  数学: { color: "#0b62c4", soft: "#e6f0fc", label: "数学" },
-  英语: { color: "#0d7a6f", soft: "#e2f4f1", label: "英语" },
-  物理: { color: "#6c3fc5", soft: "#efe9fb", label: "物理" },
-  化学: { color: "#c96a12", soft: "#fcf0e2", label: "化学" },
-  生物: { color: "#3b8533", soft: "#e8f4e5", label: "生物" },
-  政治: { color: "#b52b65", soft: "#fae7ef", label: "政治" },
-  历史: { color: "#8b5e34", soft: "#f3ece4", label: "历史" },
-  地理: { color: "#4f62b5", soft: "#eaeef9", label: "地理" },
+  语文: { color: "#a64953", soft: "#f7e8ea", label: "语文" },
+  数学: { color: "#3d6896", soft: "#e9eff5", label: "数学" },
+  英语: { color: "#2f7a6a", soft: "#e5f1ee", label: "英语" },
+  物理: { color: "#6a5a94", soft: "#edeaf5", label: "物理" },
+  化学: { color: "#a87a3d", soft: "#f6eee0", label: "化学" },
+  生物: { color: "#5e9f7e", soft: "#e8f1ec", label: "生物" },
+  政治: { color: "#a85a7a", soft: "#f7e9ef", label: "政治" },
+  历史: { color: "#8a6a4e", soft: "#f3ece5", label: "历史" },
+  地理: { color: "#6b7a45", soft: "#eef0e4", label: "地理" },
 };
 
 export const REASON_ORDER: ErrorReason[] = ["concept", "reading", "calculation", "memory", "time", "method"];
