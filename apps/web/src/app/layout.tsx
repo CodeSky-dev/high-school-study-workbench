@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import "@fontsource/ibm-plex-sans/latin-300.css";
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource-variable/inter";
 import type { ReactNode } from "react";
 import { StudyProvider } from "@/components/study-provider";
 import "./globals.css";
@@ -22,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#161616" },
-    { media: "(prefers-color-scheme: dark)", color: "#161616" },
+    { media: "(prefers-color-scheme: light)", color: "#1c2d28" },
+    { media: "(prefers-color-scheme: dark)", color: "#141b18" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -31,12 +25,12 @@ export const viewport: Viewport = {
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#0f62fe",
-    colorText: "#161616",
-    colorTextSecondary: "#525252",
-    colorBackground: "#fcfcfd",
-    borderRadius: "0px",
-    fontFamily: '"IBM Plex Sans", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+    colorPrimary: "#22342f",
+    colorText: "#1f2a25",
+    colorTextSecondary: "#525d57",
+    colorBackground: "#fcfcfa",
+    borderRadius: "8px",
+    fontFamily: '"Inter Variable", Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
   },
 };
 

@@ -3,7 +3,7 @@ import { BrandMark } from "@/components/ui";
 export default function Loading() {
   return (
     <div className="min-h-[100dvh] bg-bg" aria-busy="true" aria-label="正在加载学习工作台">
-      <header className="shell-header flex h-12 items-center px-4">
+      <header className="shell-header flex h-14 items-center px-4">
         <div className="flex items-center gap-2.5">
           <BrandMark size={24} />
           <span className="text-base font-semibold text-[var(--shell-ink)]">笃学</span>
@@ -15,7 +15,7 @@ export default function Loading() {
             <div className="skeleton h-7 w-40" />
             <div className="skeleton h-4 w-64 max-w-full" />
           </div>
-          <div className="skeleton h-11 w-32" />
+          <div className="skeleton h-9 w-32" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="panel space-y-4 p-6">

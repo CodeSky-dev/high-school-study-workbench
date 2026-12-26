@@ -10,7 +10,7 @@ import {
   Play,
   Timer,
   WarningAltFilled,
-} from "@carbon/icons-react";
+} from "@/components/icons";
 import {
   PERIODS,
   SUBJECTS,
@@ -96,13 +96,13 @@ export function TodayView() {
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Primary next action — Carbon flat layer panel */}
+        {/* Primary next action */}
         <section className="panel flex flex-col p-4 sm:p-6 xl:col-span-8" aria-labelledby="next-task-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-brand-ink">下一项优先任务</p>
             {topTask && topDue ? (
               topDue.overdue ? (
-                <Tag tone="red">{topDue.label}</Tag>
+                <Tag tone="critical">{topDue.label}</Tag>
               ) : (
                 <span className="text-xs text-ink-2">截止：{topDue.label}</span>
               )
@@ -117,7 +117,7 @@ export function TodayView() {
           {topTask ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <SubjectBadge subject={topTask.subject} />
-              <Tag tone="outline">{topTask.priority === "high" ? "高优先级" : topTask.priority === "medium" ? "中优先级" : "低优先级"}</Tag>
+              <Tag tone={topTask.priority === "high" ? "warning" : "neutral"}>{topTask.priority === "high" ? "高优先级" : topTask.priority === "medium" ? "中优先级" : "低优先级"}</Tag>
               <span className="text-xs text-ink-2">预计 {topTask.estimatedPomodoros} 个番茄 · 已完成 {topTask.completedPomodoros} 个</span>
             </div>
           ) : null}
@@ -200,7 +200,7 @@ export function TodayView() {
                 <h2 id="today-tasks-title" className="section-title">优先推进</h2>
                 <span className="text-xs text-ink-2">{activeTasks.length} 项未完成</span>
               </div>
-              <button type="button" className="btn btn-ghost px-2 text-xs" onClick={() => setView("tasks")}>
+              <button type="button" className="btn btn-tertiary px-2 text-xs" onClick={() => setView("tasks")}>
                 全部任务 <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
@@ -260,7 +260,7 @@ export function TodayView() {
           <section className="section-block" aria-labelledby="today-schedule-title">
             <div className="section-head">
               <h2 id="today-schedule-title" className="section-title">今日课程</h2>
-              <button type="button" className="btn btn-ghost px-2 text-xs" onClick={() => setView("schedule")}>
+              <button type="button" className="btn btn-tertiary px-2 text-xs" onClick={() => setView("schedule")}>
                 课程表 <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
@@ -275,13 +275,13 @@ export function TodayView() {
                 {todayCourses.slice(0, 8).map(({ course, period }) => {
                   const isCurrent = period?.id === activePeriod;
                   return (
-                    <li key={course.id} className={`flex items-center justify-between gap-3 py-3 text-sm ${isCurrent ? "border-l-2 border-[var(--brand)] pl-3" : "pl-0.5"}`}>
+                    <li key={course.id} className={`flex items-center justify-between gap-3 py-3 text-sm ${isCurrent ? "rounded-md bg-[var(--p-color-bg-surface-emphasis)] px-2.5 text-ink" : "px-2.5"}`}>
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="shrink-0 font-mono text-xs text-ink-2 tabular">{period?.time.slice(0, 5)}</span>
                         <span className="truncate font-medium text-ink">{course.title}</span>
                       </div>
                       {isCurrent ? (
-                        <Tag tone="blue">进行中</Tag>
+                        <Tag tone="emphasis">进行中</Tag>
                       ) : (
                         <span className="shrink-0 text-xs text-ink-3">{period?.label}</span>
                       )}
@@ -295,7 +295,7 @@ export function TodayView() {
           <section className="section-block" aria-labelledby="due-review-title">
             <div className="section-head">
               <h2 id="due-review-title" className="section-title">错题复习</h2>
-              {dueMistakes.length > 0 ? <Tag tone="red">{dueMistakes.length} 题待复习</Tag> : <Tag tone="green">今日已完成</Tag>}
+              {dueMistakes.length > 0 ? <Tag tone="warning">{dueMistakes.length} 题待复习</Tag> : <Tag tone="success">今日已完成</Tag>}
             </div>
             {dueMistakes.length === 0 ? (
               <EmptyState
@@ -374,7 +374,7 @@ function ReflectionBox({ date, initial }: { date: string; initial: string }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-xs text-ink-3 tabular">
           <span>{value.length} / 500</span>
-          {saved ? <Tag tone="green">已保存</Tag> : <span className="hidden sm:inline">Ctrl + Enter 保存</span>}
+          {saved ? <Tag tone="success">已保存</Tag> : <span className="hidden sm:inline">Ctrl + Enter 保存</span>}
         </span>
         <button type="submit" className="btn btn-outline">保存总结</button>
       </div>

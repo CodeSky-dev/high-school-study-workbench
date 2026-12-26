@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Edit, Target } from "@carbon/icons-react";
+import { Download, Edit, Target } from "@/components/icons";
 import {
   MASTERY_META,
   REASON_META,
@@ -118,8 +118,8 @@ export function InsightsView() {
               <p className="mt-1 text-xs text-ink-2">单位：分钟</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-[var(--brand)]" aria-hidden="true" />今天</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-[var(--chart-muted)]" aria-hidden="true" />其他日期</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[var(--p-border-radius-050)] bg-[var(--chart-highlight)]" aria-hidden="true" />今天</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[var(--p-border-radius-050)] bg-[var(--chart-muted)]" aria-hidden="true" />其他日期</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-4 border-t border-dashed border-[var(--ink-secondary)]" aria-hidden="true" />目标 {stats.focusGoal}</span>
             </div>
           </div>
@@ -152,8 +152,10 @@ export function InsightsView() {
                       x={x}
                       y={y}
                       width={barW}
-                      height={Math.max(day.minutes > 0 ? 2 : 0, height)}
-                      fill={isToday ? "var(--brand)" : "var(--chart-muted)"}
+                      rx={4}
+                      ry={4}
+                      height={Math.max(day.minutes > 0 ? 4 : 0, height)}
+                      fill={isToday ? "var(--chart-highlight)" : "var(--chart-muted)"}
                     >
                       <title>{`${day.dateKey}：专注 ${day.minutes} 分钟，共 ${day.count} 段`}</title>
                     </rect>
@@ -162,7 +164,7 @@ export function InsightsView() {
                       y={Math.max(padT - 8, y - 7)}
                       textAnchor="middle"
                       fontSize="11"
-                      fontWeight={isToday ? "600" : "400"}
+                      fontWeight={isToday ? "650" : "450"}
                       fill={isToday ? "var(--brand-text)" : "var(--ink-secondary)"}
                       style={{ fontFamily: "var(--font-body)" }}
                     >
@@ -173,7 +175,7 @@ export function InsightsView() {
                       y={svgH - 14}
                       textAnchor="middle"
                       fontSize="12"
-                      fontWeight={isToday ? "600" : "400"}
+                      fontWeight={isToday ? "650" : "450"}
                       fill={isToday ? "var(--brand-text)" : "var(--ink-secondary)"}
                       style={{ fontFamily: "var(--font-body)" }}
                     >
@@ -203,7 +205,7 @@ export function InsightsView() {
                 <li key={item.subject}>
                   <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
                     <span className="flex items-center gap-2 font-medium text-ink">
-                      <span className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
                       {item.subject}
                     </span>
                     <span className="text-ink-2 tabular">{item.minutes} 分钟 · {item.percent}%</span>
@@ -255,7 +257,7 @@ export function InsightsView() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
           <span>深色外框标记今天的位置</span>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="h-3 w-3 bg-[var(--surface-muted)] border border-line" aria-hidden="true" /><span>0 分钟</span>
+            <span className="heatmap-0 h-3 w-3" aria-hidden="true" /><span>0 分钟</span>
             <span className="heatmap-1 ml-1 h-3 w-3" aria-hidden="true" /><span>&lt;45</span>
             <span className="heatmap-2 ml-1 h-3 w-3" aria-hidden="true" /><span>45–89</span>
             <span className="heatmap-3 ml-1 h-3 w-3" aria-hidden="true" /><span>90–149</span>

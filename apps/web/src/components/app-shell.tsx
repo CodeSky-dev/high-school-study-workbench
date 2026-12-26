@@ -22,8 +22,8 @@ import {
   Timer,
   UserAvatar,
   WarningFilled,
-  type CarbonIconType,
-} from "@carbon/icons-react";
+  type LucideIcon,
+} from "@/components/icons";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { toDateKey } from "@study/core";
 import { useStudy, type ViewKey } from "./study-provider";
@@ -41,7 +41,7 @@ interface NavItem {
   key: ViewKey;
   label: string;
   shortLabel: string;
-  icon: CarbonIconType;
+  icon: LucideIcon;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -54,6 +54,11 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "insights", label: "学习分析", shortLabel: "分析", icon: ChartLine },
 ];
 
+const NAV_GROUPS: { label: string; keys: ViewKey[] }[] = [
+  { label: "今日与安排", keys: ["today", "planner", "tasks", "schedule"] },
+  { label: "专注与复盘", keys: ["focus", "mistakes", "insights"] },
+];
+
 function SyncIndicator() {
   const { syncStatus, cloudEnabled, syncNow } = useStudy();
 
@@ -62,7 +67,7 @@ function SyncIndicator() {
       <button
         type="button"
         onClick={() => void syncNow()}
-        className="shell-action shell-action-wide text-xs text-[#ff8389]"
+        className="shell-action shell-action-wide text-xs text-[var(--p-color-shell-danger)]"
         title="云同步未完成，点击重试（本机数据已保存）"
       >
         <WarningFilled size={16} aria-hidden="true" />
@@ -82,7 +87,7 @@ function SyncIndicator() {
 
   return (
     <span
-      className="hidden h-12 items-center gap-1.5 px-3 text-xs text-[var(--shell-muted)] xl:inline-flex"
+      className="hidden h-10 items-center gap-1.5 px-2.5 text-xs text-[var(--p-color-shell-muted)] xl:inline-flex"
       title={cloudEnabled ? item.title : "数据保存在当前浏览器本地存储"}
     >
       <IconComp size={15} aria-hidden="true" />
@@ -129,7 +134,7 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
         <span className="font-medium text-ink">存储方式：本机</span>
         <span className="text-ink-3">自动保存</span>
       </div>
-      <button type="button" className="btn btn-ghost -ml-3 mt-2 px-3 text-xs" onClick={() => setSettingsOpen(true)}>
+      <button type="button" className="btn btn-tertiary -ml-3 mt-2 px-3 text-xs" onClick={() => setSettingsOpen(true)}>
         备份与数据管理 <ArrowRight size={14} aria-hidden="true" />
       </button>
     </div>
@@ -155,13 +160,13 @@ function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
     <div className="border-t border-line px-4 py-4">
       <p className="text-xs font-medium text-ink-2">{state.profile.examName}</p>
       <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="data-num text-[40px] leading-none text-ink">{daysLeft}</span>
+        <span className="data-num text-4xl leading-none text-ink">{daysLeft}</span>
         <span className="text-xs text-ink-2">天后考试</span>
       </div>
       <p className="mt-2 truncate text-xs text-ink-3">
         {state.profile.targetUniversity ? `目标：${state.profile.targetUniversity}` : "未设置目标院校"}
       </p>
-      <button type="button" className="btn btn-ghost -ml-3 mt-2 px-3 text-xs" onClick={open}>
+      <button type="button" className="btn btn-tertiary -ml-3 mt-2 px-3 text-xs" onClick={open}>
         修改目标 <ArrowRight size={14} aria-hidden="true" />
       </button>
     </div>
@@ -232,11 +237,11 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-[100dvh] pt-12">
-      {/* Carbon UI Shell global header — fixed Gray 100 */}
-      <header className="shell-header fixed inset-x-0 top-0 z-40 h-12">
-        <div className="flex h-12 items-center justify-between">
-          <div className="flex h-12 min-w-0 items-center lg:w-64 lg:border-r lg:border-[var(--shell-line)]">
+    <div className="min-h-[100dvh] pt-14">
+      {/* Polaris top bar — 56px deep pine */}
+      <header className="shell-header fixed inset-x-0 top-0 z-40 h-14">
+        <div className="flex h-14 items-center justify-between px-2 sm:px-3">
+          <div className="flex h-14 min-w-0 items-center lg:w-64 lg:border-r lg:border-[var(--p-color-shell-line)]">
             <button
               ref={menuButtonRef}
               type="button"
@@ -246,33 +251,34 @@ export function AppShell() {
               aria-expanded={mobileNavOpen}
               aria-controls="mobile-navigation"
             >
-              <Menu size={22} aria-hidden="true" />
+              <Menu size={20} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => selectView("today")}
-              className="flex h-12 min-w-0 items-center gap-2.5 px-3 text-left lg:w-full lg:px-4"
+              className="flex h-11 min-w-0 items-center gap-2.5 rounded-lg px-2 text-left lg:w-full lg:px-3"
               aria-label="笃学首页"
             >
-              <BrandMark size={24} />
-              <span className="text-base font-semibold tracking-[0.04em] text-[var(--shell-ink)]">笃学</span>
-              <span className="mx-1 hidden h-4 w-px bg-[var(--shell-line)] sm:block" aria-hidden="true" />
-              <span className="hidden text-xs text-[var(--shell-muted)] sm:block">学习工作台</span>
+              <BrandMark size={28} />
+              <span className="text-base font-semibold tracking-[0.04em] text-[var(--p-color-shell-ink)]">笃学</span>
+              <span className="mx-0.5 hidden h-4 w-px bg-[var(--p-color-shell-line)] sm:block" aria-hidden="true" />
+              <span className="hidden text-xs text-[var(--p-color-shell-muted)] sm:block">学习工作台</span>
             </button>
           </div>
 
-          <div className="flex h-12 items-center">
+          <div className="flex h-14 items-center gap-1">
             <MiniTimerIndicator />
             <SyncIndicator />
             <button
               type="button"
-              className="shell-action shell-action-wide"
+              className="shell-search"
               onClick={() => setPaletteOpen(true)}
               aria-label="搜索任务或打开快捷操作"
               title="搜索与快捷操作（Ctrl+K / ⌘K）"
             >
-              <Search size={18} aria-hidden="true" />
-              <span className="hidden text-xs 2xl:inline">搜索</span>
+              <Search size={16} aria-hidden="true" />
+              <span className="hidden text-xs md:inline">搜索</span>
+              <kbd className="shell-kbd hidden lg:inline-flex" aria-hidden="true">⌘K</kbd>
             </button>
             <button
               type="button"
@@ -281,7 +287,7 @@ export function AppShell() {
               aria-label={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
               title={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
             >
-              {theme === "dark" ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+              {theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -290,39 +296,46 @@ export function AppShell() {
               aria-label="打开设置与数据备份"
               title="设置与数据备份"
             >
-              <Settings size={20} aria-hidden="true" />
+              <Settings size={19} aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Desktop Carbon SideNav */}
+      {/* Desktop pine rail */}
       <aside
-        className="fixed bottom-0 left-0 top-12 z-30 hidden w-64 flex-col border-r border-line bg-[var(--surface-elevated)] lg:flex"
+        className="rail-frame fixed bottom-0 left-0 top-14 z-30 hidden w-64 flex-col lg:flex"
         aria-label="主导航"
       >
-        <p className="px-4 pb-2 pt-5 text-xs font-semibold text-ink-2">功能导航</p>
-        <nav className="space-y-0.5" aria-label="工作台功能">
-          {NAV_ITEMS.map((item) => {
-            const ItemIcon = item.icon;
-            const active = view === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                data-active={active}
-                className="nav-item"
-                onClick={() => setView(item.key)}
-                aria-current={active ? "page" : undefined}
-              >
-                <ItemIcon size={16} aria-hidden="true" className="shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                {item.key === "mistakes" && dueMistakeCount > 0 ? (
-                  <span className="tag tag-red">{dueMistakeCount}</span>
-                ) : null}
-              </button>
-            );
-          })}
+        <nav className="rail-nav mt-2 overflow-y-auto px-3 pb-4" aria-label="工作台功能">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="mb-4 last:mb-0">
+              <p className="px-3 pb-1.5 pt-2 text-xs font-medium text-[var(--p-color-shell-muted)]">{group.label}</p>
+              <div className="space-y-0.5">
+                {group.keys.map((key) => {
+                  const item = NAV_ITEMS.find((entry) => entry.key === key)!;
+                  const ItemIcon = item.icon;
+                  const active = view === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      data-active={active}
+                      className="nav-item"
+                      onClick={() => setView(item.key)}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <ItemIcon size={17} aria-hidden="true" className="shrink-0" />
+                      <span className="flex-1">{item.label}</span>
+                      {item.key === "mistakes" && dueMistakeCount > 0 ? (
+                        <span className="tag tag-warning">{dueMistakeCount}</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="mt-auto">
@@ -333,12 +346,12 @@ export function AppShell() {
         </div>
       </aside>
 
-      {/* Mobile slide-out navigation */}
+      {/* Mobile slide-out navigation — light Polaris navigation surface */}
       {mobileNavOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 h-full w-full cursor-default bg-black/50"
+            className="absolute inset-0 h-full w-full cursor-default bg-[var(--p-color-bg-backdrop)]"
             onClick={() => setMobileNavOpen(false)}
             aria-label="关闭功能导航"
           />
@@ -348,53 +361,63 @@ export function AppShell() {
             role="dialog"
             aria-modal="true"
             aria-label="功能导航"
-            className="relative flex h-full w-[min(320px,86vw)] flex-col overflow-y-auto border-r border-line bg-[var(--surface-elevated)]"
+            className="relative flex h-full w-[min(320px,86vw)] flex-col overflow-y-auto rounded-r-2xl border-r border-line bg-[var(--p-color-bg-surface)] shadow-2xl"
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
               <span className="flex items-center gap-2.5 text-base font-semibold text-ink">
-                <BrandMark size={24} /> 笃学学习工作台
+                <BrandMark size={26} /> 笃学学习工作台
               </span>
               <button
                 type="button"
-                className="btn btn-ghost btn-icon text-ink"
+                className="btn btn-tertiary btn-icon text-ink"
                 onClick={() => setMobileNavOpen(false)}
                 aria-label="关闭功能导航"
               >
                 <Close size={20} aria-hidden="true" />
               </button>
             </div>
-            <nav className="py-3" aria-label="移动端全部功能">
-              {NAV_ITEMS.map((item) => {
-                const ItemIcon = item.icon;
-                const active = view === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    data-active={active}
-                    className="nav-item !min-h-[44px]"
-                    onClick={() => selectView(item.key)}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <ItemIcon size={18} aria-hidden="true" className="shrink-0" />
-                    <span className="flex-1">{item.label}</span>
-                    {item.key === "mistakes" && dueMistakeCount > 0 ? (
-                      <span className="tag tag-red">{dueMistakeCount}</span>
-                    ) : null}
-                  </button>
-                );
-              })}
+            <nav className="px-3 py-3" aria-label="移动端全部功能">
+              {NAV_GROUPS.map((group, index) => (
+                <div key={group.label} className={index > 0 ? "mt-3" : ""}>
+                  <p className="px-3 pb-1.5 pt-1 text-xs font-medium text-ink-3">{group.label}</p>
+                  <div className="space-y-0.5">
+                    {group.keys.map((key) => {
+                      const item = NAV_ITEMS.find((entry) => entry.key === key)!;
+                      const ItemIcon = item.icon;
+                      const active = view === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          data-active={active}
+                          className="nav-item !min-h-[44px]"
+                          onClick={() => selectView(item.key)}
+                          aria-current={active ? "page" : undefined}
+                        >
+                          <ItemIcon size={18} aria-hidden="true" className="shrink-0" />
+                          <span className="flex-1">{item.label}</span>
+                          {item.key === "mistakes" && dueMistakeCount > 0 ? (
+                            <span className="tag tag-warning">{dueMistakeCount}</span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
-            <ExamSummary onOpenSettings={() => setMobileNavOpen(false)} />
-            <div className="border-t border-line px-4 py-4">
-              <AuthBlock clerkEnabled={clerkEnabled} />
+            <div className="mt-auto">
+              <ExamSummary onOpenSettings={() => setMobileNavOpen(false)} />
+              <div className="border-t border-line px-4 py-4">
+                <AuthBlock clerkEnabled={clerkEnabled} />
+              </div>
             </div>
           </div>
         </div>
       ) : null}
 
       <div className="lg:pl-64">
-        <main id="main-content" className="mx-auto max-w-[1584px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12" tabIndex={-1}>
+        <main id="main-content" className="mx-auto max-w-[96rem] px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10" tabIndex={-1}>
           {view === "today" ? <TodayView /> : null}
           {view === "planner" ? <PlannerView /> : null}
           {view === "tasks" ? <TasksView /> : null}
@@ -407,7 +430,7 @@ export function AppShell() {
 
       {/* Mobile bottom bar: 4 primary destinations + full navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-[var(--surface-elevated)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-[var(--p-color-bg-surface)] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="移动端快捷导航"
       >
@@ -419,15 +442,15 @@ export function AppShell() {
               key={item.key}
               type="button"
               onClick={() => selectView(item.key)}
+              data-active={active}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs ${active ? "font-semibold text-brand-ink" : "text-ink-2"}`}
+              className="bottom-nav-item"
             >
-              {active ? <span className="absolute inset-x-0 top-0 h-0.5 bg-[var(--brand)]" aria-hidden="true" /> : null}
-              <span className="relative">
+              <span className="bottom-nav-icon relative">
                 <ItemIcon size={20} aria-hidden="true" />
                 {item.key === "mistakes" && dueMistakeCount > 0 ? (
                   <span
-                    className="absolute -right-3 -top-1.5 flex h-4 min-w-4 items-center justify-center bg-[#da1e28] px-1 text-[10px] font-semibold leading-none text-white"
+                    className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--p-color-bg-fill-critical)] px-1 text-[10px] font-semibold leading-none text-[var(--p-color-text-critical-on-fill)]"
                     aria-label={`${dueMistakeCount} 道错题待复习`}
                   >
                     {dueMistakeCount}
@@ -441,13 +464,13 @@ export function AppShell() {
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
-          className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs ${["planner", "schedule", "insights"].includes(view) ? "font-semibold text-brand-ink" : "text-ink-2"}`}
+          className="bottom-nav-item"
+          data-active={["planner", "schedule", "insights"].includes(view)}
           aria-label="打开全部功能"
         >
-          {["planner", "schedule", "insights"].includes(view) ? (
-            <span className="absolute inset-x-0 top-0 h-0.5 bg-[var(--brand)]" aria-hidden="true" />
-          ) : null}
-          <Grid size={20} aria-hidden="true" />
+          <span className="bottom-nav-icon">
+            <Grid size={20} aria-hidden="true" />
+          </span>
           <span>更多</span>
         </button>
       </nav>

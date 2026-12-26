@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TrashCan } from "@carbon/icons-react";
+import { TrashCan } from "@/components/icons";
 
 export function DeleteButton({ onDelete, label = "删除" }: { onDelete: () => void; label?: string }) {
   const [confirming, setConfirming] = useState(false);

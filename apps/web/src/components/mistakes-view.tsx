@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Add, Book, ChevronRight, Close, Edit, Notebook, Search } from "@carbon/icons-react";
+import { Add, Book, ChevronRight, Close, Edit, Notebook, Search } from "@/components/icons";
 import {
   MASTERY_META,
   REASON_META,
@@ -84,18 +84,18 @@ export function MistakesView() {
         </div>
 
         <div
-          className="flex h-3 w-full bg-[var(--surface-muted)]"
+          className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-[var(--p-color-bg-surface-tertiary)]"
           role="img"
           aria-label={`掌握度分布：未掌握 ${stageCounts[0]} 道，待巩固 ${stageCounts[1]} 道，基本掌握 ${stageCounts[2]} 道，已掌握 ${stageCounts[3]} 道`}
         >
           {stageCounts.map((count, i) =>
             count > 0 ? (
-              <div key={i} style={{ width: `${(count / total) * 100}%` }} className={`mastery-${i}`} />
+              <div key={i} style={{ width: `${(count / total) * 100}%` }} className={`mastery-${i} !rounded-none`} />
             ) : null,
           )}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-[var(--line)] sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {MASTERY_META.map((label, level) => {
             const active = mastery === level;
             const pct = state.mistakes.length === 0 ? 0 : Math.round((stageCounts[level]! / state.mistakes.length) * 100);
@@ -103,13 +103,13 @@ export function MistakesView() {
               <button
                 key={label}
                 type="button"
-                className={`p-3.5 text-left transition-colors sm:p-4 ${active ? "bg-[var(--brand-soft)]" : "bg-[var(--surface-elevated)] hover:bg-surface-hover"}`}
-                style={active ? { boxShadow: "inset 0 0 0 2px var(--brand)" } : undefined}
+                className={`choice-card flex-col !gap-1 p-3.5 sm:p-4`}
+                data-active={active}
                 onClick={() => setMastery(active ? "all" : level)}
                 aria-pressed={active}
               >
                 <span className={`flex items-center gap-2 text-xs font-medium ${active ? "text-brand-ink" : "text-ink-2"}`}>
-                  <span className={`mastery-${level} h-2.5 w-2.5 shrink-0`} aria-hidden="true" />
+                  <span className={`mastery-${level} h-2.5 w-2.5 shrink-0 rounded-full`} aria-hidden="true" />
                   {label}
                 </span>
                 <span className="mt-2 flex items-baseline gap-2">
@@ -138,7 +138,7 @@ export function MistakesView() {
           ))}
         </div>
 
-        <div className="panel border-t-0 p-4">
+        <div className="panel p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex min-h-[44px] w-fit cursor-pointer items-center gap-3 text-sm text-ink">
               <input type="checkbox" className="checkbox" checked={onlyDue} onChange={(e) => setOnlyDue(e.target.checked)} />
@@ -147,7 +147,7 @@ export function MistakesView() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative flex-1 sm:w-64 sm:flex-none">
                 <label htmlFor="mistake-search" className="sr-only">搜索错题</label>
-                <Search size={16} className="pointer-events-none absolute left-3 top-3 text-ink-2" aria-hidden="true" />
+                <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden="true" />
                 <input
                   id="mistake-search"
                   className={`input pl-9 ${query ? "pr-10" : ""}`}
@@ -158,7 +158,7 @@ export function MistakesView() {
                 {query ? (
                   <button
                     type="button"
-                    className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-ink-2 hover:text-ink"
+                    className="absolute right-0.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-2 hover:bg-surface-hover hover:text-ink"
                     onClick={() => setQuery("")}
                     aria-label="清空搜索关键词"
                   >
@@ -203,7 +203,7 @@ export function MistakesView() {
               return (
                 <article
                   key={item.id}
-                  className="grid min-w-0 grid-cols-1 items-start gap-3 px-4 py-4 transition-colors hover:bg-surface md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:items-center xl:gap-4 xl:px-5"
+                  className="grid min-w-0 grid-cols-1 items-start gap-3 px-4 py-4 transition-colors hover:bg-surface-hover md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_120px_248px] xl:items-center xl:gap-4 xl:px-5"
                 >
                   <div className="min-w-0 md:col-span-2 xl:col-span-1">
                     <button
@@ -226,7 +226,7 @@ export function MistakesView() {
 
                   <div>
                     {item.mastery === 3 ? (
-                      <Tag tone="green">已掌握</Tag>
+                      <Tag tone="success">已掌握</Tag>
                     ) : (
                       <p className={`text-sm font-medium ${due.overdue ? "text-danger" : "text-ink"}`}>
                         {due.overdue ? due.label : due.label === "今天" ? "今天复习" : `${due.label} 复习`}
@@ -267,17 +267,17 @@ export function MistakesView() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <SubjectBadge subject={detail.subject} />
-              <Tag tone="outline">{REASON_META[detail.reason]}</Tag>
-              <Tag tone="blue">{MASTERY_META[detail.mastery]}</Tag>
+              <Tag tone="neutral">{REASON_META[detail.reason]}</Tag>
+              <Tag tone="emphasis">{MASTERY_META[detail.mastery]}</Tag>
               <span className="ml-auto text-xs text-ink-2">下次复习：{formatShortDate(detail.nextReviewDate)}</span>
             </div>
 
-            <section className="mt-5 border-t border-line pt-4">
+            <section className="mt-5 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
               <h3 className="text-sm font-semibold text-ink">题干与关键条件</h3>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-2">{detail.question || "未填写题干"}</p>
             </section>
 
-            <section className="mt-5 bg-[var(--surface)] p-4">
+            <section className="mt-5 rounded-xl border border-line bg-[var(--p-color-bg-surface-secondary)] p-4">
               <h3 className="text-sm font-semibold text-brand-ink">正确思路与注意事项</h3>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{detail.solution || "未填写解析思路"}</p>
             </section>
@@ -286,7 +286,7 @@ export function MistakesView() {
               <p className="mt-4 text-xs text-ink-3">标签：{detail.tags.join(" / ")}</p>
             ) : null}
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+            <div className="modal-actions-split">
               <DeleteButton
                 onDelete={() => {
                   store.deleteMistake(detail.id);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Add, Edit, Renew } from "@carbon/icons-react";
+import { Add, Edit, Renew } from "@/components/icons";
 import { PERIODS, SUBJECTS, SUBJECT_META, createSeedCourses, type CourseSlot, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
 import { Modal, PageHeader } from "./ui";
@@ -108,7 +108,7 @@ export function ScheduleView() {
                         >
                           <button
                             type="button"
-                            className={`group flex min-h-[50px] w-full items-center justify-center rounded-none border border-transparent px-2 py-1.5 text-left transition-colors hover:border-[var(--brand)] hover:bg-surface-hover focus-visible:border-[var(--brand)] ${course ? "justify-start" : ""}`}
+                            className={`group flex min-h-[50px] w-full items-center justify-center rounded-md border border-transparent px-2 py-1.5 text-left transition-colors hover:border-[var(--p-color-border-emphasis)] hover:bg-surface-hover focus-visible:border-[var(--p-color-border-emphasis)] ${course ? "justify-start" : ""}`}
                             style={
                               course
                                 ? {
@@ -192,7 +192,7 @@ function CourseCellForm({ dayOfWeek, periodId, initial, onClose }: { dayOfWeek: 
       <p className="label mt-4">常用科目</p>
       <div className="flex flex-wrap gap-2">
         {SUBJECTS.map((s) => (
-          <button key={s} type="button" className={`btn btn-outline px-3 text-xs ${title === s ? "!bg-[var(--brand-soft)] font-semibold" : ""}`} onClick={() => setTitle(s)}>
+          <button key={s} type="button" className={`btn px-3 text-xs ${title === s ? "btn-primary" : "btn-outline"}`} onClick={() => setTitle(s)}>
             {s}
           </button>
         ))}
@@ -200,7 +200,7 @@ function CourseCellForm({ dayOfWeek, periodId, initial, onClose }: { dayOfWeek: 
         <button type="button" className="btn btn-outline px-3 text-xs" onClick={() => setTitle("周测")}>周测</button>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+      <div className="modal-actions-split">
         <button
           type="button"
           className="btn btn-danger"

@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { CheckmarkFilled, Close } from "@carbon/icons-react";
+import { CheckmarkFilled, Close } from "@/components/icons";
 import {
   getBrowserStore,
 } from "./store-client";
@@ -328,7 +328,7 @@ export function StudyProvider({
     <StudyContext.Provider value={value}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-brand focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-[var(--on-brand)]"
       >
         跳到主要内容
       </a>
@@ -337,12 +337,12 @@ export function StudyProvider({
         {toasts.map((toast) => (
           <div key={toast.id} role="status" className="toast-item toast-enter pointer-events-auto">
             <span className="flex min-w-0 items-center gap-2.5">
-              <CheckmarkFilled size={18} className="shrink-0 text-success" aria-hidden="true" />
+              <CheckmarkFilled size={18} className="shrink-0 text-[var(--p-color-icon-toast-success)]" aria-hidden="true" />
               <span className="min-w-0 break-words">{toast.message}</span>
             </span>
             <button
               type="button"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink-2 hover:bg-surface-hover hover:text-ink"
+              className="toast-close"
               onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
               aria-label="关闭通知"
             >

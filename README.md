@@ -2,7 +2,7 @@
 
 笃学是一款面向高中生的本地优先学习工作台，覆盖任务管理、番茄专注、错题间隔复习、课程表与考试目标周计划。未登录或未配置后端时即可完整使用，数据自动保存在本机浏览器；配置账号与数据库后可开启跨设备同步。
 
-视觉系统基于 **IBM Carbon Design System** 全量重做，遵循高信息密度工具界面的排版、色彩与组件规范。
+视觉系统以 **Shopify Polaris Design System** 的令牌分层与组件契约为蓝本洁净室实现，并以深松绿外壳、暖纸白表面与矿物蓝焦点建立笃学自有的识别。
 
 ![今日概览](./docs/screenshots/today-dashboard.webp)
 
@@ -13,33 +13,36 @@
   </tr>
 </table>
 
-## 设计系统：IBM Carbon
+## 设计系统：Polaris 契约（洁净室实现）
 
-### 选型理由
+### 选型与实现说明
 
-高中生日常面对的是高密度、强时效的任务排期、表格录入与计时数据。相比偏消费级或营销页风格的设计语言，IBM Carbon 更适合这类生产力工具：
+高中生日常面对的是高密度、强时效的任务排期、表格录入与计时数据。Polaris 是经过大规模后台与工作台验证的企业级产品设计体系，Impeccable `typography.md` 也明确点名 Polaris 的固定 `rem` 字号阶梯（按断点调整、不使用 `clamp()` 流式字号）：
 
-- **原生高密度网格**：Carbon 以 2x 网格（8px 基准）和 12 列栅格组织页面，适合侧栏导航、数据表格、表单面板与指标块并列的工作台结构。
-- **明确的层级而非装饰**：通过 Gray 10 / Gray 100 底色与图层（layer）的明暗递进、1px 分隔线和左侧 4px 选中指示条表达层级，不依赖阴影、渐变或圆角堆叠。
-- **专为数据与混合文字设计的字体**：IBM Plex Sans 自带 `tabular-nums` 等宽数字与清晰的中性笔画，适合倒计时读数与表格；IBM Plex Mono 用于快捷键与代码信息。
-- **无障碍优先**：组件焦点态、触控尺寸、Content Switcher、Notification 与 Modal 交互均有成熟规范可循。
+- **尺度与语义分层**：`--p-space-*`（4px 基准）、`--p-border-radius-*`、`--p-font-*`、`--p-shadow-*` 等尺度令牌与 `--p-color-*` 语义角色分离，浅色与深色主题只替换语义映射。
+- **主按钮与强调色分工**：主按钮使用深色品牌填充与实体按压反馈，蓝色强调色专注焦点、链接与选中边框，避免整屏亮蓝按钮的廉价感。
+- **克制的圆角与实体层次**：8px 控件圆角、12px 卡片、16px 弹窗、1px 边框与内嵌 bevel 阴影，既保持工具界面的秩序，也避免直角几何的冷硬。
+- **无障碍优先**：控件边界 ≥ 3:1、正文 ≥ 4.5:1、2px 外部焦点环、44px 移动端触控目标与完整的减少动态效果支持。
+
+本项目不安装 `@shopify/polaris`、`@shopify/polaris-tokens` 或 `@shopify/polaris-icons`：上游 Polaris React 已归档且仅声明 React 18 对等依赖（本项目为 React 19）；上游 Polaris 自定义许可证仅授权与 Shopify 软件或服务集成互操作的应用，并要求独立应用视觉上明显区分；Polaris 图标资产仅限 Shopify 平台合作伙伴使用。因此令牌与组件在 `packages/core/src` 中以自有代码洁净室实现，字体使用 OFL 许可的 Inter Variable，图标使用 ISC 许可的 Lucide。
 
 ### 落地规范
 
 | 维度 | 规范 |
 | --- | --- |
-| 主色与交互 | Blue 60 `#0f62fe`（主按钮/进度/焦点环），悬停 Blue 70 `#0043ce`，按下 Blue 80 `#002d9c`；浅色背景上的蓝色文字使用 Blue 70 保证对比度 |
-| 浅色主题（Gray 10） | 页面画布 `#f4f4f4`，内容图层 `#fcfcfd`（避免刺眼纯白），次级填充 `#e8e8e8`，边框 `#e0e0e0`，底线输入框底线 `#8d8d8d` |
-| 深色主题（Gray 100） | 页面画布 `#161616`，内容图层 `#262626`，次级填充 `#393939`，边框 `#393939`，底线 `#8d8d8d` |
-| 顶栏（UI Shell） | 固定 48px Gray 100 `#161616` 全局顶栏，桌面左侧 256px SideNav（选中项 4px 蓝色左条 + 灰底），移动端抽屉 + 底部 5 项快捷导航 |
-| 几何与圆角 | 全局 **0px 直角**（面板、按钮、输入框、弹窗、进度条、热力格）；仅 Tag 与复选框保留 2px 微圆角 |
-| 字体 | 英文与数字使用 `@fontsource/ibm-plex-sans`（300/400/500/600/700），等宽使用 `@fontsource/ibm-plex-mono`（400/500），中文回退至思源黑体 / 苹方 / 微软雅黑 |
-| 图标 | 统一使用 `@carbon/icons-react`（16 / 20 / 24px，统一 `aria-hidden` 与可访问标签） |
-| 组件 | Carbon Button（Primary / Secondary / Tertiary / Ghost / Danger）、Content Switcher、填充式底线 Text Input、Tag、Tabs、Data Table、Inline / Toast Notification、全通栏分栏页脚 Modal |
-| 动效 | Carbon productive motion（`cubic-bezier(0.2, 0, 0.38, 0.9)`），仅保留状态切换的短暂过渡与骨架淡入，完整支持 `prefers-reduced-motion` |
-| 对比度 | 正文、次级文字、占位文字、按钮文字与语义标签组合均经脚本校验满足 WCAG AA（正文 ≥ 4.5:1，底线/边框 ≥ 3:1） |
+| 主按钮（brand fill） | 深松绿 `#22342f` 填充配暖纸白文字，悬停 `#1a2823`，按下 `#121d19` 并切换内凹阴影；深色主题反转为浅松绿 `#e8eee9` 配深墨文字 `#17241f` |
+| 强调与焦点（emphasis） | 矿物蓝 `#005bd3` 用于焦点环、选中边框与强调进度；浅底链接文字 `#004bb5`（深色 `#a3ccff`）；深色焦点 `#6aa9ff` |
+| 浅色主题 | 画布 `#f2f1ec`，表面 `#fcfcfa`（非纯白），次级表面 `#f7f6f2`，主文字 `#1f2a25`，次要文字 `#525d57`，输入边框 `#74807a` |
+| 深色主题 | 画布 `#141b18`，表面 `#1d2622`，次级表面 `#232e29`，主文字 `#e8ede9`，次级文字 `#bfcbc4`，输入边框 `#7f8e86` |
+| 深松绿外壳 | 固定 56px 顶栏与桌面 256px 侧轨连成 L 形框架（`#1c2d28`），选中导航为暖纸白 `#f4f1e8` 圆角药丸配深松绿文字；移动端抽屉与底部 5 项导航 |
+| 几何与圆角 | 控件 8px、卡片 12px、弹窗 16px（窄屏贴底 sheet）、复选框 4px、标签 8px、进度条 4px；仅头像圆点等小标识使用全圆 |
+| 字体 | 英文与数字使用 `@fontsource-variable/inter`（Inter Variable，连续字重 100–900）；正文 450、按钮/标签 550、标题 650、强调 700；中文回退至苹方 / 思源黑体 / 微软雅黑；字号使用固定 rem 阶梯 |
+| 图标 | 统一使用 `lucide-react`（16 / 20 / 24px，`stroke-width: 1.8`，统一 `aria-hidden` 与可访问标签） |
+| 组件 | Polaris Button（Primary / Secondary / Tertiary / Plain / Danger / Danger Solid）、近白 bevel 次要按钮、完整边框 8px 输入框与 2px 焦点环、8px 圆角语义 Badge、透明选中 Tabs、分段 Switcher、12px 圆角语义 Banner、Action List、inverse Toast、右对齐按钮组页脚 Modal |
+| 动效 | productive easing `cubic-bezier(0.25, 0.1, 0.25, 1)`，持续 100–200ms，仅作用于 `transform`、`opacity` 与状态颜色，完整支持 `prefers-reduced-motion` |
+| 对比度 | 正文、次级/占位文字、按钮文字、语义标签与外壳文字均满足 WCAG 2.1 AA（正文 ≥ 4.5:1，边框/焦点/图标 ≥ 3:1），由单元测试自动校验 |
 
-设计上下文记录在 `.impeccable.md`，核心颜色令牌定义在 `packages/core/src/styles.css`，两端通过 `@theme inline` 映射到 Tailwind CSS v4。
+设计上下文记录在 `.impeccable.md`，尺度与语义令牌定义在 `packages/core/src/styles.css`，共享组件层定义在 `packages/core/src/components.css`，两端通过 `@theme inline` 映射到 Tailwind CSS v4。
 
 ## 功能模块
 
@@ -48,7 +51,7 @@
 | 今日概览 | 下一项优先任务、一键开始专注、今日专注目标进度与四项指标、优先推进列表与快速添加、今日总结、今日课程与到期错题入口 |
 | 周计划 | 录入 1–6 科当前分与目标分，按分差倒推每周各科时间配比；均衡分配 / 基础优先 / 限时训练三种策略；参考近 7 天专注时长；同周幂等生成或更新学习任务 |
 | 学习任务 | 新建、编辑、完成与二次确认删除；P1/P2/P3 优先级、科目、类型、截止日期与预计番茄数；状态页签、关键词与科目筛选、逾期提示、localStorage 持久化 |
-| 专注计时 | 25/5 标准专注、45/10 长时专注、15/3 短时专注与 5–120 分钟自定义时长；基于时间戳的防漂移倒计时；任务关联自动累计番茄；本地合成雨声；全屏专注模式；完成自动写入记录 |
+| 专注计时 | 25/5 标准专注、45/10 长时专注、15/3 短时专注与 5–120 分钟自定义时长；基于时间戳的防漂移倒计时；任务关联自动累计番茄；本地合成雨声；全屏专注模式（局部暗色作用域）；完成自动写入记录 |
 | 错题本 | 题干、来源、错因、标签与解析管理；四档掌握度分布与筛选；间隔复习算法按自评（重来 / 困难 / 掌握 / 熟练）计算下次复习日期；主动回忆翻面复习流程 |
 | 课程表 | 周一至周日 × 11 个时段（正课与晚自习），科目色条区分，今日列高亮，点击格子编辑或清空课程，支持自定义课程项 |
 | 学习分析 | 近 7 天专注柱状图与每日目标线、科目投入排行、14 周专注热力图、连续学习天数、错题掌握度与错因分布 |
@@ -59,15 +62,17 @@
 Monorepo 包含两个独立构建的应用与一个共享包：
 
 - `apps/web`：Next.js `16.5.3`（App Router）主工作台，承载七大视图、命令面板、Route Handlers（`/api/state`、`/api/tasks`、`/api/health`）以及可选的账号登录与云端同步。
-- `apps/lab`：Vite `8.4.6`（Rolldown）实验室，提供独立可运行的桌面专注小组件，以及 Carbon 色彩令牌、字体、按钮、标签、表单与通知的实机预览（同时作为令牌对比度与响应式的验收页）。
-- `packages/core`：共享 Zod Schema、日期与统计计算、间隔复习与周计划算法、`StudyStore`（localStorage + BroadcastChannel 跨标签同步）以及 CSS 设计令牌。
+- `apps/lab`：Vite `8.4.6`（Rolldown）实验室，提供独立可运行的专注小组件，以及 Polaris 契约验收页：实时读取计算样式的色彩角色色板、Inter Variable 字重与固定 rem 字号标本、按钮/标签/表单/页签/提示条/圆角与阴影刻度预览。
+- `packages/core`：共享 Zod Schema、日期与统计计算、间隔复习与周计划算法、`StudyStore`（localStorage + BroadcastChannel 跨标签同步）以及 `styles.css` 令牌层与 `components.css` 组件层。
 
 | 技术 | 版本 | 说明 |
 | --- | --- | --- |
 | React | `19.2.9` | `useSyncExternalStore` 订阅外部 Store，计时器每秒更新只触发读数局部渲染 |
-| Tailwind CSS | `4.3.5` | v4 `@import "tailwindcss"` + `@theme inline` 映射语义令牌；组件类统一放入 `@layer components` |
+| Tailwind CSS | `4.3.5` | v4 `@import "tailwindcss"` + `@theme inline` 映射语义令牌；共享组件类集中在 `@study/core/components.css` |
 | TypeScript | `5.9.3` | `strict`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`noUnusedLocals` |
 | Zod | `4.6.7` | 表单、API 请求体、localStorage 反序列化与导入备份全链路校验 |
+| Lucide | `1.96.0` | 统一图标库，经 `apps/web/src/components/icons.ts` 映射为语义化图标名 |
+| Inter Variable | `5.3.1` | `@fontsource-variable/inter` 本地字体资源，支持 450 / 550 / 650 / 700 连续字重 |
 | Clerk | `7.15.3` | 可选账号认证；未配置密钥时不挂载 `ClerkProvider` |
 | Neon Postgres + Drizzle | `1.2.2` / `0.45.4` | 可选云端持久化；`(user_id, id)` 复合主键与 `user_id` 行级隔离 |
 
@@ -80,12 +85,12 @@ Monorepo 包含两个独立构建的应用与一个共享包：
 │   │   ├── drizzle/                # SQL 迁移文件
 │   │   └── src/
 │   │       ├── app/                # 页面、API Routes、登录/注册/404/错误/加载页
-│   │       ├── components/         # 七大视图、Modal、命令面板、AppShell、StudyProvider
+│   │       ├── components/         # 七大视图、Modal、命令面板、AppShell、StudyProvider、图标映射
 │   │       ├── db/                 # Drizzle Schema 与 Neon Serverless 连接
 │   │       └── lib/                # 计时器 Store、雨声合成、身份上下文、状态服务
-│   └── lab/                        # Vite 8 专注小组件与 Carbon 设计规范实验室
+│   └── lab/                        # Vite 8 专注小组件与 Polaris 设计契约实验室
 ├── packages/
-│   └── core/                       # 共享 Schema / 算法 / Store / 设计令牌（含 Vitest 单测）
+│   └── core/                       # 共享 Schema / 算法 / Store / 令牌与组件层（含 Vitest 单测）
 ├── .github/workflows/ci.yml        # GitHub Actions CI
 ├── .impeccable.md                  # 设计上下文（人群、品牌语气、设计原则、反参考）
 └── pnpm-workspace.yaml
@@ -154,9 +159,9 @@ pnpm verify
 
 仓库包含 `.github/workflows/ci.yml`，推送到 `main` 或提交 Pull Request 时自动执行 `typecheck`、`test`、`lint` 与双应用生产构建，并支持同分支新推送自动取消旧任务。
 
-- `packages/core`（11 个 Vitest 用例）：日期合法性、间隔重复排期、连续学习天数、优先级排序、热力图、周计划倒推配时守恒与同周幂等、旧数据迁移、Store CRUD 与备份导入导出回环。
+- `packages/core`（18 个 Vitest 用例）：日期合法性、间隔重复排期、连续学习天数、优先级排序、热力图、周计划倒推配时守恒与同周幂等、旧数据迁移、Store CRUD 与备份导入导出回环；以及 7 个设计契约用例——无 Carbon 令牌/色值/字体残留、`--p-*` 尺度与语义角色齐全、浅色/深色/外壳色板 WCAG AA 对比度、组件层 Polaris 关键契约与桥接别名纯 `var(--p-*)` 引用。
 - `apps/web`（4 个测试用例）：未认证请求在访问数据库前被拦截、健康检查接口不泄露环境变量、严格 Schema 校验。
-- 浏览器端到端验证（Chromium / Playwright）：桌面 1280/1440px 与移动 375/390px 下 7 个视图及实验室均无横向溢出且底部固定导航可点击；覆盖任务校验与增删改查、专注计时与全屏 ESC、错题详情/翻面/评分、课程编辑、命令面板、设置弹窗、深浅色切换，全程 0 console error / page error。
+- 浏览器端到端验证（Chromium / Playwright）：桌面 1440/1280px 与移动 375/390px 下 7 个视图及实验室均无横向溢出且底部固定导航可点击；覆盖任务校验与增删改查、专注计时与全屏 ESC、错题详情/翻面/评分、课程编辑、命令面板、设置弹窗、深浅色切换，全程 0 console error / page error。
 
 ## 后续方向
 

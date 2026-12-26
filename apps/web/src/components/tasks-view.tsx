@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Add, ListChecked, Search, Close } from "@carbon/icons-react";
+import { Add, ListChecked, Search, Close } from "@/components/icons";
 import { SUBJECTS, addDaysKey, sortTasks, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
 import { EmptyState, PageHeader } from "./ui";
@@ -66,7 +66,7 @@ export function TasksView() {
         meta={`共 ${state.tasks.length} 项任务 · ${unfinishedCount} 项未完成`}
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setEditingTask(null)}>
-            <Add size={16} aria-hidden="true" /> 新建任务 <kbd className="kbd ml-1 hidden border-white/60 text-white sm:inline-flex">N</kbd>
+            <Add size={16} aria-hidden="true" /> 新建任务 <kbd className="kbd kbd-on-brand ml-1 hidden sm:inline-flex" aria-hidden="true">N</kbd>
           </button>
         }
       />
@@ -99,7 +99,7 @@ export function TasksView() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 sm:w-64 sm:flex-none">
               <label htmlFor="task-search" className="sr-only">搜索任务</label>
-              <Search size={16} className="pointer-events-none absolute left-3 top-3 text-ink-2" aria-hidden="true" />
+              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden="true" />
               <input
                 id="task-search"
                 className={`input pl-9 ${query ? "pr-10" : ""}`}
@@ -110,7 +110,7 @@ export function TasksView() {
               {query ? (
                 <button
                   type="button"
-                  className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-ink-2 hover:text-ink"
+                  className="absolute right-0.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-2 hover:bg-surface-hover hover:text-ink"
                   onClick={() => setQuery("")}
                   aria-label="清空搜索关键词"
                 >

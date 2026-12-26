@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit, Play, WarningFilled } from "@carbon/icons-react";
+import { Edit, Play, WarningFilled } from "@/components/icons";
 import { PRIORITY_META, TASK_KIND_META, formatDueLabel, toDateKey, type Task } from "@study/core";
 import { useStudy } from "./study-provider";
 import { SubjectBadge, Tag } from "./ui";
@@ -14,7 +14,7 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className={`h-2 w-3.5 ${i < completed ? "bg-[var(--brand)]" : "bg-[var(--line)]"}`}
+          className={`h-2 w-3.5 rounded-[var(--p-border-radius-050)] ${i < completed ? "bg-[var(--p-color-bg-fill-emphasis)]" : "bg-[var(--p-color-bg-fill-secondary)]"}`}
         />
       ))}
     </span>
@@ -28,7 +28,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
 
   return (
     <div
-      className={`group flex items-start gap-3 transition-colors duration-100 hover:bg-surface ${
+      className={`group flex items-start gap-3 transition-colors duration-100 hover:bg-surface-hover ${
         compact ? "-mx-2 px-2 py-3.5" : "px-4 py-4 sm:px-5"
       }`}
     >
@@ -44,7 +44,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <SubjectBadge subject={task.subject} size="xs" />
           {task.priority === "high" && !task.completed ? (
-            <Tag tone="red">高优先级</Tag>
+            <Tag tone="warning">高优先级</Tag>
           ) : (
             <span className="text-xs text-ink-3">{PRIORITY_META[task.priority].label}</span>
           )}
@@ -75,7 +75,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
         {!task.completed ? (
           <button
             type="button"
-            className="btn btn-ghost btn-icon text-brand-ink"
+            className="btn btn-tertiary btn-icon text-brand-ink"
             onClick={() => startFocusForTask(task)}
             aria-label={`开始专注：${task.title}`}
             title="开始专注"
@@ -85,7 +85,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
         ) : null}
         <button
           type="button"
-          className="btn btn-ghost btn-icon text-ink-2 hover:text-ink"
+          className="btn btn-tertiary btn-icon text-ink-2 hover:text-ink"
           onClick={() => setEditingTask(task)}
           aria-label={`编辑任务：${task.title}`}
           title="编辑任务"

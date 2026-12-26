@@ -1,24 +1,82 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Close } from "@carbon/icons-react";
+import { Close } from "@/components/icons";
 import { SUBJECT_META, type Subject } from "@study/core";
 
 export function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-      shapeRendering="crispEdges"
-    >
-      <rect width="32" height="32" fill="#0f62fe" />
-      <path d="M7 8h18v3H7zM7 14.5h11v3H7zM7 21h18v3H7z" fill="#ffffff" />
-      <rect x="20" y="14.5" width="5" height="3" fill="#78a9ff" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#22342f" stroke="#3d5b50" />
+      <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f7f5ee" />
+      <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#e59a52" />
+      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#22342f" strokeWidth="2" strokeLinecap="round" />
     </svg>
+  );
+}
+
+type ButtonVariant = "primary" | "secondary" | "tertiary" | "plain" | "danger" | "danger-solid";
+
+const BUTTON_VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  tertiary: "btn-tertiary",
+  plain: "btn-plain",
+  danger: "btn-danger",
+  "danger-solid": "btn-danger-solid",
+};
+
+export function Button({
+  variant = "secondary",
+  size = "md",
+  className = "",
+  type = "button",
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "md" | "sm" }) {
+  return (
+    <button
+      type={type}
+      className={`btn ${BUTTON_VARIANT_CLASS[variant]} ${size === "sm" ? "btn-sm" : ""} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+type BannerTone = "info" | "success" | "caution" | "warning" | "critical";
+
+const BANNER_TONE_CLASS: Record<BannerTone, string> = {
+  info: "",
+  success: "inline-note-success",
+  caution: "inline-note-caution",
+  warning: "inline-note-warning",
+  critical: "inline-note-error",
+};
+
+export function Banner({
+  tone = "info",
+  icon,
+  children,
+  action,
+  role = "status",
+}: {
+  tone?: BannerTone;
+  icon?: ReactNode;
+  children: ReactNode;
+  action?: ReactNode;
+  role?: "status" | "alert";
+}) {
+  return (
+    <div role={role} className={`inline-note ${BANNER_TONE_CLASS[tone]} ${action ? "justify-between" : ""}`}>
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        {icon ? <span className="note-icon shrink-0" aria-hidden="true">{icon}</span> : null}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
   );
 }
 
@@ -72,10 +130,14 @@ export function Modal({
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>(
-        "input:not([disabled]):not([type='hidden']), textarea:not([disabled]), select:not([disabled]), button:not([disabled])",
+      const panel = panelRef.current;
+      const preferred = panel?.querySelector<HTMLElement>(
+        "[data-autofocus], input:not([disabled]):not([type='hidden']), textarea:not([disabled]), select:not([disabled])",
       );
-      (first ?? panelRef.current)?.focus();
+      const fallback = panel?.querySelector<HTMLElement>(
+        "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
+      );
+      (preferred ?? fallback ?? panel)?.focus();
     }, 16);
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -132,16 +194,16 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className="modal-panel"
-        style={{ maxWidth: MODAL_WIDTHS[maxWidth] ?? "36rem" }}
+        style={{ maxWidth: MODAL_WIDTHS[maxWidth] ?? "38.75rem" }}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-xl font-semibold leading-7 text-ink">{title}</h2>
+            <h2 id={titleId} className="text-lg font-semibold leading-7 tracking-[-0.0125rem] text-ink">{title}</h2>
             {subtitle ? <p className="mt-1 text-sm leading-6 text-ink-2">{subtitle}</p> : null}
           </div>
           <button
             type="button"
-            className="btn btn-ghost btn-icon -mr-1 -mt-1 shrink-0 text-ink hover:text-ink"
+            className="btn btn-tertiary btn-icon -mr-1 -mt-1 shrink-0 text-ink"
             onClick={onClose}
             aria-label="关闭对话框"
             title="关闭"
@@ -159,12 +221,12 @@ export function Modal({
 const MODAL_WIDTHS: Record<string, string> = {
   "max-w-md": "28rem",
   "max-w-lg": "32rem",
-  "max-w-xl": "36rem",
-  "max-w-2xl": "42rem",
+  "max-w-xl": "38.75rem",
+  "max-w-2xl": "44rem",
   "max-w-3xl": "48rem",
 };
 
-type TagTone = "neutral" | "blue" | "red" | "green" | "yellow" | "outline";
+export type TagTone = "neutral" | "info" | "success" | "caution" | "warning" | "critical" | "emphasis";
 
 export function Tag({
   tone = "neutral",
@@ -175,28 +237,25 @@ export function Tag({
   children: ReactNode;
   className?: string;
 }) {
-  const toneClass: Record<TagTone, string> = {
-    neutral: "",
-    blue: "tag-blue",
-    red: "tag-red",
-    green: "tag-green",
-    yellow: "tag-yellow",
-    outline: "tag-outline",
-  };
-  return <span className={`tag ${toneClass[tone]} ${className}`}>{children}</span>;
+  return <span className={`tag tag-${tone} ${className}`}>{children}</span>;
 }
 
 export function SubjectBadge({ subject, size = "sm" }: { subject: Subject; size?: "xs" | "sm" }) {
   const meta = SUBJECT_META[subject] ?? SUBJECT_META["数学"];
   return (
     <span
-      className="tag"
+      className="tag tag-neutral"
       style={{
-        backgroundColor: `color-mix(in srgb, ${meta.color} 12%, var(--surface-elevated))`,
-        minHeight: size === "xs" ? "22px" : "24px",
+        backgroundColor: `color-mix(in srgb, ${meta.color} 11%, var(--p-color-bg-surface))`,
+        color: "var(--p-color-text)",
+        minHeight: size === "xs" ? "1.375rem" : "1.5rem",
       }}
     >
-      <span className="h-1.5 w-1.5 shrink-0" style={{ backgroundColor: meta.color }} aria-hidden="true" />
+      <span
+        className="h-2 w-2 shrink-0 rounded-full"
+        style={{ backgroundColor: meta.color }}
+        aria-hidden="true"
+      />
       {subject}
     </span>
   );

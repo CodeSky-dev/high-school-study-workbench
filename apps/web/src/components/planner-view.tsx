@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Add, ArrowRight, InformationFilled, TrashCan, WarningFilled } from "@carbon/icons-react";
+import { Add, ArrowRight, InformationFilled, TrashCan, WarningFilled } from "@/components/icons";
 import {
   SUBJECTS,
   addDaysKey,
@@ -150,7 +150,7 @@ export function PlannerView() {
                 />
                 <button
                   type="button"
-                  className="btn btn-ghost btn-icon text-ink-2"
+                  className="btn btn-tertiary btn-icon text-ink-2"
                   disabled={goals.length === 1}
                   onClick={() => { setApplied(false); setGoals((previous) => previous.filter((_, goalIndex) => goalIndex !== index)); }}
                   aria-label={`移除${goal.subject}`}
@@ -187,7 +187,7 @@ export function PlannerView() {
               <span>2 小时</span>
               <button
                 type="button"
-                className="btn btn-ghost px-2 text-xs"
+                className="btn btn-tertiary px-2 text-xs"
                 onClick={() => { setApplied(false); setWeeklyMinutes(suggestedMinutes); }}
               >
                 参考近 7 天投入（{formatMinutes(recentMinutes)}）
@@ -204,9 +204,8 @@ export function PlannerView() {
                 return (
                   <label
                     key={item.value}
-                    className={`flex min-h-[60px] cursor-pointer items-start gap-3 border px-3.5 py-3 transition-colors ${
-                      selected ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-line hover:bg-surface-hover"
-                    }`}
+                    data-active={selected}
+                    className="choice-card"
                   >
                     <input
                       type="radio"
@@ -214,7 +213,7 @@ export function PlannerView() {
                       value={item.value}
                       checked={selected}
                       onChange={() => { setApplied(false); setStrategy(item.value); }}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--p-color-bg-fill-emphasis)]"
                     />
                     <span>
                       <span className="block text-sm font-medium text-ink">{item.label}</span>
@@ -263,7 +262,7 @@ export function PlannerView() {
                       <th scope="row" className="font-medium text-ink">
                         <span className="inline-flex items-center gap-2.5">
                           {item.subject}
-                          {index === 0 ? <Tag tone="blue">优先</Tag> : null}
+                          {index === 0 ? <Tag tone="emphasis">优先</Tag> : null}
                         </span>
                       </th>
                       <td className="text-right tabular text-ink-2">{item.gap} 分</td>
@@ -277,7 +276,7 @@ export function PlannerView() {
             </div>
 
             <div className="inline-note mt-5">
-              <InformationFilled size={18} className="mt-0.5 shrink-0 text-brand-ink" aria-hidden="true" />
+              <InformationFilled size={18} className="shrink-0 text-brand-ink" aria-hidden="true" />
               <p>
                 {topPriority ? `${topPriority.subject} 的目标差距最大，分配 ${topPriority.pomodoros} 个番茄。` : "请先添加科目。"}
                 分配结果基于当前分差计算，可结合完成情况在下周重新调整。
@@ -291,7 +290,7 @@ export function PlannerView() {
               <button type="button" className="btn btn-outline" onClick={() => setView("tasks")}>
                 查看学习任务 <ArrowRight size={16} aria-hidden="true" />
               </button>
-              {applied || currentWeekApplied ? <Tag tone="green">本周已加入</Tag> : null}
+              {applied || currentWeekApplied ? <Tag tone="success">本周已加入</Tag> : null}
             </div>
           </section>
         </div>

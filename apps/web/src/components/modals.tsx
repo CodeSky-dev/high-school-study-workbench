@@ -9,7 +9,7 @@ import {
   Search,
   Upload,
   WarningFilled,
-} from "@carbon/icons-react";
+} from "@/components/icons";
 import {
   MASTERY_META,
   PRIORITY_META,
@@ -416,17 +416,17 @@ function ReviewSession({ initial }: { initial: Mistake }) {
       <article className="panel p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SubjectBadge subject={current.subject} />
-          <Tag tone="outline">{REASON_META[current.reason]}</Tag>
+          <Tag tone="neutral">{REASON_META[current.reason]}</Tag>
         </div>
         <h3 className="mt-3 text-lg font-semibold leading-7 text-ink">{current.title}</h3>
         {current.source ? <p className="mt-1 text-xs text-ink-3">来源：{current.source}</p> : null}
 
-        <div className="mt-4 border-l-2 border-[var(--line-strong)] bg-[var(--surface)] p-3.5 text-sm leading-6 text-ink">
+        <div className="mt-4 rounded-lg border border-line bg-[var(--p-color-bg-surface-secondary)] p-3.5 text-sm leading-6 text-ink">
           {current.question || "请先根据题目摘要独立回忆解题步骤，再查看解析。"}
         </div>
 
         {revealed ? (
-          <div className="mt-4 border-l-2 border-[var(--brand)] bg-[var(--brand-soft)] p-3.5">
+          <div className="mt-4 rounded-lg border border-[var(--p-color-border-emphasis-subtle)] bg-[var(--p-color-bg-surface-emphasis)] p-3.5">
             <p className="text-xs font-semibold text-brand-ink">参考答案与思路</p>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{current.solution || "未填写解析，请对照自己的笔记核对。"}</p>
           </div>
@@ -776,7 +776,7 @@ export function CommandPalette() {
     <Modal open={paletteOpen} onClose={close} title="搜索与快捷操作" maxWidth="max-w-lg">
       <div className="relative">
         <label htmlFor="command-search" className="sr-only">搜索任务或操作</label>
-        <Search size={18} className="pointer-events-none absolute left-3 top-3 text-ink-2" aria-hidden="true" />
+        <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" aria-hidden="true" />
         <input
           id="command-search"
           className="input pl-10"
@@ -807,9 +807,9 @@ export function CommandPalette() {
         />
       </div>
 
-      <div id="command-results" className="mt-3 max-h-[340px] divide-y divide-line overflow-y-auto border border-line" role="listbox" aria-label="搜索结果">
+      <div id="command-results" className="action-list mt-3 max-h-[340px] overflow-y-auto" role="listbox" aria-label="搜索结果">
         {items.length === 0 ? (
-          <p className="p-5 text-sm text-ink-2">没有匹配“{query}”的结果，请尝试其他关键词。</p>
+          <p className="p-4 text-sm text-ink-2">没有匹配“{query}”的结果，请尝试其他关键词。</p>
         ) : (
           items.map((item, index) => {
             const active = index === activeIndex;
@@ -820,7 +820,8 @@ export function CommandPalette() {
                 type="button"
                 role="option"
                 aria-selected={active}
-                className={`flex min-h-[44px] w-full items-center justify-between gap-3 px-3 text-left text-sm ${active ? "bg-[var(--surface-selected)] font-medium text-ink shadow-[inset_3px_0_0_var(--brand)]" : "bg-[var(--surface-elevated)] text-ink"}`}
+                data-active={active}
+                className="action-list-item"
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => {
                   close();

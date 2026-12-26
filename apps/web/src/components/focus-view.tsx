@@ -13,7 +13,7 @@ import {
   Timer,
   VolumeUp,
   Maximize,
-} from "@carbon/icons-react";
+} from "@/components/icons";
 import { POMODORO_PRESETS, SUBJECTS, formatTimer, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
 import { EmptyState, PageHeader, ProgressBar, SubjectBadge, Tag } from "./ui";
@@ -23,9 +23,9 @@ export function FocusTimerReadout({ size = "lg" }: { size?: "lg" | "hero" | "imm
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
   const sizeClass =
     size === "immersive"
-      ? "text-[clamp(5rem,20vw,13rem)] leading-none"
+      ? "text-[5rem] leading-none sm:text-[7rem] lg:text-[9rem]"
       : size === "hero"
-        ? "text-[clamp(4.25rem,11vw,7rem)] leading-none"
+        ? "text-[4.25rem] leading-none sm:text-[5.5rem] lg:text-[6.5rem]"
         : "text-6xl leading-none sm:text-7xl";
   return <span className={`data-num ${sizeClass}`}>{formatTimer(timer.remainingSeconds)}</span>;
 }
@@ -39,13 +39,13 @@ export function MiniTimerIndicator() {
     <button
       type="button"
       onClick={() => setView("focus")}
-      className="shell-action shell-action-wide border-b-2 border-[#0f62fe] bg-[var(--shell-elevated)] font-mono text-xs tabular text-[var(--shell-ink)]"
+      className="shell-action shell-action-wide mini-timer-active font-mono text-xs text-[var(--p-color-shell-ink)]"
       title="返回专注计时"
       aria-label={`计时进行中，剩余 ${formatTimer(timer.remainingSeconds)}，返回专注计时`}
     >
-      <Timer size={16} className="text-[#78a9ff]" aria-hidden="true" />
+      <Timer size={16} className="text-[var(--p-color-shell-accent)]" aria-hidden="true" />
       <span>{formatTimer(timer.remainingSeconds)}</span>
-      <span className="hidden font-sans text-xs text-[#c6c6c6] 2xl:inline">{timer.phase === "focus" ? "专注中" : "休息中"}</span>
+      <span className="hidden font-sans text-xs text-[var(--p-color-shell-muted)] 2xl:inline">{timer.phase === "focus" ? "专注中" : "休息中"}</span>
     </button>
   );
 }
@@ -126,13 +126,13 @@ export function FocusView() {
               <div className="flex items-center gap-2">
                 <SubjectBadge subject={timer.subject} />
                 {timer.phase === "rest" ? (
-                  <Tag tone="yellow">休息阶段</Tag>
+                  <Tag tone="caution">休息阶段</Tag>
                 ) : timer.running ? (
-                  <Tag tone="blue">计时中</Tag>
+                  <Tag tone="emphasis">计时中</Tag>
                 ) : timer.remainingSeconds < timer.durationSeconds ? (
-                  <Tag tone="outline">已暂停</Tag>
+                  <Tag tone="neutral">已暂停</Tag>
                 ) : (
-                  <Tag tone="outline">待开始</Tag>
+                  <Tag tone="neutral">待开始</Tag>
                 )}
               </div>
             </div>
@@ -188,7 +188,7 @@ export function FocusView() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-line bg-[var(--surface)] px-4 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center gap-2 rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] px-4 py-4 sm:px-6">
               <button type="button" className="btn btn-primary min-h-[44px] px-5" onClick={() => timerStore.toggle()}>
                 {timer.running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
                 {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
@@ -200,7 +200,7 @@ export function FocusView() {
                 <SkipForward size={16} aria-hidden="true" /> {timer.phase === "focus" ? "跳过专注去休息" : "结束休息"}
               </button>
               {canFinishEarly ? (
-                <button type="button" className="btn btn-ghost" onClick={() => timerStore.finishEarly()}>
+                <button type="button" className="btn btn-tertiary" onClick={() => timerStore.finishEarly()}>
                   <Stop size={16} aria-hidden="true" /> 结束并记录时长
                 </button>
               ) : null}
@@ -267,7 +267,7 @@ export function FocusView() {
           <section className="section-block" aria-labelledby="bind-target-title">
             <div className="section-head">
               <h2 id="bind-target-title" className="section-title">专注目标</h2>
-              {timer.completedCount > 0 ? <Tag tone="blue">本次已完成 {timer.completedCount} 段</Tag> : null}
+              {timer.completedCount > 0 ? <Tag tone="emphasis">本次已完成 {timer.completedCount} 段</Tag> : null}
             </div>
 
             <label htmlFor="timer-task-select" className="label">关联任务</label>
@@ -309,7 +309,7 @@ export function FocusView() {
                 <p className="text-xs font-medium text-ink-3">当前任务</p>
                 <p className="mt-1.5 text-base font-semibold leading-6 text-ink">{boundTask.title}</p>
                 {boundTask.notes ? <p className="mt-1.5 text-sm leading-6 text-ink-2">{boundTask.notes}</p> : null}
-                <button type="button" className="btn btn-ghost -ml-3 mt-2 px-3 text-xs" onClick={() => setEditingTask(boundTask)}>
+                <button type="button" className="btn btn-tertiary -ml-3 mt-2 px-3 text-xs" onClick={() => setEditingTask(boundTask)}>
                   编辑任务详情
                 </button>
               </div>
@@ -401,40 +401,41 @@ function ImmersiveOverlay() {
   return createPortal(
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[90] flex flex-col bg-[#161616] text-[#f4f4f4]"
+      data-theme="dark"
+      className="fixed inset-0 z-[90] flex flex-col bg-bg text-ink"
       role="dialog"
       aria-modal="true"
       aria-label="全屏专注计时"
     >
-      <div className="flex min-h-14 items-center justify-between border-b border-[#393939] px-4 sm:px-6">
+      <div className="flex min-h-16 items-center justify-between border-b border-line px-4 sm:px-6">
         <div className="flex items-center gap-3 text-sm">
           <span className="font-medium">笃学专注计时</span>
-          <span className="border border-[#525252] px-2 py-0.5 text-xs text-[#c6c6c6]">{timer.subject}</span>
+          <span className="tag tag-neutral">{timer.subject}</span>
         </div>
         <button
           type="button"
-          className="btn border border-[#525252] bg-transparent text-[#f4f4f4] hover:bg-[#353535]"
+          className="btn btn-secondary"
           onClick={() => setImmersive(false)}
         >
-          <Minimize size={16} aria-hidden="true" /> 退出全屏 <kbd className="kbd text-[#c6c6c6]">ESC</kbd>
+          <Minimize size={16} aria-hidden="true" /> 退出全屏 <kbd className="kbd">ESC</kbd>
         </button>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-        <p className="text-sm font-medium text-[#78a9ff]">
+        <p className="text-sm font-medium text-brand-ink">
           {timer.phase === "rest" ? "休息时间" : timer.running ? "专注进行中" : "计时已暂停"}
         </p>
-        <div className="mt-6 text-[#f4f4f4]">
+        <div className="mt-6 text-ink">
           <FocusTimerReadout size="immersive" />
         </div>
 
         <div className="mt-10 w-full max-w-xl">
-          <div className="progress-track !bg-[#393939]">
+          <div className="progress-track">
             <div className="progress-fill" style={{ transform: `scaleX(${Math.min(100, Math.max(0, progress)) / 100})` }} />
           </div>
         </div>
 
-        {boundTask ? <p className="mt-6 max-w-xl text-pretty text-base text-[#c6c6c6] sm:text-lg">{boundTask.title}</p> : null}
+        {boundTask ? <p className="mt-6 max-w-xl text-pretty text-base text-ink-2 sm:text-lg">{boundTask.title}</p> : null}
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button type="button" className="btn btn-primary min-h-[48px] px-8 text-base" onClick={() => timerStore.toggle()}>
@@ -443,7 +444,7 @@ function ImmersiveOverlay() {
           </button>
           <button
             type="button"
-            className="btn border border-[#525252] bg-transparent text-[#f4f4f4] hover:bg-[#353535]"
+            className="btn btn-secondary"
             onClick={toggleNoise}
             aria-pressed={noiseOn}
           >
@@ -452,7 +453,7 @@ function ImmersiveOverlay() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#393939] px-6 py-4 text-xs text-[#a8a8a8] sm:justify-between">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-line px-6 py-4 text-xs text-ink-2 sm:justify-between">
         <span>空格 开始或暂停 · ESC 退出全屏</span>
         <span>切换页面后计时仍会继续</span>
       </div>
