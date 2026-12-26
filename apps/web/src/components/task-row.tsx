@@ -13,7 +13,7 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className={`h-1.5 w-3.5 ${i < done ? "bg-brand" : "bg-line/80"}`}
+          className={`h-1.5 w-3.5 rounded-full ${i < done ? "bg-brand" : "bg-line/80"}`}
           aria-hidden="true"
         />
       ))}
@@ -31,7 +31,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
       className={`group relative flex items-start gap-3 transition-colors hover:bg-surface focus-within:bg-surface ${compact ? "py-3.5 pl-1 pr-1" : "px-4 py-4 sm:px-5"}`}
     >
       <span
-        className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] scale-y-0 bg-brand transition-transform duration-150 group-hover:scale-y-100 ${task.completed ? "hidden" : ""}`}
+        className={`pointer-events-none absolute bottom-3 left-0 top-3 w-[3px] origin-left scale-x-0 rounded-r-full bg-brand transition-transform duration-150 group-hover:scale-x-100 ${task.completed ? "hidden" : ""}`}
         aria-hidden="true"
       />
       <input

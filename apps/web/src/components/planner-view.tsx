@@ -19,7 +19,6 @@ import {
 } from "@study/core";
 import { notifyToast } from "@/lib/timer-store";
 import { useStudy } from "./study-provider";
-import { PlateCorners } from "./ui";
 
 const STRATEGIES = [
   { value: "steady", label: "稳态推进", description: "按目标分差分配，保持各科节奏" },
@@ -87,7 +86,7 @@ export function PlannerView() {
 
   return (
     <div className="space-y-8 view-enter">
-      <section className="flex flex-col justify-between gap-5 border-b-2 border-ink pb-6 sm:flex-row sm:items-end">
+      <section className="flex flex-col justify-between gap-5 border-b border-line-strong pb-6 sm:flex-row sm:items-end">
         <div>
           <p className="kicker text-accent">GOAL TO WEEK · 目标倒推</p>
           <h2 className="mt-2.5 font-display text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl">把分差，摊进本周。</h2>
@@ -142,7 +141,7 @@ export function PlannerView() {
               </div>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost mt-3 min-h-[44px] w-full border border-dashed border-line-strong" disabled={goals.length >= 6} onClick={addGoal}>
+          <button type="button" className="btn btn-ghost mt-3 min-h-[44px] w-full rounded-xl border border-dashed border-line-strong" disabled={goals.length >= 6} onClick={addGoal}>
             <Plus size={16} /> {goals.length >= 6 ? "最多规划 6 门科目" : "添加一门科目"}
           </button>
 
@@ -166,7 +165,7 @@ export function PlannerView() {
             <legend className="pr-2 font-display text-xl font-semibold">选择备考策略</legend>
             <div className="mt-2 space-y-2">
               {STRATEGIES.map((item) => (
-                <label key={item.value} className={`flex min-h-[56px] cursor-pointer items-start gap-3 border border-l-2 px-3.5 py-3 transition-colors ${strategy === item.value ? "border-brand bg-brand-soft/60" : "border-line hover:border-line-strong"}`}>
+                <label key={item.value} className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-2xl border px-3.5 py-3 transition-colors ${strategy === item.value ? "border-brand bg-brand-soft/60" : "border-line hover:border-line-strong"}`}>
                   <input type="radio" name="plan-strategy" value={item.value} checked={strategy === item.value} onChange={() => { setApplied(false); setStrategy(item.value); }} className="mt-1 accent-[var(--brand)]" />
                   <span><span className="block text-sm font-semibold">{item.label}</span><span className="mt-0.5 block text-xs leading-5 text-ink-3">{item.description}</span></span>
                 </label>
@@ -176,7 +175,6 @@ export function PlannerView() {
         </section>
 
         <section className="hero-plate xl:col-span-7" aria-labelledby="week-plan-title">
-          <PlateCorners />
           <div className="relative z-10 p-6 sm:p-9">
             <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[var(--plate-line)] pb-6">
               <div>
@@ -195,14 +193,14 @@ export function PlannerView() {
                 <div key={item.subject}>
                   <div className="flex items-end justify-between gap-3">
                     <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--plate-ink)]">
-                      <span className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: SUBJECT_META[item.subject].color }} aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: SUBJECT_META[item.subject].color }} aria-hidden="true" />
                       {item.subject}
                       <span className="font-normal text-[var(--plate-muted)]">差距 {item.gap} 分</span>
                     </div>
                     <p className="font-mono text-xs text-[var(--plate-ink)] tabular">{item.pomodoros} × 25 MIN</p>
                   </div>
-                  <div className="mt-2.5 h-2 bg-white/10" role="img" aria-label={`${item.subject}占本周计划 ${item.percent}%`}>
-                    <div className={`h-full transition-[width] duration-300 ${index === 0 ? "bg-[var(--plate-accent)]" : "bg-[var(--plate-ink)] opacity-85"}`} style={{ width: `${item.percent}%` }} />
+                  <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${item.subject}占本周计划 ${item.percent}%`}>
+                    <div className={`h-full rounded-full transition-[width] duration-300 ${index === 0 ? "bg-[var(--plate-accent)]" : "bg-[var(--plate-ink)] opacity-85"}`} style={{ width: `${item.percent}%` }} />
                   </div>
                 </div>
               ))}
@@ -238,7 +236,7 @@ export function PlannerView() {
               <span className="serif-num text-2xl leading-none text-ink-3">{String(index + 1).padStart(2, "0")}</span>
               <div className="min-w-0"><p className="text-sm font-semibold text-ink">{task.title}</p><p className="mt-1 truncate text-xs text-ink-3">{task.notes}</p></div>
               <p className="font-mono text-xs text-ink-2 tabular sm:text-right">{task.dueDate.slice(5).replace("-", "/")} 前</p>
-              <p className="flex items-center gap-1.5 font-mono text-xs text-ink-2 tabular"><span className="h-2 w-2 shrink-0" style={{ backgroundColor: SUBJECT_META[task.subject].color }} aria-hidden="true" />{task.estimatedPomodoros} 个番茄</p>
+              <p className="flex items-center gap-1.5 font-mono text-xs text-ink-2 tabular"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: SUBJECT_META[task.subject].color }} aria-hidden="true" />{task.estimatedPomodoros} 个番茄</p>
             </li>
           ))}
         </ol>

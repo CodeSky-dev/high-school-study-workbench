@@ -16,7 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { POMODORO_PRESETS, SUBJECTS, formatTimer, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
-import { PlateCorners, TickMarks } from "./ui";
+import { TickMarks } from "./ui";
 
 export function FocusTimerReadout({ size = "lg" }: { size?: "lg" | "hero" | "immersive" }) {
   const { timerStore } = useStudy();
@@ -143,7 +143,6 @@ export function FocusView() {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <section className="lg:col-span-7" aria-label="番茄专注计时器">
           <div className="hero-plate px-5 pb-7 pt-5 text-center sm:px-8 sm:pb-9" data-running={timer.running}>
-            <PlateCorners />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--plate-line)] pb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--plate-muted)]">
               <span className="flex items-center gap-2">
                 <span className="h-2 w-2 bg-[var(--plate-accent)]" aria-hidden="true" />
@@ -159,7 +158,7 @@ export function FocusView() {
                   type="button"
                   role="radio"
                   aria-checked={timer.presetId === preset.id}
-                  className={`btn text-xs ${timer.presetId === preset.id ? "btn-paper" : "btn-plate"}`}
+                  className={`btn !rounded-full text-xs ${timer.presetId === preset.id ? "btn-paper" : "btn-plate"}`}
                   onClick={() => timerStore.setPreset(preset.id)}
                 >
                   {preset.label} · {Math.round(preset.focus / 60)}/{Math.round(preset.rest / 60)}
@@ -187,8 +186,8 @@ export function FocusView() {
                 {boundTask ? boundTask.title : `${timer.subject} · 自由专注（可在右侧绑定具体任务）`}
               </p>
 
-              <div className="mt-4 h-[3px] w-64 max-w-full bg-white/10" aria-hidden="true">
-                <div className="h-full bg-[var(--plate-accent)] transition-[width] duration-300" style={{ width: `${Math.min(100, progress)}%` }} />
+              <div className="mt-4 h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                <div className="h-full rounded-full bg-[var(--plate-accent)] transition-[width] duration-300" style={{ width: `${Math.min(100, progress)}%` }} />
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -218,7 +217,7 @@ export function FocusView() {
           </div>
 
           {/* Ambient sound + custom duration — open instrument strip */}
-          <div className="editorial-block mt-6 flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center">
+          <div className="editorial-block mt-6 flex flex-col justify-between gap-4 !py-4 sm:flex-row sm:flex-wrap sm:items-center">
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className={`btn ${noiseOn ? "btn-primary" : "btn-outline"}`} onClick={toggleNoise} aria-pressed={noiseOn}>
                 <MusicNotes size={17} /> {noiseOn ? "雨声背景已开" : "开启雨声白噪音"}
@@ -243,7 +242,7 @@ export function FocusView() {
               e.preventDefault();
               timerStore.setCustomMinutes(customMinutes);
             }}>
-              <label htmlFor="custom-focus-min" className="text-xs text-ink-3">自定义分钟</label>
+              <label htmlFor="custom-focus-min" className="shrink-0 whitespace-nowrap text-xs text-ink-3">自定义分钟</label>
               <input id="custom-focus-min" type="number" min={5} max={120} value={customMinutes} onChange={(e) => setCustomMinutes(Number(e.target.value))} className="input tabular !w-20 text-center" />
               <button type="submit" className="btn btn-outline text-xs">设定</button>
             </form>
@@ -289,7 +288,7 @@ export function FocusView() {
               </div>
 
               {boundTask ? (
-                <div className="mt-5 border-l-2 border-brand bg-brand-soft/60 p-4">
+                <div className="mt-5 rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-display text-lg font-semibold leading-snug text-ink">{boundTask.title}</p>
                     <Check size={17} className="mt-0.5 shrink-0 text-brand" />
@@ -371,8 +370,6 @@ function ImmersiveOverlay() {
           <circle cx="400" cy="400" r="310" fill="none" stroke="var(--plate-accent)" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="2 12" />
         </g>
       </svg>
-
-      <PlateCorners />
 
       <div className="pointer-events-none absolute left-6 top-6 hidden font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--plate-muted)] sm:block">
         POSITION · 深度观测 / {timer.subject}

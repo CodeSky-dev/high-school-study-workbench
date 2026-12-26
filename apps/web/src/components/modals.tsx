@@ -316,7 +316,7 @@ function ReviewSession({ initial }: { initial: Mistake }) {
   if (finished) {
     return (
       <div className="py-6 text-center">
-        <div className="mx-auto flex h-16 w-16 -rotate-3 items-center justify-center border-2 border-accent bg-accent-soft text-accent">
+        <div className="mx-auto flex h-16 w-16 -rotate-3 items-center justify-center rounded-full border-2 border-accent bg-accent-soft text-accent">
           <Check size={28} weight="bold" />
         </div>
         <h3 className="mt-5 font-display text-3xl font-semibold text-ink">本轮复习完成</h3>
@@ -332,23 +332,23 @@ function ReviewSession({ initial }: { initial: Mistake }) {
         <span>进度 <strong className="font-mono text-ink">{index + 1}</strong> / {initialQueue.length}</span>
         <span>已复习 {doneCount} 题</span>
       </div>
-      <div className="mb-5 h-1.5 bg-cream">
-        <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${(index / initialQueue.length) * 100}%` }} />
+      <div className="mb-5 h-2 overflow-hidden rounded-full bg-cream">
+        <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${(index / initialQueue.length) * 100}%` }} />
       </div>
 
-      <article className="border border-line-strong border-t-2 border-t-ink bg-paper p-5">
+      <article className="rounded-[20px] border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SubjectBadge subject={current.subject} />
-          <span className="chip border border-line bg-surface text-ink-2">{REASON_META[current.reason]}</span>
+          <span className="chip border border-line bg-paper text-ink-2">{REASON_META[current.reason]}</span>
         </div>
         <h3 className="mt-4 font-display text-2xl font-semibold leading-snug text-ink">{current.title}</h3>
         {current.source ? <p className="mt-1 font-mono text-[11px] text-ink-3">来源：{current.source}</p> : null}
-        <div className="mt-4 border border-dashed border-line-strong bg-surface p-4 text-sm leading-relaxed text-ink-2">
+        <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-paper p-4 text-sm leading-relaxed text-ink-2">
           {current.question || "看着标题，在草稿纸上默写关键公式与解题第一步。"}
         </div>
 
         {revealed ? (
-          <div className="mt-4 border-l-2 border-brand bg-brand-soft/60 p-4">
+          <div className="mt-4 rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-brand">正确思路与避坑点</p>
             <p className="mt-2 text-sm leading-relaxed text-ink">{current.solution || "对比你的草稿思路，确认是否踩中了原错因。"}</p>
           </div>
@@ -623,7 +623,7 @@ export function CommandPalette() {
           aria-label="搜索快捷指令"
         />
       </div>
-      <div className="mt-3 divide-y divide-line overflow-hidden rounded-[2px] border border-line-strong" role="listbox" aria-label="快捷指令结果">
+      <div className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line" role="listbox" aria-label="快捷指令结果">
         {items.length === 0 ? (
           <p className="p-4 text-center text-sm text-ink-3">没有匹配的指令</p>
         ) : (

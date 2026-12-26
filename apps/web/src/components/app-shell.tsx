@@ -144,7 +144,7 @@ export function AppShell() {
                 <ItemIcon size={17} weight={view === item.key ? "fill" : "regular"} />
                 <span className="flex-1">{item.label}</span>
                 {item.key === "mistakes" && dueMistakeCount > 0 ? (
-                  <span className="bg-accent px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-[var(--on-accent)] tabular">{dueMistakeCount}</span>
+                  <span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-[var(--on-accent)] tabular">{dueMistakeCount}</span>
                 ) : null}
               </button>
             );
@@ -155,7 +155,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setView("planner")}
-            className="group w-full border-t-2 border-ink pt-3 text-left"
+            className="group w-full border-t border-line-strong pt-3 text-left"
           >
             <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">
               <Target size={13} /> {state.profile.examName}
@@ -206,7 +206,7 @@ export function AppShell() {
               <MiniTimerPill />
               <SyncIndicator />
               <button type="button" className="btn btn-outline hidden min-h-[40px] text-xs sm:inline-flex" onClick={() => setPaletteOpen(true)} aria-label="打开快速指令面板">
-                <Command size={14} /> 快速指令 <kbd className="ml-0.5 border border-line bg-surface px-1 font-mono text-[10px] text-ink-3">⌘K</kbd>
+                <Command size={14} /> 快速指令 <kbd className="ml-0.5 rounded-md border border-line bg-surface px-1.5 font-mono text-[10px] text-ink-3">⌘K</kbd>
               </button>
               <button type="button" className="btn btn-ghost min-h-[40px] min-w-[40px] !p-0 sm:hidden" onClick={() => setPaletteOpen(true)} aria-label="打开快速指令">
                 <Command size={19} />
@@ -231,7 +231,7 @@ export function AppShell() {
 
       {/* Mobile bottom index bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t-2 border-ink bg-paper lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-line-strong bg-paper lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="移动端底部导航"
       >
@@ -244,9 +244,9 @@ export function AppShell() {
               type="button"
               onClick={() => setView(item.key)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[62px] flex-col items-center justify-center gap-1 text-[11px] transition-colors ${active ? "bg-brand-soft/60 font-bold text-brand" : "text-ink-3"}`}
+              className={`relative flex min-h-[62px] flex-col items-center justify-center gap-1 text-[11px] transition-colors ${active ? "bg-brand-soft/70 font-bold text-brand" : "text-ink-3"}`}
             >
-              {active ? <span className="absolute inset-x-2 top-0 h-[2px] bg-brand" aria-hidden="true" /> : null}
+              {active ? <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-brand" aria-hidden="true" /> : null}
               <ItemIcon size={19} weight={active ? "fill" : "regular"} />
               <span>{item.shortLabel}</span>
               {item.key === "mistakes" && dueMistakeCount > 0 ? (

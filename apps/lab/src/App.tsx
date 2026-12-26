@@ -96,7 +96,7 @@ export default function App() {
     <div className="lab-shell">
       <header className="lab-header">
         <div className="brand-row">
-          <img src="/favicon.svg" alt="" width={44} height={44} style={{ borderRadius: 3 }} />
+          <img src="/favicon.svg" alt="" width={44} height={44} style={{ borderRadius: 12 }} />
           <div>
             <h1>Focus Dock · 专注观测仪</h1>
             <p>MERIDIAN ALMANAC · VITE 8.4 WIDGET LAB</p>
@@ -171,7 +171,7 @@ export default function App() {
                 {openTasks.map((task, idx) => (
                   <li key={task.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
                     <input type="checkbox" className="checkbox" checked={task.completed} onChange={() => store.toggleTask(task.id)} aria-label={`完成任务：${task.title}`} />
-                    <span style={{ width: 9, height: 9, flexShrink: 0, background: SUBJECT_META[task.subject].color }} aria-hidden="true" />
+                    <span style={{ width: 9, height: 9, flexShrink: 0, borderRadius: "50%", background: SUBJECT_META[task.subject].color }} aria-hidden="true" />
                     <span style={{ fontSize: 13, flex: 1, minWidth: 0 }}>{task.title}</span>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--ink-muted)" }}>0{idx + 1}</span>
                   </li>
@@ -217,8 +217,8 @@ export default function App() {
           </section>
 
           <section className="spec-section">
-            <h2>组件标本 · 方角、压印与发丝线</h2>
-            <p>2–3px 方角半径取代胶囊圆角；悬停产生 1–3px 套印偏移与硬投影；最小触控高度 44px，保留键盘焦点环与 reduced-motion 支持。</p>
+            <h2>组件标本 · 圆角层级与柔和触感</h2>
+            <p>采用 12px 按钮/输入框、20–24px 卡片与观测盘、全圆角胶囊标签的统一圆角阶梯；悬停轻柔上浮并带柔和弥散阴影，最小触控高度 44px。</p>
             <div className="pill-row">
               <button type="button" className="btn btn-primary">主要按钮</button>
               <button type="button" className="btn btn-outline">次要按钮</button>

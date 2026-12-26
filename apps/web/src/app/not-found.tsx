@@ -6,7 +6,7 @@ export const metadata = { title: "页面未编入年鉴 · 笃学 Desk" };
 export default function NotFound() {
   return (
     <main className="meridian-grid flex min-h-[100dvh] items-center justify-center px-4 py-12">
-      <div className="relative w-full max-w-lg border-2 border-ink bg-paper p-8 shadow-[8px_8px_0_var(--brand-soft)] sm:p-10">
+      <div className="relative w-full max-w-lg rounded-[28px] border border-line bg-paper p-8 shadow-[0_24px_60px_-28px_rgba(16,26,51,0.24)] sm:p-10">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-3">
             <BrandMark size={40} />

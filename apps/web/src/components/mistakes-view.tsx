@@ -48,7 +48,7 @@ export function MistakesView() {
 
   return (
     <div className="space-y-7 view-enter">
-      <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-line-strong pb-5 sm:flex-row sm:items-end">
         <div>
           <p className="kicker text-accent">ERRATA CATALOGUE · 勘误总目</p>
           <h2 className="mt-2 text-balance font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">把每一次失误，修订成定论。</h2>
@@ -74,7 +74,7 @@ export function MistakesView() {
           )}
         </div>
 
-        <div className="mt-5 flex h-2.5 gap-[2px] overflow-hidden bg-cream" role="img" aria-label={`掌握度分布：未掌握 ${stageCounts[0]}，有点模糊 ${stageCounts[1]}，基本掌握 ${stageCounts[2]}，已攻克 ${stageCounts[3]}`}>
+        <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-cream" role="img" aria-label={`掌握度分布：未掌握 ${stageCounts[0]}，有点模糊 ${stageCounts[1]}，基本掌握 ${stageCounts[2]}，已攻克 ${stageCounts[3]}`}>
           {stageCounts.map((count, i) => (
             <div
               key={i}
@@ -88,7 +88,7 @@ export function MistakesView() {
             <button
               key={label}
               type="button"
-              className={`border-t-2 px-2 py-2.5 text-left transition ${mastery === level ? "border-brand bg-brand-soft/55" : "border-line-strong hover:border-ink hover:bg-surface"}`}
+              className={`rounded-2xl border px-3.5 py-3 text-left transition ${mastery === level ? "border-brand bg-brand-soft/65" : "border-line bg-paper hover:border-line-strong hover:bg-surface-muted/50"}`}
               onClick={() => setMastery(mastery === level ? "all" : level)}
               aria-pressed={mastery === level}
             >
@@ -99,7 +99,7 @@ export function MistakesView() {
         </div>
       </section>
 
-      <div className="flex flex-col gap-3 border-y border-line-strong py-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="panel flex flex-col gap-3 p-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-0.5">
           <button type="button" data-active={subject === "all"} className="tab-link !min-h-[38px] !px-2.5 !text-xs" onClick={() => setSubject("all")}>全部</button>
           {SUBJECTS.map((item) => (
@@ -107,7 +107,7 @@ export function MistakesView() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-2 border border-line-strong bg-paper px-3 text-xs font-medium text-ink">
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-paper px-4 text-xs font-medium text-ink">
             <input type="checkbox" className="checkbox !h-[18px] !w-[18px]" checked={onlyDue} onChange={(e) => setOnlyDue(e.target.checked)} />
             只看今天到期
           </label>
@@ -119,17 +119,17 @@ export function MistakesView() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="border-t-2 border-ink py-16 text-center">
+        <div className="panel py-16 text-center">
           <BookOpen size={34} className="mx-auto text-ink-3" weight="light" />
           <h3 className="mt-3 font-display text-2xl font-semibold text-ink">没有符合条件的错题</h3>
           <p className="mt-1 text-sm text-ink-3">调整筛选条件，或录入一道今天弄错/蒙对的题。</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-x-8 border-t-2 border-ink md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((item, index) => {
             const due = formatDueLabel(item.nextReviewDate, todayKey);
             return (
-              <article key={item.id} className="group flex flex-col border-b border-line py-5">
+              <article key={item.id} className="panel group flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md">
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-ink-3">
                   <span>ERRATUM NO. {String(index + 1).padStart(3, "0")}</span>
                   <span className={due.overdue && item.mastery !== 3 ? "font-semibold text-accent" : "text-ink-3"}>
@@ -148,7 +148,7 @@ export function MistakesView() {
 
                 {item.tags.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {item.tags.map((tag) => <span key={tag} className="border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-3">#{tag}</span>)}
+                    {item.tags.map((tag) => <span key={tag} className="rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-3">#{tag}</span>)}
                   </div>
                 ) : null}
 
@@ -157,7 +157,7 @@ export function MistakesView() {
                     <span className="text-ink-3">{MASTERY_META[item.mastery]}</span>
                     <span className="flex items-center gap-1" aria-label={`掌握度 ${item.mastery}/3`}>
                       {[0, 1, 2].map((i) => (
-                        <span key={i} className={`h-2 w-6 ${i < item.mastery ? "bg-brand" : "bg-line"}`} />
+                        <span key={i} className={`h-1.5 w-6 rounded-full ${i < item.mastery ? "bg-brand" : "bg-line"}`} />
                       ))}
                     </span>
                   </div>
@@ -192,11 +192,11 @@ export function MistakesView() {
               <span className="chip border border-line bg-surface text-ink-2">{REASON_META[detail.reason]}</span>
               <span className="chip bg-brand-soft text-brand">{MASTERY_META[detail.mastery]}</span>
             </div>
-            <section className="border border-line-strong border-t-2 border-t-ink bg-surface p-4">
+            <section className="rounded-2xl border border-line bg-surface p-4">
               <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-3">QUESTION · 题干 / 关键条件</h4>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{detail.question || "未填写题干，可点击右上角编辑补充。"}</p>
             </section>
-            <section className="border-l-2 border-brand bg-brand-soft/60 p-4">
+            <section className="rounded-2xl border border-brand/15 bg-brand-soft/60 p-4">
               <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand">ERRATUM · 正确思路与避坑提醒</h4>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{detail.solution || "尚未填写解析思路。"}</p>
             </section>

@@ -8,7 +8,7 @@ export default function SignInPage() {
   const enabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
   return (
     <main className="meridian-grid flex min-h-[100dvh] flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg border-2 border-ink bg-paper p-7 shadow-[8px_8px_0_var(--brand-soft)] sm:p-9">
+      <div className="w-full max-w-lg rounded-[28px] border border-line bg-paper p-7 shadow-[0_24px_60px_-28px_rgba(16,26,51,0.24)] sm:p-9">
         <div className="flex items-center gap-3.5 border-b border-line pb-5">
           <BrandMark size={46} />
           <div>
@@ -22,7 +22,7 @@ export default function SignInPage() {
             <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" forceRedirectUrl="/" />
           </div>
         ) : (
-          <div className="mt-6 border-l-2 border-accent bg-accent-soft/70 p-5">
+          <div className="mt-6 rounded-2xl border border-accent/20 bg-accent-soft/70 p-5">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">LOCAL MODE · 本地优先</p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
               当前运行在本地演示模式，尚未配置 Clerk 密钥。填入 <code className="bg-surface px-1 font-mono text-xs">.env.local</code> 后即可开启账号登录与云端同步。

@@ -5,9 +5,9 @@ import { BrandMark } from "@/components/ui";
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="meridian-grid flex min-h-[100dvh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md border-2 border-ink bg-paper p-8 shadow-[8px_8px_0_var(--brand-soft)]">
+      <div className="w-full max-w-md rounded-[28px] border border-line bg-paper p-8 shadow-[0_24px_60px_-28px_rgba(16,26,51,0.25)]">
         <div className="flex items-center justify-between">
-          <BrandMark size={40} />
+          <BrandMark size={42} />
           <span className="stamp">ERRATUM SLIP</span>
         </div>
         <p className="kicker mt-6">TEMPORARY INTERRUPTION · 临时插页</p>

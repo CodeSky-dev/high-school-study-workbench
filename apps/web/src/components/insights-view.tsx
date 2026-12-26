@@ -65,7 +65,7 @@ export function InsightsView() {
 
   return (
     <div className="space-y-8 view-enter">
-      <section className="flex flex-col justify-between gap-5 border-y-2 border-ink py-6 sm:flex-row sm:items-center">
+      <section className="panel flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center sm:px-8">
         <div>
           <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
             <Target size={15} /> 阶段目标 · {state.profile.examName}
@@ -123,7 +123,7 @@ export function InsightsView() {
               const isToday = day.dateKey === todayKey;
               return (
                 <g key={day.dateKey}>
-                  <rect x={x} y={y} width={barW} height={Math.max(2, height)} rx={1} fill={isToday ? "var(--accent)" : "var(--brand)"} opacity={day.minutes === 0 ? 0.18 : isToday ? 1 : 0.88}>
+                  <rect x={x} y={y} width={barW} height={Math.max(2, height)} rx={7} fill={isToday ? "var(--accent)" : "var(--brand)"} opacity={day.minutes === 0 ? 0.18 : isToday ? 1 : 0.88}>
                     <title>{`${day.dateKey}：${day.minutes} 分钟（${day.count} 段）`}</title>
                   </rect>
                   <text x={x + barW / 2} y={Math.max(padT - 6, y - 7)} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--ink-secondary)" className="font-mono tabular">
@@ -174,7 +174,7 @@ export function InsightsView() {
               {breakdown.slice(0, 6).map((item) => (
                 <li key={item.subject} className="flex items-center justify-between py-1.5 text-xs">
                   <span className="flex items-center gap-2 text-ink-2">
-                    <span className="h-2 w-2 shrink-0" style={{ backgroundColor: item.color }} />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
                     {item.subject}
                   </span>
                   <span className="font-mono text-ink tabular">{item.minutes}m · {item.percent}%</span>
@@ -211,7 +211,7 @@ export function InsightsView() {
                       title={`${cell.dateKey} · 专注 ${cell.minutes} 分钟`}
                       aria-label={`${cell.dateKey} 专注 ${cell.minutes} 分钟`}
                       style={cell.dateKey === todayKey ? { outline: "1.5px solid var(--accent)", outlineOffset: 1 } : undefined}
-                      className={`aspect-square w-full min-w-[12px] max-w-[18px] rounded-[1px] ${["heatmap-0", "heatmap-1", "heatmap-2", "heatmap-3", "heatmap-4"][cell.level] ?? "heatmap-0"}`}
+                      className={`aspect-square w-full min-w-[12px] max-w-[18px] rounded-[5px] ${["heatmap-0", "heatmap-1", "heatmap-2", "heatmap-3", "heatmap-4"][cell.level] ?? "heatmap-0"}`}
                     />
                   ))}
                 </div>
@@ -221,7 +221,7 @@ export function InsightsView() {
         </div>
         <div className="mt-2 flex items-center justify-end gap-1.5 font-mono text-[10px] text-ink-3">
           <span>少</span>
-          {[0, 1, 2, 3, 4].map((level) => <span key={level} className={`h-3 w-3 rounded-none ${["heatmap-0", "heatmap-1", "heatmap-2", "heatmap-3", "heatmap-4"][level]}`} />)}
+          {[0, 1, 2, 3, 4].map((level) => <span key={level} className={`h-3 w-3 rounded-[4px] ${["heatmap-0", "heatmap-1", "heatmap-2", "heatmap-3", "heatmap-4"][level]}`} />)}
           <span>多</span>
         </div>
       </section>
@@ -238,8 +238,8 @@ export function InsightsView() {
               return (
                 <div key={label}>
                   <div className="flex justify-between text-xs text-ink-2"><span>{label}</span><span className="font-mono tabular">{count} 题 · {pct}%</span></div>
-                  <div className="mt-2 h-2 bg-cream">
-                    <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${pct}%`, opacity: [1, 0.8, 0.55, 0.32][idx] }} />
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-cream">
+                    <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${pct}%`, opacity: [1, 0.8, 0.55, 0.32][idx] }} />
                   </div>
                 </div>
               );
@@ -265,8 +265,8 @@ export function InsightsView() {
                   <li key={item.reason} className="flex items-center gap-3 text-xs">
                     <span className="w-5 font-mono text-[10px] text-ink-3">0{index + 1}</span>
                     <span className="w-16 shrink-0 text-ink-2">{item.label}</span>
-                    <div className="h-2 flex-1 bg-cream">
-                      <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${(item.count / max) * 100}%` }} />
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-cream">
+                      <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${(item.count / max) * 100}%` }} />
                     </div>
                     <span className="w-8 text-right font-mono text-ink tabular">{item.count}</span>
                   </li>

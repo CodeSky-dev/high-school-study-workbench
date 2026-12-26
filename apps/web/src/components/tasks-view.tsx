@@ -47,17 +47,17 @@ export function TasksView() {
 
   return (
     <div className="space-y-6 view-enter">
-      <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-line-strong pb-5 sm:flex-row sm:items-end">
         <div>
           <p className="kicker text-brand">TASK LEDGER · 行动总账</p>
           <p className="mt-2 text-sm text-ink-2">把作业、试卷与背诵拆成可以在 1–3 个番茄内完成的小块。</p>
         </div>
         <button type="button" className="btn btn-primary self-start sm:self-auto" onClick={() => setEditingTask(null)}>
-          <Plus size={16} weight="bold" /> 新建任务 <kbd className="ml-1 border border-current/35 px-1 font-mono text-[10px] opacity-85">N</kbd>
+          <Plus size={16} weight="bold" /> 新建任务 <kbd className="ml-1 rounded-md border border-current/35 px-1.5 font-mono text-[10px] opacity-85">N</kbd>
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 border-b border-line-strong pb-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="panel flex flex-col gap-3 p-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1" role="tablist" aria-label="任务状态筛选">
           {FILTERS.map((item) => (
             <button
@@ -92,8 +92,8 @@ export function TasksView() {
         </div>
       </div>
 
-      <section className="editorial-block" aria-label="任务列表">
-        <div className="editorial-block-head font-mono text-[11px] text-ink-3">
+      <section className="panel overflow-hidden" aria-label="任务列表">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 font-mono text-[11px] text-ink-3">
           <span>INDEX · 共 {filtered.length} 项 · 按优先级与截止日期排序</span>
           <span>{filtered.filter((t) => t.completed).length} 项已完成</span>
         </div>

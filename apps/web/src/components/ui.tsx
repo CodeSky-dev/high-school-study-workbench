@@ -7,13 +7,13 @@ import { SUBJECT_META, type Subject } from "@study/core";
 
 export function BrandMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0 rounded-[3px]">
-      <rect width="64" height="64" rx="3" fill="#101a33" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0 rounded-[16px]">
+      <rect width="64" height="64" rx="16" fill="#101a33" />
       <path d="M32 5v54M5 32h54" stroke="#b9c7ec" strokeOpacity="0.32" strokeWidth="1.4" />
       <circle cx="32" cy="32" r="21" fill="none" stroke="#f4f6ff" strokeWidth="2.4" />
       <ellipse cx="32" cy="32" rx="10" ry="21" fill="none" stroke="#f4f6ff" strokeWidth="1.8" />
       <path d="M13 26h38M13 38h38" stroke="#b9c7ec" strokeOpacity="0.7" strokeWidth="1.4" />
-      <rect x="43" y="43" width="14" height="14" fill="#ff5a3c" />
+      <rect x="43" y="43" width="14" height="14" rx="4" fill="#ff5a3c" />
       <path d="M47 50h6M50 47v6" stroke="#ffffff" strokeWidth="1.6" />
     </svg>
   );
@@ -155,15 +155,15 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`panel max-h-[92dvh] w-full ${maxWidth} overflow-y-auto rounded-b-none rounded-t-[3px] border-t-[3px] border-t-[var(--brand)] p-5 shadow-2xl sm:rounded-[3px] sm:p-7`}
+        className={`panel max-h-[92dvh] w-full ${maxWidth} overflow-y-auto rounded-b-none rounded-t-[24px] p-5 shadow-2xl sm:rounded-[24px] sm:p-7`}
       >
-        <div className="mb-6 flex items-start justify-between gap-4 border-b-2 border-ink pb-4">
+        <div className="mb-6 flex items-start justify-between gap-4 border-b border-line pb-4">
           <div>
             <p className="kicker mb-1.5">DAXUE RECORD · 学习记录单</p>
             <h2 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-[28px]">{title}</h2>
             {subtitle ? <p className="mt-2 text-xs leading-relaxed text-ink-2">{subtitle}</p> : null}
           </div>
-          <button type="button" className="btn btn-outline min-h-[40px] min-w-[40px] shrink-0 !p-0" onClick={onClose} aria-label="关闭弹窗">
+          <button type="button" className="btn btn-outline min-h-[40px] min-w-[40px] shrink-0 !rounded-full !p-0" onClick={onClose} aria-label="关闭弹窗">
             <X size={18} weight="bold" />
           </button>
         </div>
@@ -185,7 +185,7 @@ export function SubjectBadge({ subject, size = "sm" }: { subject: Subject; size?
         color: "var(--ink-secondary)",
       }}
     >
-      <span className="h-1.5 w-1.5 shrink-0" style={{ backgroundColor: meta.color }} aria-hidden="true" />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: meta.color }} aria-hidden="true" />
       {subject}
     </span>
   );

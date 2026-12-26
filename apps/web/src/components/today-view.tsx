@@ -25,7 +25,7 @@ import {
   type Subject,
 } from "@study/core";
 import { useStudy } from "./study-provider";
-import { PlateCorners, ProgressRing, SubjectBadge } from "./ui";
+import { ProgressRing, SubjectBadge } from "./ui";
 import { TaskRow } from "./task-row";
 
 function useNowMinute(): Date {
@@ -81,7 +81,6 @@ export function TodayView() {
     <div className="space-y-8 view-enter">
       {/* Front page plate — 今日头版 */}
       <section className="hero-plate reveal-item" style={{ "--stagger": 0 } as CSSProperties} aria-labelledby="today-anchor-title">
-        <PlateCorners />
         <svg
           className="pointer-events-none absolute -right-24 -top-24 h-[520px] w-[520px] text-[var(--plate-muted)] opacity-30"
           viewBox="0 0 500 500"
@@ -148,7 +147,7 @@ export function TodayView() {
               <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--plate-muted)]">今日专注</span>
               <span className="serif-num mt-1 text-[68px] leading-none text-[var(--plate-ink)]">{stats.focusMinutes}</span>
               <span className="mt-1 font-mono text-[11px] text-[var(--plate-muted)]">/ {stats.focusGoal} MIN</span>
-              <span className="mt-2 bg-[var(--plate-accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#101a33] tabular">{stats.goalPercent}%</span>
+              <span className="mt-2 rounded-full bg-[var(--plate-accent)] px-2 py-0.5 font-mono text-[10px] font-bold text-[#101a33] tabular">{stats.goalPercent}%</span>
             </ProgressRing>
             <div className="mt-4 flex items-center gap-4 text-center text-xs text-[var(--plate-muted)]">
               <span>已完成 <strong className="font-mono text-white">{stats.focusSessions}</strong> 段专注</span>
@@ -161,7 +160,7 @@ export function TodayView() {
 
       {/* Open ledger KPI strip — 通栏数据帐目 */}
       <section
-        className="grid grid-cols-2 border-y-2 border-ink bg-[color-mix(in_srgb,var(--surface-elevated)_78%,transparent)] lg:grid-cols-4"
+        className="panel grid grid-cols-2 overflow-hidden lg:grid-cols-4"
         aria-label="今日关键数据"
       >
         <div className="border-b border-r border-line px-4 py-4 sm:px-6 lg:border-b-0 lg:py-5">
@@ -220,7 +219,7 @@ export function TodayView() {
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
         <div className="space-y-9 xl:col-span-7">
           <section className="editorial-block reveal-item" style={{ "--stagger": 1 } as CSSProperties} aria-labelledby="today-tasks-title">
-            <div className="editorial-block-head !py-3">
+            <div className="editorial-block-head !pb-3 !pt-0">
               <div className="flex items-baseline gap-3">
                 <h3 id="today-tasks-title" className="font-display text-2xl font-semibold tracking-tight">优先推进</h3>
                 <span className="font-mono text-[11px] text-ink-3">{activeTasks.length} 项待完成</span>
@@ -242,7 +241,7 @@ export function TodayView() {
               </div>
             )}
 
-            <form onSubmit={addQuickTask} className="mt-2 flex flex-col gap-2 border-y border-line bg-surface/80 p-3 sm:flex-row">
+            <form onSubmit={addQuickTask} className="mt-3 flex flex-col gap-2 rounded-2xl border border-line bg-surface/80 p-3 sm:flex-row">
               <label htmlFor="quick-task-input" className="sr-only">快速添加今日任务</label>
               <input
                 id="quick-task-input"
