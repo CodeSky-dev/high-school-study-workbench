@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Add,
   ArrowRight,
@@ -27,15 +27,6 @@ import { useStudy } from "./study-provider";
 import { EmptyState, PageHeader, ProgressBar, SubjectBadge, Tag } from "./ui";
 import { TaskRow } from "./task-row";
 
-function useNowMinute(): Date {
-  const [now, setNow] = useState<Date>(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
-
 function currentPeriodId(now: Date): string | null {
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   for (const period of PERIODS) {
@@ -46,8 +37,7 @@ function currentPeriodId(now: Date): string | null {
 }
 
 export function TodayView() {
-  const { state, store, setView, setEditingTask, setReviewingMistake, startFocusForTask } = useStudy();
-  const now = useNowMinute();
+  const { state, store, now, setView, setEditingTask, setReviewingMistake, startFocusForTask } = useStudy();
   const todayKey = toDateKey(now);
   const stats = getTodayStats(state, todayKey);
   const dueMistakes = getDueMistakes(state.mistakes, todayKey);

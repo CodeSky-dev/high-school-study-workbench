@@ -40,13 +40,13 @@ function clampScore(value: string): number {
 }
 
 export function PlannerView() {
-  const { state, store, setSettingsOpen, setView } = useStudy();
+  const { state, store, now, setSettingsOpen, setView } = useStudy();
   const [goals, setGoals] = useState<SubjectGoal[]>(state.studyPlan?.subjects ?? FALLBACK_GOALS);
   const [weeklyMinutes, setWeeklyMinutes] = useState(state.studyPlan?.weeklyMinutes ?? 300);
   const [strategy, setStrategy] = useState<StudyPlan["strategy"]>(state.studyPlan?.strategy ?? "steady");
   const [applied, setApplied] = useState(false);
   const [lastPlanStamp, setLastPlanStamp] = useState(state.studyPlan?.updatedAt ?? null);
-  const todayKey = toDateKey(new Date());
+  const todayKey = toDateKey(now);
 
   // Keep the editor aligned with cloud/local remote updates (e.g. sign-in bootstrap)
   // so applying a plan never overwrites a freshly loaded plan with stale defaults.

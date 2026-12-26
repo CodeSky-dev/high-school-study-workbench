@@ -19,9 +19,9 @@ const DAYS = [
 const GROUP_LABELS: Record<string, string> = { morning: "上午", afternoon: "下午", evening: "晚自习" };
 
 export function ScheduleView() {
-  const { state } = useStudy();
+  const { state, now } = useStudy();
   const [editingCell, setEditingCell] = useState<{ dayOfWeek: number; periodId: string; current: string } | null>(null);
-  const todayJs = new Date().getDay();
+  const todayJs = now.getDay();
   const todayDow = todayJs === 0 ? 7 : todayJs;
 
   const findCourse = (day: number, periodId: string): CourseSlot | undefined =>

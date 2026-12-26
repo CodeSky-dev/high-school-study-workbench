@@ -92,7 +92,7 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
   const db = await getReadyDb();
   const [taskRows, mistakeRows, sessionRows, profileRows] = await Promise.all([
     db.select().from(tasksTable).where(eq(tasksTable.userId, userId)).orderBy(desc(tasksTable.createdAt), asc(tasksTable.id)),
-    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(tasksTable.id)),
+    db.select().from(mistakesTable).where(eq(mistakesTable.userId, userId)).orderBy(desc(mistakesTable.createdAt), asc(mistakesTable.id)),
     db.select().from(focusSessionsTable).where(eq(focusSessionsTable.userId, userId)).orderBy(asc(focusSessionsTable.completedAt), asc(focusSessionsTable.id)),
     db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)),
   ]);

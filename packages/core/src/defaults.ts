@@ -1,6 +1,12 @@
 import { addDaysKey, toDateKey } from "./date";
 import type { AppState, CourseSlot, Profile, StudyPlan } from "./schemas";
 
+/** Fixed local-time reference used for SSR and the first client render so
+ *  server/client text is deterministic regardless of server timezone or request
+ *  time. Constructed in local time so getHours()/getDay()/toDateKey() match on
+ *  both the UTC server and a user's local browser. */
+export const HYDRATION_ANCHOR = new Date(2026, 0, 1, 12, 0, 0, 0);
+
 /** Neutral profile defaults; all user-facing fields start unset and are filled in Settings. */
 export function createDefaultProfile(referenceDate: Date = new Date()): Profile {
   return {

@@ -61,6 +61,7 @@ export function FocusView() {
     immersive,
     setImmersive,
     setEditingTask,
+    now,
   } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
   const [customMinutes, setCustomMinutes] = useState("30");
@@ -87,7 +88,7 @@ export function FocusView() {
 
   const boundTask = state.tasks.find((t) => t.id === timer.taskId) ?? null;
   const openTasks = state.tasks.filter((t) => !t.completed);
-  const todayKey = toDateKey(new Date());
+  const todayKey = toDateKey(now);
   const todaySessions = state.sessions
     .filter((s) => s.date === todayKey)
     .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));

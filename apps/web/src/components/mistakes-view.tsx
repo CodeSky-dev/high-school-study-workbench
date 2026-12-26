@@ -17,13 +17,13 @@ import { EmptyState, Modal, PageHeader, SubjectBadge, Tag } from "./ui";
 import { DeleteButton } from "./ui-delete";
 
 export function MistakesView() {
-  const { state, store, setEditingMistake, setReviewingMistake } = useStudy();
+  const { state, store, now, setEditingMistake, setReviewingMistake } = useStudy();
   const [subject, setSubject] = useState<Subject | "all">("all");
   const [mastery, setMastery] = useState<number | "all">("all");
   const [onlyDue, setOnlyDue] = useState(false);
   const [query, setQuery] = useState("");
   const [detailItem, setDetailItem] = useState<string | null>(null);
-  const todayKey = toDateKey(new Date());
+  const todayKey = toDateKey(now);
   const dueList = getDueMistakes(state.mistakes, todayKey);
 
   const stageCounts = [0, 1, 2, 3].map((level) => state.mistakes.filter((m) => m.mastery === level).length);

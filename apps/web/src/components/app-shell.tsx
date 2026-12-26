@@ -152,8 +152,8 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
 }
 
 function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
-  const { state, setSettingsOpen } = useStudy();
-  const todayKey = toDateKey(new Date());
+  const { state, now, setSettingsOpen } = useStudy();
+  const todayKey = toDateKey(now);
   const daysLeft = Math.max(0, daysBetween(todayKey, state.profile.examDate));
 
   const open = () => {
@@ -189,6 +189,7 @@ export function AppShell() {
     view,
     setView,
     state,
+    now,
     theme,
     toggleTheme,
     setPaletteOpen,
@@ -201,7 +202,7 @@ export function AppShell() {
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
-  const todayKey = toDateKey(new Date());
+  const todayKey = toDateKey(now);
   const dueMistakeCount = state.mistakes.filter((m) => m.nextReviewDate <= todayKey && m.mastery < 3).length;
   const activeNav = NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0]!;
 

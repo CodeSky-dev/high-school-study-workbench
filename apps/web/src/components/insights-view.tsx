@@ -18,8 +18,8 @@ import { useStudy } from "./study-provider";
 import { EmptyState, PageHeader, ProgressBar } from "./ui";
 
 export function InsightsView() {
-  const { state, setSettingsOpen, store } = useStudy();
-  const todayKey = toDateKey(new Date());
+  const { state, now, setSettingsOpen, store } = useStudy();
+  const todayKey = toDateKey(now);
   const stats = getTodayStats(state, todayKey);
   const week = getRollingWeekSeries(state, todayKey);
   const breakdown = getSubjectBreakdown(state, todayKey, 7);

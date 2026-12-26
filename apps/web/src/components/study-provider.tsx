@@ -18,7 +18,15 @@ import {
 } from "./store-client";
 import { getBrowserTimerStore, notifyToast, type TimerStore } from "@/lib/timer-store";
 import { noiseEngine } from "@/lib/noise";
-import { isNewerIso, type AppState, type Mistake, type StudyStore, type Subject, type Task } from "@study/core";
+import {
+  HYDRATION_ANCHOR,
+  isNewerIso,
+  type AppState,
+  type Mistake,
+  type StudyStore,
+  type Subject,
+  type Task,
+} from "@study/core";
 
 export type ViewKey = "today" | "planner" | "tasks" | "focus" | "mistakes" | "schedule" | "insights";
 export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
@@ -31,6 +39,7 @@ interface ToastItem {
 interface StudyContextValue {
   state: AppState;
   store: StudyStore;
+  now: Date;
   timerStore: TimerStore;
   view: ViewKey;
   setView: (view: ViewKey) => void;
@@ -123,6 +132,22 @@ function subscribeTheme(listener: () => void): () => void {
   };
 }
 
+const NOW_BUCKET_MS = 15_000;
+const SERVER_NOW_MS = Math.floor(HYDRATION_ANCHOR.getTime() / NOW_BUCKET_MS) * NOW_BUCKET_MS;
+
+function subscribeNow(listener: () => void): () => void {
+  const id = window.setInterval(listener, NOW_BUCKET_MS);
+  return () => window.clearInterval(id);
+}
+
+function getClientNowBucket(): number {
+  return Math.floor(Date.now() / NOW_BUCKET_MS) * NOW_BUCKET_MS;
+}
+
+function getServerNowBucket(): number {
+  return SERVER_NOW_MS;
+}
+
 export function StudyProvider({
   children,
   clerkEnabled,
@@ -160,6 +185,9 @@ export function StudyProvider({
   const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  // Deterministic during SSR + hydration, then synced to the user's real local clock.
+  const nowMs = useSyncExternalStore(subscribeNow, getClientNowBucket, getServerNowBucket);
+  const now = useMemo(() => new Date(nowMs), [nowMs]);
 
   useEffect(() => {
     const timeouts = new Set<number>();
@@ -428,6 +456,7 @@ export function StudyProvider({
     () => ({
       state,
       store,
+      now,
       timerStore,
       view,
       setView,
@@ -459,6 +488,7 @@ export function StudyProvider({
     [
       state,
       store,
+      now,
       timerStore,
       view,
       clerkEnabled,

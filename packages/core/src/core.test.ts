@@ -12,6 +12,7 @@ import {
   isNewerIso,
   sortTasks,
   getStreakDays,
+  HYDRATION_ANCHOR,
   isDateKey,
   stripDemoData,
   StudyStore,
@@ -357,6 +358,24 @@ describe("regression fixes", () => {
       if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
       else (globalThis as { window?: unknown }).window = originalWindow;
     }
+  });
+
+  it("uses a fixed local-time hydration snapshot without replacing live state", () => {
+    const anchor = createEmptyState(HYDRATION_ANCHOR);
+    const live = createEmptyState(new Date(2026, 11, 26, 12));
+    const store = new StudyStore({
+      storage: memoryStorage(),
+      channel: null,
+      initialState: live,
+      serverSnapshot: anchor,
+    });
+
+    expect(store.getServerSnapshot()).toEqual(anchor);
+    expect(store.getSnapshot()).toEqual(live);
+    expect(anchor.profile.examDate).toBe(addDaysKey(toDateKey(HYDRATION_ANCHOR), 100));
+    expect(HYDRATION_ANCHOR.getHours()).toBe(12);
+    expect(HYDRATION_ANCHOR.getMinutes()).toBe(0);
+    expect(HYDRATION_ANCHOR.getDay()).toBe(4);
   });
 
   it("keeps item timestamps monotonic when the system clock moves backwards", () => {

@@ -34,11 +34,11 @@ function matchesTaskFilter(task: { completed: boolean; dueDate: string }, target
 }
 
 export function TasksView() {
-  const { state, setEditingTask } = useStudy();
+  const { state, now, setEditingTask } = useStudy();
   const [filter, setFilter] = useState<FilterKey>("all");
   const [subject, setSubject] = useState<Subject | "all">("all");
   const [query, setQuery] = useState("");
-  const todayKey = toDateKey(new Date());
+  const todayKey = toDateKey(now);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -35,8 +35,8 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
 }
 
 export function TaskRow({ task, compact = false }: { task: Task; compact?: boolean }) {
-  const { store, setEditingTask, startFocusForTask } = useStudy();
-  const todayKey = toDateKey(new Date());
+  const { store, now, setEditingTask, startFocusForTask } = useStudy();
+  const todayKey = toDateKey(now);
   const due = formatDueLabel(task.dueDate, todayKey);
   const contentRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);

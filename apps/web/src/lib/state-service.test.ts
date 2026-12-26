@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { drizzle } from "drizzle-orm/neon-serverless";
 import { appStateSchema, createEmptyState, type AppState } from "@study/core";
 import { describeDbError, sanitizeCloudState } from "./state-service";
 
@@ -80,5 +81,30 @@ describe("cloud state repair", () => {
     expect(describeDbError({ code: "42P01" })).toBe("42P01");
     expect(describeDbError(new TypeError("boom"))).toBe("TypeError");
     expect(describeDbError(null)).toBe("UnknownError");
+  });
+
+  it("never references study_tasks in the mistakes ORDER BY clause", async () => {
+    const captured: string[] = [];
+    const db = drizzle.mock();
+    const session = (db as unknown as { session: { prepareQuery: unknown } }).session;
+    session.prepareQuery = (query: { sql: string }) => {
+      captured.push(query.sql);
+      const prepared = { execute: async () => [] };
+      return Object.assign(prepared, { setToken: () => prepared });
+    };
+    vi.resetModules();
+    vi.doMock("@/db/client", () => ({ getReadyDb: async () => db }));
+    try {
+      const { loadUserState } = await import("./state-service");
+      await loadUserState("user_fixture");
+    } finally {
+      vi.doUnmock("@/db/client");
+      vi.resetModules();
+    }
+
+    const mistakeQuery = captured.find((sql) => sql.includes('from "study_mistakes"'));
+    expect(mistakeQuery).toBeDefined();
+    expect(mistakeQuery).toContain('"study_mistakes"."id" asc');
+    expect(mistakeQuery).not.toContain('"study_tasks"');
   });
 });

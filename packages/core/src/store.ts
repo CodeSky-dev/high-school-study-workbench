@@ -80,6 +80,7 @@ export interface StoreOptions {
   storage?: StorageLike | null;
   channel?: BroadcastChannel | null;
   initialState?: AppState;
+  serverSnapshot?: AppState;
   persistLocal?: boolean;
 }
 
@@ -100,7 +101,9 @@ export class StudyStore {
     this.channel = options.channel ?? this.createBrowserChannel();
     const initial = options.initialState ? appStateSchema.parse(options.initialState) : this.loadInitial();
     this.state = stripDemoData(initial).state;
-    this.serverSnapshot = this.state;
+    this.serverSnapshot = options.serverSnapshot
+      ? appStateSchema.parse(options.serverSnapshot)
+      : this.state;
   }
 
   private resolveBrowserStorage(): StorageLike | null {
