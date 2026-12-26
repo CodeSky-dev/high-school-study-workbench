@@ -426,7 +426,7 @@ function ReviewSession({ initial }: { initial: Mistake }) {
         </div>
 
         {revealed ? (
-          <div className="mt-4 rounded-lg border border-[var(--p-color-border-emphasis-subtle)] bg-[var(--p-color-bg-surface-emphasis)] p-3.5">
+          <div className="review-answer-reveal mt-4 rounded-lg border border-[var(--p-color-border-emphasis-subtle)] bg-[var(--p-color-bg-surface-emphasis)] p-3.5">
             <p className="text-xs font-semibold text-brand-ink">参考答案与思路</p>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{current.solution || "未填写解析，请对照自己的笔记核对。"}</p>
           </div>

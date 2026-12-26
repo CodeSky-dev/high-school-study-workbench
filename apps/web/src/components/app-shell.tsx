@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Book,
   Calendar,
@@ -36,6 +36,7 @@ import { ScheduleView } from "./schedule-view";
 import { InsightsView } from "./insights-view";
 import { CommandPalette, MistakeModal, ReviewModal, SettingsModal, TaskModal } from "./modals";
 import { BrandMark } from "./ui";
+import { tapHaptic } from "@/lib/mobile-motion";
 
 interface NavItem {
   key: ViewKey;
@@ -53,6 +54,8 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "schedule", label: "课程表", shortLabel: "课表", icon: Calendar },
   { key: "insights", label: "学习分析", shortLabel: "分析", icon: ChartLine },
 ];
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const NAV_GROUPS: { label: string; keys: ViewKey[] }[] = [
   { label: "今日与安排", keys: ["today", "planner", "tasks", "schedule"] },
@@ -198,8 +201,11 @@ export function AppShell() {
     clerkEnabled,
   } = useStudy();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [indicatorX, setIndicatorX] = useState(0);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const bottomNavRef = useRef<HTMLElement>(null);
   const todayKey = toDateKey(new Date());
   const dueMistakeCount = state.mistakes.filter((m) => m.nextReviewDate <= todayKey && m.mastery < 3).length;
   const activeNav = NAV_ITEMS.find((item) => item.key === view) ?? NAV_ITEMS[0]!;
@@ -207,6 +213,26 @@ export function AppShell() {
   useEffect(() => {
     if (view !== "focus") document.title = `${activeNav.label} · 笃学`;
   }, [view, activeNav.label]);
+
+  useEffect(() => {
+    const onScroll = () => setNavScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    const nav = bottomNavRef.current;
+    if (!nav) return;
+    const updateIndicator = () => {
+      const active = nav.querySelector<HTMLElement>('[data-active="true"], [aria-current="page"]');
+      if (!active) return;
+      setIndicatorX(active.offsetLeft + (active.offsetWidth - 40) / 2);
+    };
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [view]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -245,6 +271,7 @@ export function AppShell() {
   }, [mobileNavOpen]);
 
   const selectView = (key: ViewKey) => {
+    if (key !== view) tapHaptic();
     setView(key);
     setMobileNavOpen(false);
   };
@@ -381,7 +408,7 @@ export function AppShell() {
             role="dialog"
             aria-modal="true"
             aria-label="功能导航"
-            className="relative flex h-full w-[min(320px,86vw)] flex-col overflow-y-auto rounded-r-2xl border-r border-line bg-[var(--p-color-bg-surface)] shadow-2xl"
+            className="mobile-drawer-enter relative flex h-full w-[min(320px,86vw)] flex-col overflow-y-auto rounded-r-2xl border-r border-line bg-[var(--p-color-bg-surface)] shadow-2xl"
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
               <span className="flex items-center gap-2.5 text-base font-semibold text-ink">
@@ -450,10 +477,17 @@ export function AppShell() {
 
       {/* Mobile bottom bar: 4 primary destinations + full navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-[var(--p-color-bg-surface)] lg:hidden"
+        ref={bottomNavRef}
+        data-scrolled={navScrolled}
+        className="bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-[var(--p-color-bg-surface)] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="移动端快捷导航"
       >
+        <span
+          className="bottom-nav-indicator"
+          style={{ "--indicator-x": `${indicatorX}px` } as CSSProperties}
+          aria-hidden="true"
+        />
         {NAV_ITEMS.filter((item) => ["today", "tasks", "focus", "mistakes"].includes(item.key)).map((item) => {
           const ItemIcon = item.icon;
           const active = view === item.key;
@@ -468,6 +502,7 @@ export function AppShell() {
             >
               <span className="bottom-nav-icon relative">
                 <ItemIcon size={20} aria-hidden="true" />
+                <span className="bottom-nav-dot" aria-hidden="true" />
                 {item.key === "mistakes" && dueMistakeCount > 0 ? (
                   <span
                     className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--p-color-bg-fill-critical)] px-1 text-[10px] font-semibold leading-none text-[var(--p-color-text-critical-on-fill)]"
@@ -488,8 +523,9 @@ export function AppShell() {
           data-active={["planner", "schedule", "insights"].includes(view)}
           aria-label="打开全部功能"
         >
-          <span className="bottom-nav-icon">
+          <span className="bottom-nav-icon relative">
             <Grid size={20} aria-hidden="true" />
+            <span className="bottom-nav-dot" aria-hidden="true" />
           </span>
           <span>更多</span>
         </button>

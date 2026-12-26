@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { Close } from "@/components/icons";
 import { SUBJECT_META, type Subject } from "@study/core";
+import { prefersReducedMotion, tapHaptic } from "@/lib/mobile-motion";
 
 export function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
@@ -116,13 +125,70 @@ export function Modal({
   maxWidth?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
   const subtitleId = useId();
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [sheetEntering, setSheetEntering] = useState(true);
+  const [sheetDragging, setSheetDragging] = useState(false);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragOffsetRef = useRef(0);
+  const dragPointerIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setSheetEntering(open);
+  }
+
+  useEffect(() => {
+    if (!open || !sheetEntering) return;
+    const id = window.setTimeout(() => setSheetEntering(false), 220);
+    return () => window.clearTimeout(id);
+  }, [open, sheetEntering]);
+
+  const onGrabPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "touch" || prefersReducedMotion()) return;
+    dragStartYRef.current = event.clientY;
+    dragOffsetRef.current = 0;
+    dragPointerIdRef.current = event.pointerId;
+    setSheetDragging(true);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture can fail if the pointer was already released.
+    }
+  };
+
+  const onGrabPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragPointerIdRef.current !== event.pointerId || dragStartYRef.current === null) return;
+    const dy = Math.max(0, event.clientY - dragStartYRef.current);
+    dragOffsetRef.current = dy;
+    if (panelRef.current) panelRef.current.style.transform = `translate3d(0, ${dy}px, 0)`;
+    if (backdropRef.current) backdropRef.current.style.opacity = String(Math.max(0.25, 1 - dy / 320));
+  };
+
+  const onGrabPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragPointerIdRef.current !== event.pointerId) return;
+    dragPointerIdRef.current = null;
+    dragStartYRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const shouldClose = dragOffsetRef.current >= 88;
+    dragOffsetRef.current = 0;
+    setSheetDragging(false);
+    if (panelRef.current) panelRef.current.style.transform = "";
+    if (backdropRef.current) backdropRef.current.style.opacity = "";
+    if (shouldClose) {
+      tapHaptic(10);
+      onCloseRef.current();
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -183,6 +249,9 @@ export function Modal({
 
   return createPortal(
     <div
+      ref={backdropRef}
+      data-sheet-enter={sheetEntering}
+      data-sheet-dragging={sheetDragging}
       className="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -195,9 +264,21 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
+        data-sheet-enter={sheetEntering}
+        data-sheet-dragging={sheetDragging}
         className="modal-panel"
         style={{ maxWidth: MODAL_WIDTHS[maxWidth] ?? "38.75rem" }}
       >
+        <div
+          className="modal-grab"
+          aria-hidden="true"
+          onPointerDown={onGrabPointerDown}
+          onPointerMove={onGrabPointerMove}
+          onPointerUp={onGrabPointerUp}
+          onPointerCancel={onGrabPointerUp}
+        >
+          <span className="modal-grab-bar" />
+        </div>
         <div className="modal-header">
           <div className="min-w-0">
             <h2 id={titleId} className="modal-title">{title}</h2>

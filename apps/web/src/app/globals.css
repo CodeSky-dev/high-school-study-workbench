@@ -325,9 +325,267 @@ svg.lucide {
   animation: view-fade var(--p-motion-duration-200) var(--p-motion-ease-out) both;
 }
 
+/* Mobile micro-interactions — 墨与纸的触感
+ * Tactile feedback for one-handed use: sliding ink indicator, press stamps,
+ * swipe-to-focus, drag-to-dismiss sheets and answer unfold.
+ * Transform / opacity / state color only, calm productive easing, no bounce.
+ */
+@keyframes ink-check {
+  from { opacity: 0; transform: rotate(-45deg) translate(0.0625rem, -0.0625rem) scale(0.55); }
+  to { opacity: 1; transform: rotate(-45deg) translate(0.0625rem, -0.0625rem) scale(1); }
+}
+
+@keyframes ink-stamp {
+  from { transform: scale(0.86); }
+  to { transform: scale(1); }
+}
+
+@keyframes ink-select {
+  from { transform: scale(0.97); }
+  to { transform: scale(1); }
+}
+
+@keyframes ink-sweep {
+  0% { opacity: 0.5; transform: scaleX(0); }
+  70% { opacity: 0.5; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes answer-unfold {
+  from { opacity: 0; transform: translateY(-0.375rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateX(-0.75rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.review-answer-reveal {
+  animation: answer-unfold var(--p-motion-duration-200) var(--p-motion-ease) backwards;
+}
+
+.modal-grab {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  /* Tactile press — a short, non-bouncy settle on touch */
+  .btn {
+    transition:
+      transform var(--p-motion-duration-100) var(--p-motion-ease),
+      background-color var(--p-motion-duration-100) var(--p-motion-ease),
+      color var(--p-motion-duration-100) var(--p-motion-ease);
+  }
+  .btn:active:where(:not(:disabled):not([aria-disabled="true"])),
+  .tab-link:active,
+  .switcher-btn:active,
+  .choice-card:active,
+  .bottom-nav-item:active .bottom-nav-icon {
+    transform: scale(0.975);
+  }
+
+  .switcher-btn[data-active="true"],
+  .switcher-btn[aria-checked="true"],
+  .switcher-btn[aria-pressed="true"],
+  .tab-link[data-active="true"],
+  .tab-link[aria-selected="true"] {
+    animation: ink-select var(--p-motion-duration-150) var(--p-motion-ease) backwards;
+  }
+
+  /* Completion — ink stamp on the checkbox, then a single stroke across the row */
+  .checkbox {
+    transition:
+      transform var(--p-motion-duration-100) var(--p-motion-ease),
+      background-color var(--p-motion-duration-100) var(--p-motion-ease),
+      border-color var(--p-motion-duration-100) var(--p-motion-ease);
+  }
+  .checkbox:checked {
+    animation: ink-stamp var(--p-motion-duration-150) var(--p-motion-ease) backwards;
+  }
+  .checkbox:checked::after {
+    animation: ink-check var(--p-motion-duration-150) var(--p-motion-ease) backwards;
+  }
+  .checkbox:indeterminate::after {
+    animation: none;
+  }
+
+  .task-swipe-shell {
+    position: relative;
+    overflow: hidden;
+  }
+  .task-swipe-shell::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--p-space-300);
+    right: var(--p-space-300);
+    height: var(--p-border-width-025);
+    background: var(--p-color-border-hover);
+    pointer-events: none;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .task-swipe-shell[data-sweep="true"]::after {
+    animation: ink-sweep 260ms var(--p-motion-ease) backwards;
+  }
+  .task-swipe-rail {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--p-space-150);
+    padding-right: var(--p-space-400);
+    background: var(--p-color-bg-surface-selected);
+    color: var(--p-color-text-emphasis);
+    font-size: var(--p-font-size-300);
+    font-weight: var(--p-font-weight-semibold);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .task-swipe-content {
+    position: relative;
+    background: var(--p-color-bg-surface);
+    touch-action: pan-y;
+  }
+  .task-swipe-content:hover {
+    background: var(--p-color-bg-surface-hover);
+  }
+  .task-swipe-content[data-dragging="true"] {
+    will-change: transform;
+  }
+  .task-swipe-content[data-settling="true"] {
+    transition: transform var(--p-motion-duration-200) var(--p-motion-ease);
+  }
+
+  /* Bottom bar — a single ink pill slides between destinations; hairline appears on scroll */
+  .bottom-nav {
+    position: relative;
+  }
+  .bottom-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--p-border-width-025);
+    box-shadow: 0 -0.125rem 0.375rem var(--p-color-bg-backdrop);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--p-motion-duration-150) var(--p-motion-ease);
+  }
+  .bottom-nav[data-scrolled="true"]::before {
+    opacity: 0.45;
+  }
+  .bottom-nav-indicator {
+    position: absolute;
+    top: var(--p-space-050);
+    left: 0;
+    width: 2.5rem;
+    height: 2rem;
+    border-radius: var(--p-border-radius-200);
+    background: var(--p-color-bg-surface-tertiary);
+    pointer-events: none;
+    transform: translate3d(var(--indicator-x, 0px), 0, 0);
+    transition: transform var(--p-motion-duration-200) var(--p-motion-ease);
+  }
+  .bottom-nav-item[aria-current="page"] .bottom-nav-icon,
+  .bottom-nav-item[data-active="true"] .bottom-nav-icon {
+    background: transparent;
+  }
+  .bottom-nav-icon svg {
+    transition: transform var(--p-motion-duration-150) var(--p-motion-ease);
+  }
+  .bottom-nav-item[aria-current="page"] .bottom-nav-icon svg,
+  .bottom-nav-item[data-active="true"] .bottom-nav-icon svg {
+    transform: scale(1.08);
+  }
+  .bottom-nav-dot {
+    position: absolute;
+    bottom: -0.125rem;
+    left: 50%;
+    width: 0.1875rem;
+    height: 0.1875rem;
+    margin-left: -0.09375rem;
+    border-radius: var(--p-border-radius-full);
+    background: var(--p-color-bg-fill-emphasis);
+    opacity: 0;
+    transform: scale(0);
+    transition:
+      opacity var(--p-motion-duration-150) var(--p-motion-ease),
+      transform var(--p-motion-duration-150) var(--p-motion-ease);
+  }
+  .bottom-nav-item[aria-current="page"] .bottom-nav-dot,
+  .bottom-nav-item[data-active="true"] .bottom-nav-dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Navigation drawer & bottom sheet — paper edge reveal and drag-to-dismiss */
+  .mobile-drawer-enter {
+    animation: drawer-in var(--p-motion-duration-200) var(--p-motion-ease) backwards;
+  }
+  .modal-backdrop {
+    transition: opacity var(--p-motion-duration-200) var(--p-motion-ease);
+  }
+  .modal-backdrop[data-sheet-enter="true"] {
+    animation: backdrop-in var(--p-motion-duration-150) var(--p-motion-ease) backwards;
+  }
+  .modal-panel {
+    transition: transform var(--p-motion-duration-200) var(--p-motion-ease);
+  }
+  .modal-panel[data-sheet-enter="true"] {
+    animation: sheet-in var(--p-motion-duration-200) var(--p-motion-ease) backwards;
+  }
+  .modal-panel[data-sheet-dragging="true"],
+  .modal-backdrop[data-sheet-dragging="true"] {
+    animation: none;
+    transition: none;
+  }
+  .modal-grab {
+    display: flex;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  .modal-grab:active {
+    cursor: grabbing;
+  }
+  .modal-grab-bar {
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: var(--p-border-radius-full);
+    background: var(--p-color-border);
+  }
+}
+
+@media (min-width: 48em) {
+  .modal-grab {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .bottom-nav-indicator,
+  .bottom-nav-dot,
+  .bottom-nav-icon svg {
+    transition: none;
   }
 }
 
