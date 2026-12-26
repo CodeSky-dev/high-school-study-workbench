@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createSeedState } from "@study/core";
+import { createEmptyState } from "@study/core";
 
 const getRequestIdentity = vi.fn();
 const loadUserState = vi.fn();
@@ -34,7 +34,7 @@ describe("API boundary regression tests", () => {
   });
 
   it("sets no-store on an authenticated cloud GET response", async () => {
-    loadUserState.mockResolvedValue(createSeedState(new Date(2026, 11, 26, 12)));
+    loadUserState.mockResolvedValue(createEmptyState(new Date(2026, 11, 26, 12)));
     const response = await stateGet();
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -51,7 +51,7 @@ describe("API boundary regression tests", () => {
   });
 
   it("rejects oversized chunked PUT bodies even without Content-Length", async () => {
-    const state = createSeedState(new Date(2026, 11, 26, 12));
+    const state = createEmptyState(new Date(2026, 11, 26, 12));
     state.profile.motto = "测".repeat(2_100_000);
     const request = new Request("http://localhost/api/state", {
       method: "PUT",
@@ -65,7 +65,7 @@ describe("API boundary regression tests", () => {
   });
 
   it("reports a 409 conflict when the cloud snapshot is newer than the submitted state", async () => {
-    const state = createSeedState(new Date(2026, 11, 26, 12));
+    const state = createEmptyState(new Date(2026, 11, 26, 12));
     const newer = { ...state, updatedAt: "2026-12-27T10:00:00.000Z" };
     saveUserState.mockResolvedValue(newer);
     const request = new Request("http://localhost/api/state", {

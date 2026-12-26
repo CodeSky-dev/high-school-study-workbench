@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Add, Edit, Renew } from "@/components/icons";
-import { PERIODS, SUBJECTS, SUBJECT_META, createSeedCourses, type CourseSlot, type Subject } from "@study/core";
+import { Add, Edit } from "@/components/icons";
+import { PERIODS, SUBJECTS, SUBJECT_META, type CourseSlot, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
 import { Modal, PageHeader } from "./ui";
 
@@ -19,7 +19,7 @@ const DAYS = [
 const GROUP_LABELS: Record<string, string> = { morning: "上午", afternoon: "下午", evening: "晚自习" };
 
 export function ScheduleView() {
-  const { state, store } = useStudy();
+  const { state } = useStudy();
   const [editingCell, setEditingCell] = useState<{ dayOfWeek: number; periodId: string; current: string } | null>(null);
   const todayJs = new Date().getDay();
   const todayDow = todayJs === 0 ? 7 : todayJs;
@@ -33,25 +33,13 @@ export function ScheduleView() {
         title="课程表"
         meta="周一至周日 · 正课与晚自习 · 点击任意时段编辑或清空"
         actions={
-          <>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                store.commitCourses(createSeedCourses());
-                window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已恢复示例课程表" } }));
-              }}
-            >
-              <Renew size={16} aria-hidden="true" /> 恢复示例课表
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setEditingCell({ dayOfWeek: todayDow, periodId: "e1", current: findCourse(todayDow, "e1")?.title ?? "" })}
-            >
-              <Edit size={16} aria-hidden="true" /> 编辑今日晚自习
-            </button>
-          </>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setEditingCell({ dayOfWeek: todayDow, periodId: "e1", current: findCourse(todayDow, "e1")?.title ?? "" })}
+          >
+            <Edit size={16} aria-hidden="true" /> 编辑今日晚自习
+          </button>
         }
       />
 

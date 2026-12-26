@@ -9,6 +9,7 @@ import {
   nowIso,
   profileSchema,
   reflectionSchema,
+  stripDemoData,
   studyPlanSchema,
   taskSchema,
   type AppState,
@@ -77,6 +78,16 @@ export function sanitizeCloudState(raw: {
   });
 }
 
+async function cleanLoadedState(userId: string, state: AppState): Promise<AppState> {
+  const { state: cleaned, removed } = stripDemoData(state);
+  if (removed) {
+    // One-time migration: persist the cleaned snapshot so demo rows are removed
+    // from the cloud database as well, without bumping the LWW timestamp.
+    await saveUserState(userId, cleaned);
+  }
+  return cleaned;
+}
+
 export async function loadUserState(userId: string): Promise<AppState | null> {
   const db = await getReadyDb();
   const [taskRows, mistakeRows, sessionRows, profileRows] = await Promise.all([
@@ -98,7 +109,7 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
       ...sessionRows.map((r) => r.completedAt),
     ].sort((a, b) => b.getTime() - a.getTime())[0];
     console.warn("[cloud-state] profile row missing for user with task data, rebuilding from child rows");
-    return sanitizeCloudState({
+    return cleanLoadedState(userId, sanitizeCloudState({
       profile: null,
       courses: [],
       reflections: [],
@@ -107,10 +118,10 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
       mistakes: mistakeRows,
       sessions: sessionRows,
       updatedAt: latest ?? new Date(0),
-    });
+    }));
   }
 
-  return sanitizeCloudState({
+  return cleanLoadedState(userId, sanitizeCloudState({
     profile: profileRow.profile,
     courses: profileRow.courses,
     reflections: profileRow.reflections,
@@ -131,11 +142,11 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
       completedAt: toIso(row.completedAt),
     })),
     updatedAt: toIso(profileRow.updatedAt),
-  });
+  }));
 }
 
 export async function saveUserState(userId: string, input: AppState): Promise<AppState> {
-  const state = appStateSchema.parse(input);
+  const state = stripDemoData(appStateSchema.parse(input)).state;
   const db = await getReadyDb();
   const updatedAt = new Date(state.updatedAt);
 

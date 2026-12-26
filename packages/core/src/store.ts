@@ -24,7 +24,7 @@ import {
 } from "./schemas";
 import { computeNextReview } from "./logic";
 import { buildWeeklyPlan, getWeekStartKey, weeklyPlanToTasks } from "./planning";
-import { createEmptyState, createSeedState } from "./seed";
+import { createEmptyState, stripDemoData } from "./defaults";
 
 export const STORAGE_KEY = "daxue.desk.state.v1";
 const CHANNEL_NAME = "daxue-desk-sync";
@@ -98,10 +98,9 @@ export class StudyStore {
     this.storage = browserStorage;
     this.persistLocal = options.persistLocal ?? true;
     this.channel = options.channel ?? this.createBrowserChannel();
-    this.state = options.initialState ? appStateSchema.parse(options.initialState) : this.loadInitial();
-    this.serverSnapshot = options.initialState
-      ? appStateSchema.parse(options.initialState)
-      : createSeedState(new Date());
+    const initial = options.initialState ? appStateSchema.parse(options.initialState) : this.loadInitial();
+    this.state = stripDemoData(initial).state;
+    this.serverSnapshot = this.state;
   }
 
   private resolveBrowserStorage(): StorageLike | null {
@@ -127,12 +126,16 @@ export class StudyStore {
     if (raw) {
       try {
         const parsed = appStateSchema.safeParse(JSON.parse(raw));
-        if (parsed.success) return parsed.data;
+        if (parsed.success) {
+          const cleaned = stripDemoData(parsed.data);
+          if (cleaned.removed) this.persist(cleaned.state);
+          return cleaned.state;
+        }
       } catch {
-        // Fall through to clean seed state when local data is corrupted.
+        // Fall through to a clean empty state when local data is corrupted.
       }
     }
-    const fresh = createSeedState(new Date());
+    const fresh = createEmptyState(new Date());
     this.persist(fresh);
     return fresh;
   }
@@ -439,23 +442,19 @@ export class StudyStore {
   }
 
   applyRemoteState(incoming: AppState, force = false): boolean {
-    const parsed = appStateSchema.parse(incoming);
+    const parsed = stripDemoData(appStateSchema.parse(incoming)).state;
     if (!force && !isNewerIso(parsed.updatedAt, this.state.updatedAt)) return false;
     this.commit(() => parsed, false, parsed.updatedAt);
     return true;
   }
 
   replaceState(next: AppState): void {
-    const parsed = appStateSchema.parse(next);
+    const parsed = stripDemoData(appStateSchema.parse(next)).state;
     this.commit(() => parsed);
   }
 
-  resetDemo(): void {
-    this.replaceState(createSeedState(new Date()));
-  }
-
   clearAll(): void {
-    this.replaceState(createEmptyState(this.state.profile));
+    this.replaceState({ ...createEmptyState(), profile: this.state.profile });
   }
 
   exportJson(): string {

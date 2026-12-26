@@ -506,7 +506,6 @@ function SettingsForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const confirmTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(confirmTimerRef.current), []);
@@ -515,19 +514,10 @@ function SettingsForm() {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
   };
 
-  const armConfirm = (which: "reset" | "clear") => {
+  const armConfirm = () => {
     window.clearTimeout(confirmTimerRef.current);
-    if (which === "reset") {
-      setConfirmReset(true);
-      setConfirmClear(false);
-    } else {
-      setConfirmClear(true);
-      setConfirmReset(false);
-    }
-    confirmTimerRef.current = window.setTimeout(() => {
-      setConfirmReset(false);
-      setConfirmClear(false);
-    }, 4500);
+    setConfirmClear(true);
+    confirmTimerRef.current = window.setTimeout(() => setConfirmClear(false), 4500);
   };
 
   const save = (event: FormEvent) => {
@@ -696,23 +686,6 @@ function SettingsForm() {
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
-              className={confirmReset ? "btn btn-danger-solid text-xs" : "btn btn-danger text-xs"}
-              onClick={() => {
-                if (confirmReset) {
-                  window.clearTimeout(confirmTimerRef.current);
-                  store.resetDemo();
-                  setConfirmReset(false);
-                  window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已恢复示例数据" } }));
-                  setSettingsOpen(false);
-                } else {
-                  armConfirm("reset");
-                }
-              }}
-            >
-              {confirmReset ? "确认用示例数据覆盖" : "恢复示例数据"}
-            </button>
-            <button
-              type="button"
               className={confirmClear ? "btn btn-danger-solid text-xs" : "btn btn-danger text-xs"}
               onClick={() => {
                 if (confirmClear) {
@@ -722,7 +695,7 @@ function SettingsForm() {
                   window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message: "已清空全部数据" } }));
                   setSettingsOpen(false);
                 } else {
-                  armConfirm("clear");
+                  armConfirm();
                 }
               }}
             >

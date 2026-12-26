@@ -1,10 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSeedState, appStateSchema } from "@study/core";
+import { appStateSchema, createEmptyState, type AppState } from "@study/core";
 import { describeDbError, sanitizeCloudState } from "./state-service";
+
+/** Deterministic unit-test fixture (not shipped as app data). */
+function createFixtureState(): AppState {
+  const stamp = "2026-12-26T12:00:00.000Z";
+  return appStateSchema.parse({
+    ...createEmptyState(new Date(stamp)),
+    tasks: [
+      { id: "task-1", title: "Fixture task 1", subject: "数学", priority: "high", kind: "review", dueDate: "2026-12-26", estimatedPomodoros: 2, completedPomodoros: 0, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+      { id: "task-2", title: "Fixture task 2", subject: "英语", priority: "low", kind: "homework", dueDate: "2026-12-26", estimatedPomodoros: 1, completedPomodoros: 0, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+    ],
+    mistakes: [
+      { id: "mis-1", title: "Fixture mistake", subject: "数学", reason: "concept", mastery: 0, source: "", question: "", solution: "", tags: ["fixture"], nextReviewDate: "2026-12-26", reviewCount: 0, createdAt: stamp, updatedAt: stamp },
+    ],
+    sessions: [
+      { id: "session-1", taskId: null, subject: "数学", minutes: 25, mode: "pomodoro", date: "2026-12-26", startedAt: stamp, completedAt: stamp },
+    ],
+    courses: [{ id: "course-1-p1", dayOfWeek: 1, periodId: "p1", title: "数学" }],
+    reflections: [{ date: "2026-12-26", content: "Fixture reflection" }],
+    studyPlan: {
+      subjects: [{ subject: "数学", currentScore: 80, targetScore: 120 }],
+      weeklyMinutes: 300,
+      strategy: "steady",
+      lastAppliedWeek: null,
+      updatedAt: stamp,
+    },
+  });
+}
 
 describe("cloud state repair", () => {
   it("skips legacy/corrupted rows instead of throwing and breaking GET /api/state", () => {
-    const seed = createSeedState(new Date(2026, 11, 26, 12));
+    const seed = createFixtureState();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const repaired = sanitizeCloudState({
       profile: seed.profile,
@@ -30,7 +57,7 @@ describe("cloud state repair", () => {
   });
 
   it("falls back to a valid profile without losing child rows", () => {
-    const seed = createSeedState(new Date(2026, 11, 26, 12));
+    const seed = createFixtureState();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const repaired = sanitizeCloudState({
       profile: { studentName: "", grade: "未知" },

@@ -4,7 +4,7 @@ import {
   appStateSchema,
   buildWeeklyPlan,
   computeNextReview,
-  createSeedState,
+  createEmptyState,
   daysBetween,
   formatTimer,
   getDueMistakes,
@@ -13,10 +13,44 @@ import {
   sortTasks,
   getStreakDays,
   isDateKey,
+  stripDemoData,
   StudyStore,
   toDateKey,
+  type AppState,
   type StorageLike,
 } from "./index";
+
+/** Minimal deterministic fixtures used only by unit tests (never shipped as app data). */
+function createFixtureState(referenceDate: Date = new Date(2026, 11, 26, 12)): AppState {
+  const stamp = referenceDate.toISOString();
+  const todayKey = toDateKey(referenceDate);
+  return appStateSchema.parse({
+    ...createEmptyState(referenceDate),
+    tasks: [
+      { id: "task-fixture-1", title: "Fixture task", subject: "数学", priority: "high", kind: "review", dueDate: todayKey, estimatedPomodoros: 2, completedPomodoros: 0, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+      { id: "task-fixture-2", title: "Fixture task low", subject: "英语", priority: "low", kind: "homework", dueDate: todayKey, estimatedPomodoros: 1, completedPomodoros: 0, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+    ],
+    mistakes: [
+      { id: "mis-fixture-1", title: "Fixture mistake 1", subject: "数学", reason: "concept", mastery: 0, source: "", question: "", solution: "", tags: [], nextReviewDate: todayKey, reviewCount: 0, createdAt: stamp, updatedAt: stamp },
+      { id: "mis-fixture-2", title: "Fixture mistake 2", subject: "物理", reason: "method", mastery: 1, source: "", question: "", solution: "", tags: [], nextReviewDate: todayKey, reviewCount: 0, createdAt: stamp, updatedAt: stamp },
+      { id: "mis-fixture-3", title: "Fixture mistake 3", subject: "化学", reason: "memory", mastery: 2, source: "", question: "", solution: "", tags: [], nextReviewDate: todayKey, reviewCount: 0, createdAt: stamp, updatedAt: stamp },
+    ],
+    sessions: [
+      { id: "session-fixture-1", taskId: null, subject: "数学", minutes: 25, mode: "pomodoro", date: todayKey, startedAt: stamp, completedAt: stamp },
+      { id: "session-fixture-2", taskId: null, subject: "英语", minutes: 25, mode: "pomodoro", date: addDaysKey(todayKey, -1), startedAt: stamp, completedAt: stamp },
+    ],
+    courses: [{ id: "course-1-p1", dayOfWeek: 1, periodId: "p1", title: "数学" }],
+    reflections: [{ date: todayKey, content: "Fixture reflection" }],
+    studyPlan: {
+      subjects: [{ subject: "数学", currentScore: 80, targetScore: 120 }],
+      weeklyMinutes: 300,
+      strategy: "steady",
+      lastAppliedWeek: null,
+      updatedAt: stamp,
+    },
+    updatedAt: stamp,
+  });
+}
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -62,14 +96,14 @@ describe("spaced repetition & analytics", () => {
   });
 
   it("sorts uncompleted tasks by priority before due date", () => {
-    const state = createSeedState(new Date(2026, 11, 26, 12));
+    const state = createFixtureState(new Date(2026, 11, 26, 12));
     const sorted = sortTasks(state.tasks.filter((t) => !t.completed), "2026-12-26");
     expect(sorted[0]?.priority).toBe("high");
   });
 
-  it("computes streaks, due reviews and heatmap from seeded state", () => {
+  it("computes streaks, due reviews and heatmap from fixture state", () => {
     const ref = new Date(2026, 11, 26, 12, 0);
-    const state = createSeedState(ref);
+    const state = createFixtureState(ref);
     expect(appStateSchema.safeParse(state).success).toBe(true);
     const todayKey = toDateKey(ref);
     expect(getStreakDays(state.sessions, todayKey)).toBeGreaterThanOrEqual(1);
@@ -103,7 +137,7 @@ describe("weekly goal planning", () => {
   });
 
   it("applies a week idempotently while preserving completed tasks", () => {
-    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createEmptyState(new Date(2026, 11, 26, 12)) });
     const created = store.applyWeeklyPlan(plan, new Date(2026, 11, 26, 12));
     const generated = store.getSnapshot().tasks.filter((task) => task.id.startsWith("week-plan-2026-12-21-"));
     expect(created).toBe(generated.length);
@@ -114,7 +148,7 @@ describe("weekly goal planning", () => {
   });
 
   it("migrates older saved states without a study plan", () => {
-    const state = createSeedState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
+    const state = createEmptyState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
     delete state.studyPlan;
     const parsed = appStateSchema.parse(state);
     expect(parsed.studyPlan).toBeNull();
@@ -124,7 +158,7 @@ describe("weekly goal planning", () => {
 describe("StudyStore domain actions and persistence", () => {
   it("supports CRUD, focus session logging and export/import round-trip", () => {
     const storage = memoryStorage();
-    const store = new StudyStore({ storage, channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const store = new StudyStore({ storage, channel: null, initialState: createEmptyState(new Date(2026, 11, 26, 12)) });
     const created = store.addTask({ title: "整理圆锥曲线二级结论", subject: "数学", dueDate: "2026-12-26", priority: "high", kind: "review", estimatedPomodoros: 2 });
     expect(store.getSnapshot().tasks[0]?.id).toBe(created.id);
 
@@ -151,13 +185,13 @@ describe("StudyStore domain actions and persistence", () => {
   });
 
   it("rejects malformed tasks and corrupted imports", () => {
-    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState() });
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createEmptyState() });
     expect(() => store.addTask({ title: "   ", subject: "数学", dueDate: "2026-12-26" })).toThrow();
     expect(() => store.importJson('{"version":99}')).toThrow(/格式不正确/);
   });
 
   it("notifies subscribers on commits", () => {
-    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState() });
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createEmptyState() });
     let calls = 0;
     const unsubscribe = store.subscribe(() => {
       calls += 1;
@@ -171,14 +205,61 @@ describe("StudyStore domain actions and persistence", () => {
 });
 
 function createEmptyLike() {
-  const seed = createSeedState(new Date(2026, 11, 26, 12));
-  return { ...seed, tasks: [], sessions: [], mistakes: [] };
+  return createEmptyState(new Date(2026, 11, 26, 12));
 }
 
 describe("regression fixes", () => {
+  it("strips legacy demo records while keeping user-created data", () => {
+    const stamp = "2026-12-26T12:00:00.000Z";
+    const legacy = appStateSchema.parse({
+      ...createEmptyState(new Date(stamp)),
+      profile: { ...createEmptyState().profile, studentName: "林同学", examName: "期末联考", targetUniversity: "南方科技大学" },
+      tasks: [
+        { id: "task-001", title: "导数含参单调性错题重做（12 题）", subject: "数学", priority: "high", kind: "mistake", dueDate: "2026-12-26", estimatedPomodoros: 3, completedPomodoros: 1, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+        { id: "task-user-1", title: "用户自建任务", subject: "数学", priority: "high", kind: "homework", dueDate: "2026-12-26", estimatedPomodoros: 2, completedPomodoros: 0, completed: false, notes: "", createdAt: stamp, updatedAt: stamp },
+      ],
+      mistakes: [
+        { id: "mis-001", title: "已知单调性求参数范围：漏掉端点与二阶导符号讨论", subject: "数学", reason: "concept", mastery: 1, source: "", question: "", solution: "", tags: ["导数"], nextReviewDate: "2026-12-26", reviewCount: 2, createdAt: stamp, updatedAt: stamp },
+      ],
+      sessions: [
+        { id: "session-001", taskId: null, subject: "数学", minutes: 25, mode: "pomodoro", date: "2026-12-26", startedAt: stamp, completedAt: stamp },
+      ],
+      courses: [
+        { id: "course-1-p1", dayOfWeek: 1, periodId: "p1", title: "语文" },
+        { id: "course-1-p2", dayOfWeek: 1, periodId: "p2", title: "用户自定义课程" },
+      ],
+      reflections: [
+        { date: "2026-12-26", content: "今天早读状态不错，晚自习先把导数错题清零。" },
+        { date: "2026-12-26", content: "用户自己的复盘" },
+      ],
+      studyPlan: {
+        subjects: [
+          { subject: "数学", currentScore: 92, targetScore: 120 },
+          { subject: "物理", currentScore: 68, targetScore: 85 },
+          { subject: "英语", currentScore: 108, targetScore: 120 },
+        ],
+        weeklyMinutes: 300,
+        strategy: "steady",
+        lastAppliedWeek: null,
+        updatedAt: stamp,
+      },
+    });
+
+    const { state: cleaned, removed } = stripDemoData(legacy);
+    expect(removed).toBe(true);
+    expect(cleaned.profile.studentName).toBe("未设置");
+    expect(cleaned.tasks.map((t) => t.id)).toEqual(["task-user-1"]);
+    expect(cleaned.mistakes).toHaveLength(0);
+    expect(cleaned.sessions).toHaveLength(0);
+    expect(cleaned.courses.map((c) => c.title)).toEqual(["用户自定义课程"]);
+    expect(cleaned.reflections.map((r) => r.content)).toEqual(["用户自己的复盘"]);
+    expect(cleaned.studyPlan).toBeNull();
+    expect(stripDemoData(cleaned).removed).toBe(false);
+  });
+
   it("sorts tasks with a consistent comparator when priority, due date and createdAt tie", () => {
     const ref = new Date(2026, 11, 26, 12);
-    const base = createSeedState(ref).tasks[0]!;
+    const base = createFixtureState(ref).tasks[0]!;
     const a = { ...base, id: "task-a", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
     const b = { ...base, id: "task-b", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
     const c = { ...base, id: "task-c", priority: "high" as const, dueDate: "2026-12-26", completed: false, createdAt: "2026-12-20T10:00:00.000Z" };
@@ -196,7 +277,7 @@ describe("regression fixes", () => {
     expect(isNewerIso("2026-12-26T10:00:00.500Z", "2026-12-26T10:00:00.000Z")).toBe(true);
     expect(isNewerIso("2026-12-26T10:00:00.000Z", "2026-12-26T10:00:00.500Z")).toBe(false);
 
-    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createEmptyState(new Date(2026, 11, 26, 12)) });
     const remote = createEmptyLike();
     remote.updatedAt = "2026-12-27T08:00:00.000Z";
     expect(store.applyRemoteState(remote)).toBe(true);
@@ -207,14 +288,14 @@ describe("regression fixes", () => {
   });
 
   it("rejects unparseable timestamps before they reach persistence", () => {
-    const state = createSeedState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
+    const state = createFixtureState(new Date(2026, 11, 26, 12)) as unknown as Record<string, unknown>;
     const tasks = state.tasks as Record<string, unknown>[];
     tasks[0]!.createdAt = "not-a-real-timestamp";
     expect(appStateSchema.safeParse(state).success).toBe(false);
   });
 
   it("validates store mutations instead of corrupting state or throwing unexpectedly", () => {
-    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createSeedState(new Date(2026, 11, 26, 12)) });
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: createEmptyState(new Date(2026, 11, 26, 12)) });
     expect(() => store.upsertCourse(8, "p1", "数学")).toThrow();
     expect(() => store.updateProfile({ dailyFocusGoalMinutes: -10 })).toThrow();
     expect(() => store.saveReflection("not-a-date", "内容")).toThrow();
@@ -282,7 +363,7 @@ describe("regression fixes", () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date("2020-01-01T00:00:00.000Z"));
-      const base = createSeedState(new Date(2026, 11, 26, 12));
+      const base = createEmptyState(new Date(2026, 11, 26, 12));
       base.updatedAt = "2026-12-27T10:00:00.000Z";
       const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: base });
       const created = store.addTask({ title: "回拨时钟下新建任务", dueDate: "2026-12-27" });
