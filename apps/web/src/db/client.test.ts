@@ -39,11 +39,14 @@ describe("database schema bootstrap", () => {
     const { getReadyDb } = await loadClient();
     await Promise.all([getReadyDb(), getReadyDb(), getReadyDb()]);
 
-    expect(execute).toHaveBeenCalledTimes(8);
+    expect(execute).toHaveBeenCalledTimes(11);
     const statements = execute.mock.calls.map(([query]) => statementText(query));
     expect(statements.every((text) => /IF NOT EXISTS/.test(text))).toBe(true);
     expect(statements.some((text) => text.includes('"study_user_profiles"'))).toBe(true);
     expect(statements.some((text) => text.includes('"study_plan"'))).toBe(true);
+    expect(statements.some((text) => text.includes('"action_plans"'))).toBe(true);
+    expect(statements.some((text) => text.includes('"pace_plans"'))).toBe(true);
+    expect(statements.some((text) => text.includes('"pace_records"'))).toBe(true);
   });
 
   it("retries schema bootstrap after a transient failure", async () => {
@@ -52,6 +55,6 @@ describe("database schema bootstrap", () => {
 
     await expect(ensureDatabaseSchema()).rejects.toThrow("connection reset");
     await expect(ensureDatabaseSchema()).resolves.toBeUndefined();
-    expect(execute).toHaveBeenCalledTimes(9);
+    expect(execute).toHaveBeenCalledTimes(12);
   });
 });

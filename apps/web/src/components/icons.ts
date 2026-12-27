@@ -45,6 +45,7 @@ import {
   Keyboard,
   Leaf,
   Layers,
+  Gauge,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -100,5 +101,6 @@ export {
   Keyboard,
   Leaf,
   Layers,
+  Gauge,
 };
 export { Play as PlayFilled, Pause as PauseFilled, CircleCheck } from "lucide-react";

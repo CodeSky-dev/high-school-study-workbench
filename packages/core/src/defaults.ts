@@ -31,6 +31,9 @@ export function createEmptyState(referenceDate: Date = new Date()): AppState {
     sessions: [],
     reflections: [],
     studyPlan: null,
+    actionPlans: [],
+    pacePlans: [],
+    paceRecords: [],
     updatedAt: referenceDate.toISOString(),
   };
 }

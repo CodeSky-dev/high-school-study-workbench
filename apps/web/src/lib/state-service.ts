@@ -1,5 +1,6 @@
 import { asc, desc, eq } from "drizzle-orm";
 import {
+  actionPlanSchema,
   appStateSchema,
   courseSlotSchema,
   createEmptyState,
@@ -7,6 +8,8 @@ import {
   isNewerIso,
   mistakeSchema,
   nowIso,
+  pacePlanSchema,
+  paceRecordSchema,
   profileSchema,
   reflectionSchema,
   stripDemoData,
@@ -62,6 +65,9 @@ export function sanitizeCloudState(raw: {
   courses: unknown;
   reflections: unknown;
   studyPlan: unknown;
+  actionPlans?: unknown;
+  pacePlans?: unknown;
+  paceRecords?: unknown;
   tasks: unknown[];
   mistakes: unknown[];
   sessions: unknown[];
@@ -78,6 +84,21 @@ export function sanitizeCloudState(raw: {
   const reflections = pickValid(Array.isArray(raw.reflections) ? raw.reflections.slice(0, 366) : [], reflectionSchema, "reflection");
   const studyPlan = studyPlanSchema.safeParse(raw.studyPlan ?? null);
   if (!studyPlan.success) console.warn("[cloud-state] invalid studyPlan row, ignoring it");
+  const actionPlans = pickValid(
+    Array.isArray(raw.actionPlans) ? raw.actionPlans.slice(0, 60) : [],
+    actionPlanSchema,
+    "actionPlan",
+  );
+  const pacePlans = pickValid(
+    Array.isArray(raw.pacePlans) ? raw.pacePlans.slice(0, 40) : [],
+    pacePlanSchema,
+    "pacePlan",
+  );
+  const paceRecords = pickValid(
+    Array.isArray(raw.paceRecords) ? raw.paceRecords.slice(0, 100) : [],
+    paceRecordSchema,
+    "paceRecord",
+  );
 
   return appStateSchema.parse({
     version: 1,
@@ -88,6 +109,9 @@ export function sanitizeCloudState(raw: {
     sessions,
     reflections,
     studyPlan: studyPlan.success ? studyPlan.data : null,
+    actionPlans,
+    pacePlans,
+    paceRecords,
     updatedAt: toIso(raw.updatedAt),
   });
 }
@@ -140,6 +164,9 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
     courses: profileRow.courses,
     reflections: profileRow.reflections,
     studyPlan: profileRow.studyPlan,
+    actionPlans: profileRow.actionPlans ?? [],
+    pacePlans: profileRow.pacePlans ?? [],
+    paceRecords: profileRow.paceRecords ?? [],
     tasks: taskRows.map(normalizeTaskRow),
     mistakes: mistakeRows.map(normalizeMistakeRow),
     sessions: sessionRows.map(normalizeSessionRow),
@@ -252,6 +279,9 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
         courses: state.courses,
         reflections: state.reflections,
         studyPlan: state.studyPlan,
+        actionPlans: state.actionPlans,
+        pacePlans: state.pacePlans,
+        paceRecords: state.paceRecords,
         updatedAt,
       })
       .onConflictDoUpdate({
@@ -261,6 +291,9 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
           courses: state.courses,
           reflections: state.reflections,
           studyPlan: state.studyPlan,
+          actionPlans: state.actionPlans,
+          pacePlans: state.pacePlans,
+          paceRecords: state.paceRecords,
           updatedAt,
         },
       });

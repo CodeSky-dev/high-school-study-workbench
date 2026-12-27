@@ -77,6 +77,59 @@ describe("cloud state repair", () => {
     expect(repaired.profile.studentName).toBeTruthy();
   });
 
+  it("persists valid decomposition and pacing collections while dropping invalid items", () => {
+    const seed = createFixtureState();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const actionPlan = {
+      id: "plan-test-1",
+      title: "数学专题拆解",
+      subject: "数学",
+      mode: "steady",
+      budgetMinutes: 45,
+      dueDate: "2026-12-26",
+      steps: [
+        { id: "step-1", title: "读题与梳理条件", detail: "标出已知条件", artifact: "条件清单", minutes: 15, kind: "homework", done: false },
+        { id: "step-2", title: "限时作答", detail: "完成第 1–8 题", artifact: "作答记录", minutes: 30, kind: "homework", done: false },
+      ],
+      taskIds: [],
+      createdAt: "2026-12-26T12:00:00.000Z",
+      updatedAt: "2026-12-26T12:00:00.000Z",
+    };
+    const pacePlan = {
+      id: "pace-test-1",
+      name: "自定义数学配时",
+      subject: "数学",
+      durationMinutes: 60,
+      totalScore: 100,
+      targetRate: 0.8,
+      sections: [
+        { id: "s1", name: "选择", score: 40, minutes: 20, stopMinutes: 25 },
+        { id: "s2", name: "解答", score: 60, minutes: 40, stopMinutes: 45 },
+      ],
+      createdAt: "2026-12-26T12:00:00.000Z",
+      updatedAt: "2026-12-26T12:00:00.000Z",
+    };
+    const repaired = sanitizeCloudState({
+      profile: seed.profile,
+      courses: [],
+      reflections: [],
+      studyPlan: null,
+      actionPlans: [actionPlan, { ...actionPlan, id: "bad", steps: [] }],
+      pacePlans: [pacePlan],
+      paceRecords: [],
+      tasks: [],
+      mistakes: [],
+      sessions: [],
+      updatedAt: "2026-12-26T12:00:00.000Z",
+    });
+    warn.mockRestore();
+
+    expect(repaired.actionPlans).toHaveLength(1);
+    expect(repaired.pacePlans).toHaveLength(1);
+    expect(repaired.paceRecords).toEqual([]);
+    expect(appStateSchema.safeParse(repaired).success).toBe(true);
+  });
+
   it("reports Postgres SQLSTATE codes for actionable 500 diagnostics", () => {
     expect(describeDbError({ code: "42P01" })).toBe("42P01");
     expect(describeDbError(new TypeError("boom"))).toBe("TypeError");

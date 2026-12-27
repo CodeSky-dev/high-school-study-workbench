@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { addDaysKey, isDateKey, nowIso, toDateKey } from "./date";
 import {
+  actionPlanSchema,
   appStateSchema,
   courseSlotSchema,
   createMistakeSchema,
@@ -8,16 +9,23 @@ import {
   exportEnvelopeSchema,
   focusSessionInputSchema,
   mistakeSchema,
+  pacePlanSchema,
+  paceRecordSchema,
   profileSchema,
   studyPlanSchema,
   taskSchema,
   updateMistakeSchema,
   updateTaskSchema,
+  type ActionPlan,
+  type ActionStep,
   type AppState,
   type CreateMistakeInput,
   type CreateTaskInput,
+  type DecomposeMode,
   type FocusSessionInput,
   type Mistake,
+  type PacePlan,
+  type PaceRecord,
   type Profile,
   type ReviewRating,
   type StudyPlan,
@@ -28,6 +36,7 @@ import {
 } from "./schemas";
 import { computeNextReview } from "./logic";
 import { buildWeeklyPlan, getWeekStartKey, weeklyPlanToTasks } from "./planning";
+import { actionPlanToTasks } from "./decompose";
 import { createEmptyState, stripDemoData } from "./defaults";
 
 export const STORAGE_KEY = "daxue.desk.state.v1";
@@ -475,6 +484,159 @@ export class StudyStore {
       };
     });
     return createdCount;
+  }
+
+  addActionPlan(input: {
+    title: string;
+    subject: Subject;
+    mode: DecomposeMode;
+    budgetMinutes: number;
+    dueDate: string;
+    steps: Array<Omit<ActionStep, "id" | "done">>;
+  }): ActionPlan {
+    const title = input.title.trim().slice(0, 120);
+    const candidate = actionPlanSchema.parse({
+      id: createId("plan"),
+      title,
+      subject: input.subject,
+      mode: input.mode,
+      budgetMinutes: Math.max(10, Math.min(240, Math.round(input.budgetMinutes))),
+      dueDate: input.dueDate,
+      steps: input.steps.slice(0, 10).map((step) => ({
+        ...step,
+        id: createId("step"),
+        done: false,
+      })),
+      taskIds: [],
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    });
+    this.commit((prev) => ({ ...prev, actionPlans: [candidate, ...prev.actionPlans].slice(0, 60) }));
+    return candidate;
+  }
+
+  deleteActionPlan(id: string): void {
+    this.commit((prev) => ({ ...prev, actionPlans: prev.actionPlans.filter((plan) => plan.id !== id) }));
+  }
+
+  /** Restore an exact action plan snapshot for undoing deletion or step changes. */
+  restoreActionPlan(snapshot: ActionPlan): void {
+    const parsed = actionPlanSchema.parse(snapshot);
+    this.commit((prev) => {
+      const exists = prev.actionPlans.some((plan) => plan.id === parsed.id);
+      return {
+        ...prev,
+        actionPlans: exists
+          ? prev.actionPlans.map((plan) => (plan.id === parsed.id ? parsed : plan))
+          : [parsed, ...prev.actionPlans].slice(0, 60),
+      };
+    });
+  }
+
+  toggleActionPlanStep(planId: string, stepId: string): ActionStep | undefined {
+    let updated: ActionStep | undefined;
+    this.commit((prev, timestamp) => ({
+      ...prev,
+      actionPlans: prev.actionPlans.map((plan) => {
+        if (plan.id !== planId) return plan;
+        return {
+          ...plan,
+          updatedAt: timestamp,
+          steps: plan.steps.map((step) => {
+            if (step.id !== stepId) return step;
+            updated = { ...step, done: !step.done };
+            return updated;
+          }),
+        };
+      }),
+    }));
+    return updated;
+  }
+
+  /** Create or update linked tasks from a plan without duplicating or wiping progress. */
+  applyActionPlanToTasks(planId: string, fromDate: Date = new Date()): number {
+    const plan = this.state.actionPlans.find((item) => item.id === planId);
+    if (!plan) return 0;
+    const todayKey = toDateKey(fromDate);
+    const drafts = actionPlanToTasks(plan, todayKey);
+    let createdCount = 0;
+    this.commit((prev, timestamp) => {
+      const byId = new Map(prev.tasks.map((task) => [task.id, task]));
+      const generated: Task[] = drafts.map((draft, index) => {
+        const stepDone = plan.steps[index]?.done === true;
+        const existing = byId.get(draft.id);
+        if (existing) {
+          return {
+            ...existing,
+            ...draft,
+            completed: existing.completed || stepDone,
+            updatedAt: timestamp,
+          };
+        }
+        createdCount += 1;
+        return {
+          ...draft,
+          completed: stepDone,
+          completedPomodoros: stepDone ? draft.estimatedPomodoros : 0,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        };
+      });
+      const generatedIds = new Set(generated.map((task) => task.id));
+      return {
+        ...prev,
+        tasks: [...generated, ...prev.tasks.filter((task) => !generatedIds.has(task.id))],
+        actionPlans: prev.actionPlans.map((item) =>
+          item.id === planId
+            ? { ...item, taskIds: drafts.map((draft) => draft.id), updatedAt: timestamp }
+            : item,
+        ),
+      };
+    });
+    return createdCount;
+  }
+
+  savePacePlan(input: Omit<PacePlan, "id" | "createdAt" | "updatedAt"> & { id?: string }): PacePlan {
+    const existing = input.id ? this.state.pacePlans.find((plan) => plan.id === input.id) : undefined;
+    const candidate = pacePlanSchema.parse({
+      ...input,
+      id: existing?.id ?? createId("pace"),
+      createdAt: existing?.createdAt ?? nowIso(),
+      updatedAt: nowIso(),
+    });
+    this.commit((prev) => {
+      const exists = prev.pacePlans.some((plan) => plan.id === candidate.id);
+      return {
+        ...prev,
+        pacePlans: exists
+          ? prev.pacePlans.map((plan) => (plan.id === candidate.id ? candidate : plan))
+          : [candidate, ...prev.pacePlans].slice(0, 40),
+      };
+    });
+    return candidate;
+  }
+
+  deletePacePlan(id: string): void {
+    this.commit((prev) => ({ ...prev, pacePlans: prev.pacePlans.filter((plan) => plan.id !== id) }));
+  }
+
+  restorePacePlan(snapshot: PacePlan): void {
+    const parsed = pacePlanSchema.parse(snapshot);
+    this.commit((prev) => {
+      if (prev.pacePlans.some((plan) => plan.id === parsed.id)) return prev;
+      return { ...prev, pacePlans: [parsed, ...prev.pacePlans].slice(0, 40) };
+    });
+  }
+
+  addPaceRecord(input: Omit<PaceRecord, "id" | "date" | "createdAt"> & { date?: string }): PaceRecord {
+    const record = paceRecordSchema.parse({
+      ...input,
+      id: createId("pace-rec"),
+      date: input.date ?? toDateKey(new Date()),
+      createdAt: nowIso(),
+    });
+    this.commit((prev) => ({ ...prev, paceRecords: [record, ...prev.paceRecords].slice(0, 100) }));
+    return record;
   }
 
   applyRemoteState(incoming: AppState, force = false): boolean {

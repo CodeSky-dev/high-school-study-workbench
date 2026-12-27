@@ -8,7 +8,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import type { CourseSlot, Profile, Reflection, StudyPlan } from "@study/core";
+import type { ActionPlan, CourseSlot, PacePlan, PaceRecord, Profile, Reflection, StudyPlan } from "@study/core";
 
 export const tasksTable = pgTable(
   "study_tasks",
@@ -82,5 +82,8 @@ export const userProfilesTable = pgTable("study_user_profiles", {
   courses: jsonb("courses").$type<CourseSlot[]>().notNull().default([]),
   reflections: jsonb("reflections").$type<Reflection[]>().notNull().default([]),
   studyPlan: jsonb("study_plan").$type<StudyPlan | null>(),
+  actionPlans: jsonb("action_plans").$type<ActionPlan[]>().notNull().default([]),
+  pacePlans: jsonb("pace_plans").$type<PacePlan[]>().notNull().default([]),
+  paceRecords: jsonb("pace_records").$type<PaceRecord[]>().notNull().default([]),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
 });

@@ -68,6 +68,9 @@ const SCHEMA_DDL = [
   `CREATE INDEX IF NOT EXISTS "study_mistakes_user_review_idx" ON "study_mistakes" USING btree ("user_id","next_review_date")`,
   `CREATE INDEX IF NOT EXISTS "study_tasks_user_due_idx" ON "study_tasks" USING btree ("user_id","due_date")`,
   `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "study_plan" jsonb`,
+  `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "action_plans" jsonb DEFAULT '[]'::jsonb NOT NULL`,
+  `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "pace_plans" jsonb DEFAULT '[]'::jsonb NOT NULL`,
+  `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "pace_records" jsonb DEFAULT '[]'::jsonb NOT NULL`,
 ];
 
 export function getDatabaseUrl(): string | null {

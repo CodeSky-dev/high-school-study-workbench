@@ -36,7 +36,7 @@ import {
   type Task,
 } from "@study/core";
 
-export type ViewKey = "today" | "planner" | "tasks" | "focus" | "mistakes" | "schedule" | "insights";
+export type ViewKey = "today" | "planner" | "tasks" | "decompose" | "focus" | "pace" | "mistakes" | "schedule" | "insights";
 export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
 
 interface ToastItem {
@@ -110,6 +110,8 @@ export interface StudyContextValue {
   openSettings: (fieldId?: string) => void;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  decomposePreset: { title: string; nonce: number } | null;
+  openDecompose: (title: string) => void;
 }
 
 const StudyContext = createContext<StudyContextValue | null>(null);
@@ -262,6 +264,7 @@ export function StudyProvider({
   const [settingsOpen, setSettingsOpenState] = useState(false);
   const [settingsFocusField, setSettingsFocusField] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [decomposePreset, setDecomposePreset] = useState<{ title: string; nonce: number } | null>(null);
   const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [unlockedMilestoneIds, setUnlockedMilestoneIds] = useState<string[]>([]);
   const [secretBookmark, setSecretBookmark] = useState(false);
@@ -572,6 +575,11 @@ export function StudyProvider({
 
   const dismissFocusResult = useCallback(() => setLastFocusResult(null), []);
 
+  const openDecompose = useCallback((title: string) => {
+    setDecomposePreset({ title: title.slice(0, 120), nonce: Date.now() + Math.floor(Math.random() * 1000) });
+    setViewState("decompose");
+  }, []);
+
   const pushUndo = useCallback((label: string, undo: () => void): UndoEntry => {
     undoSeqRef.current += 1;
     const entry: UndoEntry = { id: undoSeqRef.current, label, undo };
@@ -848,6 +856,8 @@ export function StudyProvider({
       openSettings,
       paletteOpen,
       setPaletteOpen,
+      decomposePreset,
+      openDecompose,
     }),
     [
       state,
@@ -891,6 +901,8 @@ export function StudyProvider({
       setSettingsOpen,
       openSettings,
       paletteOpen,
+      decomposePreset,
+      openDecompose,
     ],
   );
 

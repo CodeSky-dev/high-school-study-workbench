@@ -15,6 +15,13 @@
       "when": 1798264649552,
       "tag": "0001_concerned_night_thrasher",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798382469062,
+      "tag": "0002_silent_karen_page",
+      "breakpoints": true
     }
   ]
 }

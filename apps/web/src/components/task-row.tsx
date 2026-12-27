@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Edit, Play, WarningFilled } from "@/components/icons";
+import { Edit, Layers, Play, WarningFilled } from "@/components/icons";
 import { PRIORITY_META, TASK_KIND_META, formatDueLabel, toDateKey, type Task } from "@study/core";
 import { prefersReducedMotion, tapHaptic } from "@/lib/mobile-motion";
 import { useStudy } from "./study-provider";
@@ -35,7 +35,7 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
 }
 
 export function TaskRow({ task, compact = false }: { task: Task; compact?: boolean }) {
-  const { now, setEditingTask, startFocusForTask, toggleTask, deleteTask } = useStudy();
+  const { now, setEditingTask, startFocusForTask, toggleTask, deleteTask, openDecompose } = useStudy();
   const todayKey = toDateKey(now);
   const due = formatDueLabel(task.dueDate, todayKey);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -191,6 +191,17 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
               title="开始专注"
             >
               <Play size={16} aria-hidden="true" />
+            </button>
+          ) : null}
+          {!task.completed ? (
+            <button
+              type="button"
+              className="btn btn-tertiary btn-icon text-ink-2 hover:text-ink"
+              onClick={() => openDecompose(task.title)}
+              aria-label={`拆解任务步骤：${task.title}`}
+              title="拆解成执行步骤"
+            >
+              <Layers size={16} aria-hidden="true" />
             </button>
           ) : null}
           <button

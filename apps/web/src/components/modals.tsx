@@ -897,6 +897,7 @@ export function CommandPalette() {
     setView,
     setEditingTask,
     setEditingMistake,
+    openDecompose,
     openSettings,
     setMilestonesOpen,
     setImmersive,
@@ -953,7 +954,9 @@ export function CommandPalette() {
       { id: "nav-today", label: "打开今日概览", hint: "页面", run: () => setView("today") },
       { id: "nav-planner", label: "打开周计划", hint: "页面", run: () => setView("planner") },
       { id: "nav-tasks", label: "打开学习任务", hint: "页面", run: () => setView("tasks") },
+      { id: "nav-decompose", label: "打开任务拆解", hint: "页面", run: () => setView("decompose") },
       { id: "nav-focus", label: "打开专注计时", hint: "页面", run: () => setView("focus") },
+      { id: "nav-pace", label: "打开配时训练", hint: "页面", run: () => setView("pace") },
       { id: "nav-mistakes", label: "打开错题本", hint: "页面", run: () => setView("mistakes") },
       { id: "nav-schedule", label: "打开课程表", hint: "页面", run: () => setView("schedule") },
       { id: "nav-insights", label: "打开学习分析", hint: "页面", run: () => setView("insights") },
@@ -1011,6 +1014,12 @@ export function CommandPalette() {
           label: `新建今日任务：“${trimmedQuery.slice(0, 28)}${trimmedQuery.length > 28 ? "…" : ""}”`,
           hint: `快速添加 · ${quickSubject} · Shift+Enter`,
           run: () => quickCreate(trimmedQuery),
+        },
+        {
+          id: "quick-decompose",
+          label: `拆解为执行步骤：“${trimmedQuery.slice(0, 24)}${trimmedQuery.length > 24 ? "…" : ""}”`,
+          hint: "任务拆解",
+          run: () => openDecompose(trimmedQuery),
         }]
       : [];
     const all = [...matchingTasks, ...quickItem, ...nav];
@@ -1024,6 +1033,7 @@ export function CommandPalette() {
     setView,
     setEditingTask,
     setEditingMistake,
+    openDecompose,
     openSettings,
     setMilestonesOpen,
     setImmersive,
@@ -1130,7 +1140,9 @@ export const VIEW_LABELS: Record<ViewKey, string> = {
   today: "今日概览",
   planner: "周计划",
   tasks: "学习任务",
+  decompose: "任务拆解",
   focus: "专注计时",
+  pace: "配时训练",
   mistakes: "错题本",
   schedule: "课程表",
   insights: "学习分析",

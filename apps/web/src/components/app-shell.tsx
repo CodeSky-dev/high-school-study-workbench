@@ -14,6 +14,8 @@ import {
   Menu,
   Moon,
   Grid,
+  Gauge,
+  Layers,
   Renew,
   Search,
   Settings,
@@ -35,6 +37,8 @@ import { FocusView, MiniTimerIndicator } from "./focus-view";
 import { MistakesView } from "./mistakes-view";
 import { ScheduleView } from "./schedule-view";
 import { InsightsView } from "./insights-view";
+import { DecomposeView } from "./decompose-view";
+import { PaceView } from "./pace-view";
 import { CommandPalette, MistakeModal, ReviewModal, SettingsModal, TaskModal } from "./modals";
 import { MilestonesModal } from "./milestones-modal";
 import { BrandMark } from "./ui";
@@ -51,7 +55,9 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "today", label: "今日概览", shortLabel: "今日", icon: Home },
   { key: "planner", label: "周计划", shortLabel: "计划", icon: Target },
   { key: "tasks", label: "学习任务", shortLabel: "任务", icon: ListChecked },
+  { key: "decompose", label: "任务拆解", shortLabel: "拆解", icon: Layers },
   { key: "focus", label: "专注计时", shortLabel: "专注", icon: Timer },
+  { key: "pace", label: "配时训练", shortLabel: "配时", icon: Gauge },
   { key: "mistakes", label: "错题本", shortLabel: "错题", icon: Book },
   { key: "schedule", label: "课程表", shortLabel: "课表", icon: Calendar },
   { key: "insights", label: "学习分析", shortLabel: "分析", icon: ChartLine },
@@ -63,8 +69,8 @@ const readIsApplePlatform = () => /Mac|iPhone|iPad|iPod/i.test(navigator.platfor
 const readServerIsApplePlatform = () => true;
 
 const NAV_GROUPS: { label: string; keys: ViewKey[] }[] = [
-  { label: "今日与安排", keys: ["today", "planner", "tasks", "schedule"] },
-  { label: "专注与复盘", keys: ["focus", "mistakes", "insights"] },
+  { label: "今日与安排", keys: ["today", "planner", "tasks", "decompose", "schedule"] },
+  { label: "专注与复盘", keys: ["focus", "pace", "mistakes", "insights"] },
 ];
 
 function SyncIndicator() {
@@ -504,7 +510,9 @@ export function AppShell() {
           {view === "today" ? <TodayView /> : null}
           {view === "planner" ? <PlannerView /> : null}
           {view === "tasks" ? <TasksView /> : null}
+          {view === "decompose" ? <DecomposeView /> : null}
           {view === "focus" ? <FocusView /> : null}
+          {view === "pace" ? <PaceView /> : null}
           {view === "mistakes" ? <MistakesView /> : null}
           {view === "schedule" ? <ScheduleView /> : null}
           {view === "insights" ? <InsightsView /> : null}
@@ -556,7 +564,7 @@ export function AppShell() {
           type="button"
           onClick={() => setMobileNavOpen(true)}
           className="bottom-nav-item"
-          data-active={["planner", "schedule", "insights"].includes(view)}
+          data-active={!["today", "tasks", "focus", "mistakes"].includes(view)}
           aria-label="打开全部功能"
         >
           <span className="bottom-nav-icon relative">

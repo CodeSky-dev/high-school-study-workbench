@@ -103,6 +103,75 @@ export const studyPlanSchema = z.object({
   updatedAt: isoLikeSchema,
 });
 
+export const decomposeModeSchema = z.enum(["start", "steady", "paper", "recite", "mistake"]);
+export type DecomposeMode = z.infer<typeof decomposeModeSchema>;
+
+export const actionStepSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().min(1, "请输入步骤名称").max(80),
+  detail: z.string().max(240),
+  artifact: z.string().max(80),
+  minutes: z.number().int().min(3).max(90),
+  kind: taskKindSchema,
+  done: z.boolean(),
+});
+
+export const actionPlanSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().min(1, "请输入要拆解的任务").max(120),
+  subject: subjectSchema,
+  mode: decomposeModeSchema,
+  budgetMinutes: z.number().int().min(10).max(240),
+  dueDate: dateKeySchema,
+  steps: z.array(actionStepSchema).min(2).max(10),
+  taskIds: z.array(idSchema).max(10).default([]),
+  createdAt: isoLikeSchema,
+  updatedAt: isoLikeSchema,
+});
+
+export const paceSectionSchema = z.object({
+  id: idSchema,
+  name: z.string().trim().min(1, "请输入板块名称").max(30),
+  score: z.number().int().min(0).max(300),
+  minutes: z.number().int().min(1).max(180),
+  stopMinutes: z.number().int().min(1).max(180),
+});
+
+export const pacePlanSchema = z.object({
+  id: idSchema,
+  name: z.string().trim().min(1, "请输入方案名称").max(60),
+  subject: subjectSchema,
+  durationMinutes: z.number().int().min(20).max(240),
+  totalScore: z.number().int().min(50).max(300),
+  sections: z.array(paceSectionSchema).min(2).max(12),
+  targetRate: z.number().min(0.3).max(1).default(0.8),
+  createdAt: isoLikeSchema,
+  updatedAt: isoLikeSchema,
+});
+
+export const paceRecordSectionSchema = z.object({
+  sectionId: idSchema,
+  name: z.string().max(30),
+  plannedMinutes: z.number().int().min(1),
+  actualSeconds: z.number().int().min(0),
+  skipped: z.boolean(),
+});
+
+export const paceRecordSchema = z.object({
+  id: idSchema,
+  planId: idSchema,
+  planName: z.string().trim().min(1).max(60),
+  subject: subjectSchema,
+  date: dateKeySchema,
+  plannedMinutes: z.number().int().min(1),
+  actualSeconds: z.number().int().min(0),
+  estimatedScore: z.number().min(0),
+  totalScore: z.number().int().min(1),
+  overCount: z.number().int().min(0),
+  sections: z.array(paceRecordSectionSchema).max(12),
+  createdAt: isoLikeSchema,
+});
+
 export const appStateSchema = z.object({
   version: z.literal(1),
   profile: profileSchema,
@@ -112,6 +181,9 @@ export const appStateSchema = z.object({
   sessions: z.array(focusSessionSchema).max(5000),
   reflections: z.array(reflectionSchema).max(366),
   studyPlan: studyPlanSchema.nullable().default(null),
+  actionPlans: z.array(actionPlanSchema).max(60).default([]),
+  pacePlans: z.array(pacePlanSchema).max(40).default([]),
+  paceRecords: z.array(paceRecordSchema).max(100).default([]),
   updatedAt: isoLikeSchema,
 });
 
@@ -186,6 +258,12 @@ export type Profile = z.infer<typeof profileSchema>;
 export type Reflection = z.infer<typeof reflectionSchema>;
 export type SubjectGoal = z.infer<typeof subjectGoalSchema>;
 export type StudyPlan = z.infer<typeof studyPlanSchema>;
+export type ActionStep = z.infer<typeof actionStepSchema>;
+export type ActionPlan = z.infer<typeof actionPlanSchema>;
+export type PaceSection = z.infer<typeof paceSectionSchema>;
+export type PacePlan = z.infer<typeof pacePlanSchema>;
+export type PaceRecordSection = z.infer<typeof paceRecordSectionSchema>;
+export type PaceRecord = z.infer<typeof paceRecordSchema>;
 export interface WeeklyPlanSubject extends SubjectGoal {
   gap: number;
   pomodoros: number;
@@ -233,6 +311,14 @@ export const REASON_META: Record<ErrorReason, string> = {
 };
 
 export const MASTERY_META = ["未掌握", "待巩固", "基本掌握", "已掌握"] as const;
+
+export const DECOMPOSE_MODE_META: Record<DecomposeMode, { label: string; description: string }> = {
+  start: { label: "最小起步", description: "降低启动门槛，先完成最小可见成果" },
+  steady: { label: "常规推进", description: "按范围均匀切块，最后集中订正" },
+  paper: { label: "套卷限时", description: "分段限时作答，预留核对与订正时间" },
+  recite: { label: "背诵记忆", description: "框架梳理与多轮遮挡主动回忆交替" },
+  mistake: { label: "错题重做", description: "归类错因、独立重做并口头复述" },
+};
 
 export const PERIODS = [
   { id: "p1", label: "第 1 节", time: "08:00–08:45", group: "morning" },

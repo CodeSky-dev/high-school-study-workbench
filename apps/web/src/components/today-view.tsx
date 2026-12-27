@@ -7,6 +7,7 @@ import {
   Book,
   Calendar,
   Checkmark,
+  Layers,
   CheckmarkFilled,
   Play,
   Timer,
@@ -53,6 +54,7 @@ export function TodayView() {
     timerStore,
     toggleTask,
     openSettings,
+    openDecompose,
   } = useStudy();
   const todayKey = toDateKey(now);
   const stats = getTodayStats(state, todayKey);
@@ -233,6 +235,9 @@ export function TodayView() {
                     </button>
                     <button type="button" className="btn btn-outline" onClick={() => toggleTask(topTask)}>
                       <Checkmark size={16} aria-hidden="true" /> 标记完成
+                    </button>
+                    <button type="button" className="btn btn-tertiary" onClick={() => openDecompose(topTask.title)}>
+                      <Layers size={16} aria-hidden="true" /> 拆解步骤
                     </button>
                     <button type="button" className="btn btn-tertiary" onClick={() => setView("tasks")}>
                       查看全部任务 <ArrowRight size={16} aria-hidden="true" />
