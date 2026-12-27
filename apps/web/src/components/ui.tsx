@@ -14,13 +14,45 @@ import { Close } from "@/components/icons";
 import { SUBJECT_META, type Subject } from "@study/core";
 import { prefersReducedMotion, tapHaptic } from "@/lib/mobile-motion";
 
-export function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+export function BrandMark({ size = 32, className = "", blossom = false }: { size?: number; className?: string; blossom?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={`shrink-0 ${className}`}>
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={`shrink-0 ${className} ${blossom ? "brand-blossom-on" : ""}`}>
       <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#24231f" stroke="#403f3a" />
       <rect x="8" y="6.5" width="16" height="19" rx="2.5" fill="#f9f8f5" />
       <path d="M17.5 6.5H21.5V13.5L19.5 12L17.5 13.5V6.5Z" fill="#c56473" />
-      <path d="M11.5 16.5H20.5M11.5 20.5H16.5" stroke="#24231f" strokeWidth="2" strokeLinecap="round" />
+      <path d={blossom ? "M11.5 16.5H17M11.5 20.5H15" : "M11.5 16.5H20.5M11.5 20.5H16.5"} stroke="#24231f" strokeWidth="2" strokeLinecap="round" />
+      {blossom ? (
+        <g className="brand-blossom-petal" aria-hidden="true">
+          {[0, 72, 144, 216, 288].map((angle) => {
+            const rad = (angle * Math.PI) / 180;
+            return (
+              <circle
+                key={angle}
+                cx={20.5 + Math.cos(rad) * 2.1}
+                cy={20.5 + Math.sin(rad) * 2.1}
+                r={1.55}
+                fill="#c56473"
+              />
+            );
+          })}
+          <circle cx={20.5} cy={20.5} r={0.9} fill="#f9f8f5" />
+        </g>
+      ) : null}
+    </svg>
+  );
+}
+
+/** Custom line-drawn bookmark seal used for quiet milestone moments (no emoji or confetti). */
+export function BookmarkSealArt({ size = 56, complete = true }: { size?: number; complete?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={`bookmark-seal-art ${complete ? "is-complete" : ""}`}>
+      <rect x="6" y="6" width="52" height="52" rx="14" fill="var(--p-color-bg-surface)" stroke="var(--p-color-border)" />
+      <path d="M23 15h18v33l-9-6.5-9 6.5V15z" fill="var(--p-color-bg-surface-emphasis)" stroke="var(--p-color-bg-fill-emphasis)" strokeWidth="2" strokeLinejoin="round" />
+      {complete ? (
+        <path className="bookmark-seal-check" d="M26.5 28.5l4 4 8-8.5" fill="none" stroke="var(--p-color-text-emphasis)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+      ) : (
+        <path d="M27 27.5h10" fill="none" stroke="var(--p-color-bg-fill-emphasis)" strokeWidth="2.4" strokeLinecap="round" />
+      )}
     </svg>
   );
 }
@@ -116,6 +148,7 @@ export function Modal({
   subtitle,
   children,
   maxWidth = "max-w-xl",
+  initialFocusSelector,
 }: {
   open: boolean;
   onClose: () => void;
@@ -123,6 +156,7 @@ export function Modal({
   subtitle?: string | undefined;
   children: ReactNode;
   maxWidth?: string;
+  initialFocusSelector?: string | undefined;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -202,13 +236,18 @@ export function Modal({
 
     const focusTimer = window.setTimeout(() => {
       const panel = panelRef.current;
+      // Never override focus the user already placed inside the dialog (e.g. fast typing or form error focus).
+      if (panel && document.activeElement && panel.contains(document.activeElement)) return;
+      const requested = initialFocusSelector
+        ? panel?.querySelector<HTMLElement>(initialFocusSelector)
+        : null;
       const preferred = panel?.querySelector<HTMLElement>(
         "[data-autofocus], input:not([disabled]):not([type='hidden']), textarea:not([disabled]), select:not([disabled])",
       );
       const fallback = panel?.querySelector<HTMLElement>(
         "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
       );
-      (preferred ?? fallback ?? panel)?.focus();
+      (requested ?? preferred ?? fallback ?? panel)?.focus();
     }, 16);
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -247,7 +286,7 @@ export function Modal({
       document.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus();
     };
-  }, [open]);
+  }, [open, initialFocusSelector]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -363,6 +402,7 @@ export function ProgressBar({
   return (
     <div
       className={`progress-track ${className}`}
+      data-complete={clamped >= 100}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}

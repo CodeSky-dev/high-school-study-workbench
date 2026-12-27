@@ -39,6 +39,12 @@ import {
   UserRound,
   Volume2,
   TriangleAlert,
+  Stamp,
+  Undo2,
+  Bookmark,
+  Keyboard,
+  Leaf,
+  Layers,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -88,5 +94,11 @@ export {
   Volume2 as VolumeUp,
   TriangleAlert as WarningFilled,
   TriangleAlert as WarningAltFilled,
+  Stamp,
+  Undo2 as Undo,
+  Bookmark,
+  Keyboard,
+  Leaf,
+  Layers,
 };
 export { Play as PlayFilled, Pause as PauseFilled, CircleCheck } from "lucide-react";

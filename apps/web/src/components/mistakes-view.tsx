@@ -17,7 +17,7 @@ import { EmptyState, Modal, PageHeader, SubjectBadge, Tag } from "./ui";
 import { DeleteButton } from "./ui-delete";
 
 export function MistakesView() {
-  const { state, store, now, setEditingMistake, setReviewingMistake } = useStudy();
+  const { state, now, setEditingMistake, setReviewingMistake, deleteMistake } = useStudy();
   const [subject, setSubject] = useState<Subject | "all">("all");
   const [mastery, setMastery] = useState<number | "all">("all");
   const [onlyDue, setOnlyDue] = useState(false);
@@ -66,7 +66,7 @@ export function MistakesView() {
               type="button"
               className="btn btn-outline"
               disabled={dueList.length === 0}
-              onClick={() => dueList[0] && setReviewingMistake(dueList[0])}
+              onClick={() => dueList[0] && setReviewingMistake(dueList[0], "due")}
             >
               <Notebook size={16} aria-hidden="true" /> 开始复习{dueList.length > 0 ? `（${dueList.length}）` : ""}
             </button>
@@ -237,7 +237,7 @@ export function MistakesView() {
 
                   <div className="flex flex-wrap items-center gap-1 md:col-span-2 xl:col-span-1 xl:flex-nowrap">
                     {item.mastery < 3 ? (
-                      <button type="button" className="btn btn-outline px-3 text-xs" onClick={() => setReviewingMistake(item)}>
+                      <button type="button" className="btn btn-outline px-3 text-xs" onClick={() => setReviewingMistake(item, "single")}>
                         复习
                       </button>
                     ) : null}
@@ -253,7 +253,7 @@ export function MistakesView() {
                     >
                       <Edit size={16} aria-hidden="true" />
                     </button>
-                    <DeleteButton onDelete={() => store.deleteMistake(item.id)} label={`删除错题：${item.title}`} />
+                    <DeleteButton onDelete={() => deleteMistake(item)} label={`删除错题：${item.title}`} />
                   </div>
                 </article>
               );
@@ -289,7 +289,7 @@ export function MistakesView() {
             <div className="modal-actions-split">
               <DeleteButton
                 onDelete={() => {
-                  store.deleteMistake(detail.id);
+                  deleteMistake(detail);
                   setDetailItem(null);
                 }}
                 label={`删除错题：${detail.title}`}
@@ -311,7 +311,7 @@ export function MistakesView() {
                     className="btn btn-primary"
                     onClick={() => {
                       setDetailItem(null);
-                      setReviewingMistake(detail);
+                      setReviewingMistake(detail, "single");
                     }}
                   >
                     复习这道题

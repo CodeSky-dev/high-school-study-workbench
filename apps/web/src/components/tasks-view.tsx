@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Add, ListChecked, Search, Close } from "@/components/icons";
 import { SUBJECTS, addDaysKey, sortTasks, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
+import { useStableTaskOrder } from "@/lib/use-stable-task-order";
 import { EmptyState, PageHeader } from "./ui";
 import { TaskRow } from "./task-row";
 
@@ -50,6 +51,7 @@ export function TasksView() {
     });
     return sortTasks(list, todayKey);
   }, [state.tasks, filter, subject, query, todayKey]);
+  const orderedTasks = useStableTaskOrder(filtered, `${filter}|${subject}|${query.trim()}`);
 
   const unfinishedCount = state.tasks.filter((task) => !task.completed).length;
   const hasActiveFilters = filter !== "all" || subject !== "all" || query.trim() !== "";
@@ -72,7 +74,25 @@ export function TasksView() {
         }
       />
 
-      <div className="tab-list" role="tablist" aria-label="按时间或状态筛选任务">
+      <div
+        className="tab-list"
+        role="tablist"
+        aria-label="按时间或状态筛选任务"
+        onKeyDown={(event) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const currentIndex = FILTERS.findIndex((item) => item.key === filter);
+          const nextIndex = event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? FILTERS.length - 1
+              : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + FILTERS.length) % FILTERS.length;
+          const next = FILTERS[nextIndex];
+          if (!next) return;
+          setFilter(next.key);
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+        }}
+      >
         {FILTERS.map((item) => {
           const count = state.tasks.filter((task) => matchesTaskFilter(task, item.key, todayKey)).length;
           return (
@@ -148,9 +168,14 @@ export function TasksView() {
             }
           />
         ) : (
-          <div className="divide-y divide-line">
-            {filtered.map((task) => <TaskRow key={task.id} task={task} />)}
-          </div>
+          <>
+            <div className="divide-y divide-line">
+              {orderedTasks.map((task) => <TaskRow key={task.id} task={task} />)}
+            </div>
+            <p className="border-t border-line bg-[var(--p-color-bg-surface-secondary)] px-4 py-2 text-xs text-ink-3">
+              勾选后位置保持不变，切换筛选时重新排序 · 可按 Ctrl/⌘ Z 撤销
+            </p>
+          </>
         )}
       </section>
     </div>

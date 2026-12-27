@@ -35,7 +35,7 @@ export function PomodoroDots({ done, total }: { done: number; total: number }) {
 }
 
 export function TaskRow({ task, compact = false }: { task: Task; compact?: boolean }) {
-  const { store, now, setEditingTask, startFocusForTask } = useStudy();
+  const { now, setEditingTask, startFocusForTask, toggleTask, deleteTask } = useStudy();
   const todayKey = toDateKey(now);
   const due = formatDueLabel(task.dueDate, todayKey);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -146,7 +146,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
           type="checkbox"
           className="checkbox mt-1"
           checked={task.completed}
-          onChange={() => store.toggleTask(task.id)}
+          onChange={() => toggleTask(task)}
           aria-label={`${task.completed ? "标记为未完成" : "完成任务"}：${task.title}`}
         />
 
@@ -170,7 +170,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
             )}
           </div>
 
-          <p className={`mt-1 break-words text-sm font-semibold leading-5 ${task.completed ? "text-ink-3 line-through decoration-line-strong" : "text-ink"}`}>
+          <p className={`task-title-text mt-1 break-words text-sm font-semibold leading-5 ${task.completed ? "is-completed text-ink-3" : "text-ink"}`}>
             {task.title}
           </p>
           {!compact && task.notes ? <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-ink-2">{task.notes}</p> : null}
@@ -202,7 +202,7 @@ export function TaskRow({ task, compact = false }: { task: Task; compact?: boole
           >
             <Edit size={16} aria-hidden="true" />
           </button>
-          {!compact ? <DeleteButton onDelete={() => store.deleteTask(task.id)} label={`删除任务：${task.title}`} /> : null}
+          {!compact ? <DeleteButton onDelete={() => deleteTask(task)} label={`删除任务：${task.title}`} /> : null}
         </div>
       </div>
     </div>

@@ -395,6 +395,32 @@ describe("regression fixes", () => {
     expect(HYDRATION_ANCHOR.getDay()).toBe(4);
   });
 
+  it("restores exact task and mistake snapshots for undo without duplicating ids", () => {
+    const base = createEmptyState(new Date(2026, 11, 26, 12));
+    const store = new StudyStore({ storage: memoryStorage(), channel: null, initialState: base });
+    const task = store.addTask({ title: "导数错题重做", dueDate: "2026-12-26", estimatedPomodoros: 3 });
+    store.toggleTask(task.id);
+    store.logFocusSession({ taskId: task.id, subject: "数学", minutes: 25, mode: "pomodoro" });
+    const completedSnapshot = store.getSnapshot().tasks.find((item) => item.id === task.id)!;
+
+    store.deleteTask(task.id);
+    expect(store.getSnapshot().tasks).toHaveLength(0);
+    store.restoreTask(completedSnapshot);
+    store.restoreTask(completedSnapshot);
+    expect(store.getSnapshot().tasks).toHaveLength(1);
+    expect(store.getSnapshot().tasks[0]).toEqual(completedSnapshot);
+
+    const mistake = store.addMistake({ title: "电磁感应方向判断", subject: "物理" });
+    const beforeReview = store.getSnapshot().mistakes.find((item) => item.id === mistake.id)!;
+    store.reviewMistake(mistake.id, "easy", new Date(2026, 11, 26, 12));
+    expect(store.getSnapshot().mistakes[0]?.reviewCount).toBe(1);
+    store.restoreMistake(beforeReview);
+    expect(store.getSnapshot().mistakes[0]).toEqual(beforeReview);
+    store.deleteMistake(mistake.id);
+    store.restoreMistake(beforeReview);
+    expect(store.getSnapshot().mistakes).toEqual([beforeReview]);
+  });
+
   it("keeps item timestamps monotonic when the system clock moves backwards", () => {
     vi.useFakeTimers();
     try {

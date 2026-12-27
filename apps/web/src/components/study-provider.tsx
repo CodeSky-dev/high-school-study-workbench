@@ -12,15 +12,23 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { CheckmarkFilled, Close } from "@/components/icons";
+import { Bookmark, CheckmarkFilled, Close } from "@/components/icons";
 import {
   getBrowserStore,
 } from "./store-client";
 import { getBrowserTimerStore, notifyToast, type TimerStore } from "@/lib/timer-store";
 import { noiseEngine } from "@/lib/noise";
+import { tapHaptic } from "@/lib/mobile-motion";
+import {
+  evaluateMilestones,
+  readStoredMilestones,
+  writeStoredMilestones,
+  type MilestoneStatus,
+} from "@/lib/milestones";
 import {
   HYDRATION_ANCHOR,
   isNewerIso,
+  toDateKey,
   type AppState,
   type Mistake,
   type StudyStore,
@@ -34,9 +42,28 @@ export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
 interface ToastItem {
   id: number;
   message: string;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+  durationMs?: number | undefined;
+  tone?: "default" | "success" | "milestone" | undefined;
 }
 
-interface StudyContextValue {
+interface UndoEntry {
+  id: number;
+  label: string;
+  undo: () => void;
+}
+
+export interface FocusReceiptData {
+  minutes: number;
+  subject: Subject;
+  taskId: string | null;
+  pomodorosBefore: number | null;
+  pomodorosAfter: number | null;
+  goalReachedNow: boolean;
+}
+
+export interface StudyContextValue {
   state: AppState;
   store: StudyStore;
   now: Date;
@@ -57,14 +84,30 @@ interface StudyContextValue {
   immersive: boolean;
   setImmersive: (open: boolean) => void;
   startFocusForTask: (task: Task) => void;
+  toggleTask: (task: Task) => void;
+  deleteTask: (task: Task) => void;
+  deleteMistake: (mistake: Mistake) => void;
+  clearAllData: () => void;
+  canUndo: boolean;
+  undoLast: () => boolean;
+  milestones: MilestoneStatus[];
+  milestonesOpen: boolean;
+  setMilestonesOpen: (open: boolean) => void;
+  secretBookmark: boolean;
+  unlockSecretBookmark: () => void;
+  lastFocusResult: FocusReceiptData | null;
+  dismissFocusResult: () => void;
   editingTask: Task | null | undefined;
   setEditingTask: (task: Task | null | undefined) => void;
   editingMistake: Mistake | null | undefined;
   setEditingMistake: (mistake: Mistake | null | undefined) => void;
   reviewingMistake: Mistake | null;
-  setReviewingMistake: (mistake: Mistake | null) => void;
+  reviewMode: "single" | "due";
+  setReviewingMistake: (mistake: Mistake | null, mode?: "single" | "due") => void;
   settingsOpen: boolean;
+  settingsFocusField: string | null;
   setSettingsOpen: (open: boolean) => void;
+  openSettings: (fieldId?: string) => void;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
 }
@@ -178,15 +221,35 @@ export function StudyProvider({
 }) {
   const store = useMemo(() => getBrowserStore(), []);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  const [lastFocusResult, setLastFocusResult] = useState<FocusReceiptData | null>(null);
   const timerStore = useMemo(
     () =>
       getBrowserTimerStore((payload) => {
+        const before = store.getSnapshot();
+        const taskBefore = payload.taskId ? before.tasks.find((t) => t.id === payload.taskId) : null;
         store.logFocusSession(payload);
+        const after = store.getSnapshot();
+        const taskAfter = payload.taskId ? after.tasks.find((t) => t.id === payload.taskId) : null;
+        const todayKey = toDateKey(new Date());
+        const minutesBefore = before.sessions
+          .filter((s) => s.date === todayKey)
+          .reduce((sum, s) => sum + s.minutes, 0);
+        const minutesAfter = after.sessions
+          .filter((s) => s.date === todayKey)
+          .reduce((sum, s) => sum + s.minutes, 0);
+        setLastFocusResult({
+          minutes: payload.minutes,
+          subject: payload.subject,
+          taskId: payload.taskId,
+          pomodorosBefore: taskBefore ? taskBefore.completedPomodoros : null,
+          pomodorosAfter: taskAfter ? taskAfter.completedPomodoros : null,
+          goalReachedNow: minutesBefore < after.profile.dailyFocusGoalMinutes && minutesAfter >= after.profile.dailyFocusGoalMinutes,
+        });
       }),
     [store],
   );
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as const);
-  const [view, setView] = useState<ViewKey>("today");
+  const [view, setViewState] = useState<ViewKey>("today");
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(cloudEnabled ? "syncing" : "local");
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [noiseOn, setNoiseOn] = useState(false);
@@ -194,9 +257,17 @@ export function StudyProvider({
   const [immersive, setImmersive] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null | undefined>(undefined);
   const [editingMistake, setEditingMistake] = useState<Mistake | null | undefined>(undefined);
-  const [reviewingMistake, setReviewingMistake] = useState<Mistake | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reviewingMistake, setReviewingMistakeState] = useState<Mistake | null>(null);
+  const [reviewMode, setReviewMode] = useState<"single" | "due">("single");
+  const [settingsOpen, setSettingsOpenState] = useState(false);
+  const [settingsFocusField, setSettingsFocusField] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [milestonesOpen, setMilestonesOpen] = useState(false);
+  const [unlockedMilestoneIds, setUnlockedMilestoneIds] = useState<string[]>([]);
+  const [secretBookmark, setSecretBookmark] = useState(false);
+  const unlockedIdsRef = useRef<string[]>([]);
+  const secretBookmarkRef = useRef(false);
+  const milestonesReadyRef = useRef(false);
   const lastSyncedVersionRef = useRef<string | null>(null);
   const bootstrappedRef = useRef(false);
   const syncingRef = useRef(false);
@@ -204,30 +275,93 @@ export function StudyProvider({
   const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastTimersRef = useRef<Map<number, number>>(new Map());
+  const toastTimingRef = useRef<Map<number, { remaining: number; startedAt: number }>>(new Map());
+  const undoStackRef = useRef<UndoEntry[]>([]);
+  const undoSeqRef = useRef(0);
+  const [canUndo, setCanUndo] = useState(false);
+  const undoLastRef = useRef<() => boolean>(() => false);
+
   // Deterministic during SSR + hydration, then synced to the user's real local clock.
   const nowMs = useSyncExternalStore(subscribeNow, getClientNowBucket, getServerNowBucket);
   const now = useMemo(() => new Date(nowMs), [nowMs]);
 
+  const dismissToast = useCallback((id: number) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer !== undefined) window.clearTimeout(timer);
+    toastTimersRef.current.delete(id);
+    toastTimingRef.current.delete(id);
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const scheduleToastDismiss = useCallback((id: number, delay: number) => {
+    const existing = toastTimersRef.current.get(id);
+    if (existing !== undefined) window.clearTimeout(existing);
+    const safeDelay = Math.max(600, delay);
+    toastTimingRef.current.set(id, { remaining: safeDelay, startedAt: Date.now() });
+    const timer = window.setTimeout(() => {
+      toastTimersRef.current.delete(id);
+      toastTimingRef.current.delete(id);
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, safeDelay);
+    toastTimersRef.current.set(id, timer);
+  }, []);
+
+  const pauseToastTimer = useCallback((id: number) => {
+    const timer = toastTimersRef.current.get(id);
+    const timing = toastTimingRef.current.get(id);
+    if (timer === undefined || !timing) return;
+    window.clearTimeout(timer);
+    toastTimersRef.current.delete(id);
+    toastTimingRef.current.set(id, {
+      remaining: Math.max(800, timing.remaining - (Date.now() - timing.startedAt)),
+      startedAt: Date.now(),
+    });
+  }, []);
+
+  const resumeToastTimer = useCallback((id: number) => {
+    const timing = toastTimingRef.current.get(id);
+    if (!timing || toastTimersRef.current.has(id)) return;
+    scheduleToastDismiss(id, timing.remaining);
+  }, [scheduleToastDismiss]);
+
   useEffect(() => {
-    const timeouts = new Set<number>();
+    const timers = toastTimersRef.current;
+    const timings = toastTimingRef.current;
     const onToast = (event: Event) => {
-      const custom = event as CustomEvent<{ message?: string }>;
+      const custom = event as CustomEvent<{
+        message?: string;
+        actionLabel?: string;
+        onAction?: () => void;
+        durationMs?: number;
+        tone?: ToastItem["tone"];
+      }>;
       const message = custom.detail?.message;
       if (!message) return;
-      const id = Date.now() + Math.floor(Math.random() * 1000);
-      setToasts((prev) => [...prev.slice(-2), { id, message }]);
-      const timer = window.setTimeout(() => {
-        timeouts.delete(timer);
-        setToasts((prev) => prev.filter((item) => item.id !== id));
-      }, 3600);
-      timeouts.add(timer);
+      const id = Date.now() + Math.floor(Math.random() * 100000);
+      const hasAction = Boolean(custom.detail?.actionLabel && custom.detail?.onAction);
+      const durationMs = custom.detail?.durationMs ?? (hasAction ? 7000 : 3600);
+      setToasts((prev) => [
+        ...prev.slice(-2),
+        {
+          id,
+          message,
+          actionLabel: custom.detail?.actionLabel,
+          onAction: custom.detail?.onAction,
+          durationMs,
+          tone: custom.detail?.tone ?? "default",
+        },
+      ]);
+      scheduleToastDismiss(id, durationMs);
     };
     window.addEventListener("daxue:toast", onToast);
     return () => {
       window.removeEventListener("daxue:toast", onToast);
-      for (const timer of timeouts) window.clearTimeout(timer);
+      for (const timer of timers.values()) window.clearTimeout(timer);
+      timers.clear();
+      timings.clear();
     };
-  }, []);
+  }, [scheduleToastDismiss]);
 
   const syncNow = useCallback(async () => {
     if (!cloudEnabled) {
@@ -417,6 +551,189 @@ export function StudyProvider({
     };
   }, [cloudEnabled, cloudUserId, store, syncNow]);
 
+  const setView = useCallback((next: ViewKey) => {
+    setViewState(next);
+  }, []);
+
+  const setSettingsOpen = useCallback((open: boolean) => {
+    setSettingsOpenState(open);
+    if (!open) setSettingsFocusField(null);
+  }, []);
+
+  const openSettings = useCallback((fieldId?: string) => {
+    setSettingsFocusField(fieldId ?? null);
+    setSettingsOpenState(true);
+  }, []);
+
+  const setReviewingMistake = useCallback((mistake: Mistake | null, mode: "single" | "due" = "single") => {
+    if (mistake) setReviewMode(mode);
+    setReviewingMistakeState(mistake);
+  }, []);
+
+  const dismissFocusResult = useCallback(() => setLastFocusResult(null), []);
+
+  const pushUndo = useCallback((label: string, undo: () => void): UndoEntry => {
+    undoSeqRef.current += 1;
+    const entry: UndoEntry = { id: undoSeqRef.current, label, undo };
+    undoStackRef.current = [...undoStackRef.current.slice(-9), entry];
+    setCanUndo(true);
+    return entry;
+  }, []);
+
+  const runUndoEntry = useCallback((entry: UndoEntry) => {
+    const exists = undoStackRef.current.some((item) => item.id === entry.id);
+    if (!exists) return;
+    undoStackRef.current = undoStackRef.current.filter((item) => item.id !== entry.id);
+    setCanUndo(undoStackRef.current.length > 0);
+    entry.undo();
+    tapHaptic(10);
+    notifyToast(`已撤销：${entry.label}`);
+  }, []);
+
+  const undoLast = useCallback((): boolean => {
+    const entry = undoStackRef.current[undoStackRef.current.length - 1];
+    if (!entry) return false;
+    runUndoEntry(entry);
+    return true;
+  }, [runUndoEntry]);
+
+  useEffect(() => {
+    undoLastRef.current = undoLast;
+  }, [undoLast]);
+
+  const withUndoToast = useCallback((message: string, label: string, undo: () => void, durationMs = 7000) => {
+    const entry = pushUndo(label, undo);
+    notifyToast(message, {
+      actionLabel: "撤销",
+      durationMs,
+      onAction: () => runUndoEntry(entry),
+    });
+  }, [pushUndo, runUndoEntry]);
+
+  const toggleTask = useCallback((task: Task) => {
+    store.toggleTask(task.id);
+    if (!task.completed) {
+      tapHaptic(12);
+      withUndoToast(`已完成：${task.title}`, "任务完成状态", () => store.restoreTask(task));
+    } else {
+      withUndoToast(`已恢复为未完成：${task.title}`, "任务恢复", () => store.restoreTask(task), 5000);
+    }
+  }, [store, withUndoToast]);
+
+  const deleteTaskWithUndo = useCallback((task: Task) => {
+    store.deleteTask(task.id);
+    withUndoToast(`已删除任务：${task.title}`, "删除任务", () => store.restoreTask(task));
+  }, [store, withUndoToast]);
+
+  const deleteMistakeWithUndo = useCallback((mistake: Mistake) => {
+    store.deleteMistake(mistake.id);
+    withUndoToast(`已删除错题：${mistake.title}`, "删除错题", () => store.restoreMistake(mistake));
+  }, [store, withUndoToast]);
+
+  const clearAllData = useCallback(() => {
+    const snapshot = store.getSnapshot();
+    store.clearAll();
+    withUndoToast("已清空全部学习数据", "清空数据", () => store.replaceState(snapshot), 9000);
+  }, [store, withUndoToast]);
+
+  // Milestones: hydrate persisted stamps silently (backfilling already-earned ones
+  // without toast spam), then celebrate only genuinely new unlocks.
+  useEffect(() => {
+    const stored = readStoredMilestones();
+    secretBookmarkRef.current = stored.secretBookmark;
+    const backfilled = evaluateMilestones(store.getSnapshot(), stored.unlockedIds, new Date())
+      .filter((item) => item.earned)
+      .map((item) => item.id);
+    const mergedIds = Array.from(new Set([...stored.unlockedIds, ...backfilled]));
+    unlockedIdsRef.current = mergedIds;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from localStorage after mount to avoid SSR mismatch */
+    setUnlockedMilestoneIds(mergedIds);
+    setSecretBookmark(stored.secretBookmark);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    writeStoredMilestones({ unlockedIds: mergedIds, secretBookmark: stored.secretBookmark });
+    milestonesReadyRef.current = true;
+  }, [store]);
+
+  const milestones = useMemo(
+    () => evaluateMilestones(state, unlockedMilestoneIds, now),
+    [state, unlockedMilestoneIds, now],
+  );
+
+  useEffect(() => {
+    if (!milestonesReadyRef.current) return;
+    const current = evaluateMilestones(state, unlockedIdsRef.current, new Date());
+    const newlyEarned = current.filter((item) => item.earned && !unlockedIdsRef.current.includes(item.id));
+    if (newlyEarned.length === 0) return;
+
+    const nextIds = Array.from(new Set([...unlockedIdsRef.current, ...newlyEarned.map((item) => item.id)]));
+    unlockedIdsRef.current = nextIds;
+    setUnlockedMilestoneIds(nextIds);
+    writeStoredMilestones({ unlockedIds: nextIds, secretBookmark: secretBookmarkRef.current });
+    tapHaptic(14);
+
+    const first = newlyEarned[0]!;
+    notifyToast(
+      newlyEarned.length > 1
+        ? `解锁 ${newlyEarned.length} 枚学习印记，最新：${first.title}`
+        : `解锁学习印记 · ${first.title}`,
+      {
+        tone: "milestone",
+        durationMs: 7000,
+        actionLabel: "查看印记",
+        onAction: () => setMilestonesOpen(true),
+      },
+    );
+  }, [state]);
+
+  const unlockSecretBookmark = useCallback(() => {
+    if (secretBookmarkRef.current) {
+      notifyToast("梅花书签已点亮，可在学习印记中查看", {
+        tone: "milestone",
+        actionLabel: "查看印记",
+        onAction: () => setMilestonesOpen(true),
+      });
+      return;
+    }
+    secretBookmarkRef.current = true;
+    setSecretBookmark(true);
+    const nextIds = Array.from(new Set([...unlockedIdsRef.current, "secret-bookmark"]));
+    unlockedIdsRef.current = nextIds;
+    setUnlockedMilestoneIds(nextIds);
+    writeStoredMilestones({ unlockedIds: nextIds, secretBookmark: true });
+    tapHaptic(14);
+    notifyToast("发现隐藏彩蛋：梅花书签已点亮", {
+      tone: "milestone",
+      durationMs: 7000,
+      actionLabel: "查看印记",
+      onAction: () => setMilestonesOpen(true),
+    });
+  }, []);
+
+  useEffect(() => {
+    const unlockAudio = () => noiseEngine.prepareCueAudio();
+    window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+
+    const sequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    let buffer: string[] = [];
+    const onSecretKeys = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      buffer = [...buffer, event.key.toLowerCase()].slice(-sequence.length);
+      if (buffer.length === sequence.length && buffer.every((key, i) => key === sequence[i]!.toLowerCase())) {
+        buffer = [];
+        unlockSecretBookmark();
+      }
+    };
+    window.addEventListener("keydown", onSecretKeys);
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+      window.removeEventListener("keydown", onSecretKeys);
+    };
+  }, [unlockSecretBookmark]);
+
   const toggleTheme = useCallback(() => {
     const next = readTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -448,7 +765,7 @@ export function StudyProvider({
       setView("focus");
       notifyToast(`开始专注：${task.title}`);
     },
-    [timerStore],
+    [timerStore, setView],
   );
 
   useEffect(() => {
@@ -456,6 +773,13 @@ export function StudyProvider({
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((prev) => !prev);
+        return;
+      }
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
+        const target = event.target as HTMLElement | null;
+        if (!target?.closest("input, textarea, select, [contenteditable='true']")) {
+          if (undoLastRef.current()) event.preventDefault();
+        }
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -498,14 +822,30 @@ export function StudyProvider({
       immersive,
       setImmersive,
       startFocusForTask,
+      toggleTask,
+      deleteTask: deleteTaskWithUndo,
+      deleteMistake: deleteMistakeWithUndo,
+      clearAllData,
+      canUndo,
+      undoLast,
+      milestones,
+      milestonesOpen,
+      setMilestonesOpen,
+      secretBookmark,
+      unlockSecretBookmark,
+      lastFocusResult,
+      dismissFocusResult,
       editingTask,
       setEditingTask,
       editingMistake,
       setEditingMistake,
       reviewingMistake,
+      reviewMode,
       setReviewingMistake,
       settingsOpen,
+      settingsFocusField,
       setSettingsOpen,
+      openSettings,
       paletteOpen,
       setPaletteOpen,
     }),
@@ -515,6 +855,7 @@ export function StudyProvider({
       now,
       timerStore,
       view,
+      setView,
       clerkEnabled,
       cloudEnabled,
       syncStatus,
@@ -528,10 +869,27 @@ export function StudyProvider({
       setNoiseVolume,
       immersive,
       startFocusForTask,
+      toggleTask,
+      deleteTaskWithUndo,
+      deleteMistakeWithUndo,
+      clearAllData,
+      canUndo,
+      undoLast,
+      milestones,
+      milestonesOpen,
+      secretBookmark,
+      unlockSecretBookmark,
+      lastFocusResult,
+      dismissFocusResult,
       editingTask,
       editingMistake,
       reviewingMistake,
+      reviewMode,
+      setReviewingMistake,
       settingsOpen,
+      settingsFocusField,
+      setSettingsOpen,
+      openSettings,
       paletteOpen,
     ],
   );
@@ -547,19 +905,50 @@ export function StudyProvider({
       {children}
       <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed bottom-20 right-4 z-[80] flex flex-col items-end gap-2 lg:bottom-6">
         {toasts.map((toast) => (
-          <div key={toast.id} role="status" className="toast-item toast-enter pointer-events-auto">
-            <span className="flex min-w-0 items-center gap-2.5">
-              <CheckmarkFilled size={18} className="shrink-0 text-[var(--p-color-icon-toast-success)]" aria-hidden="true" />
-              <span className="min-w-0 break-words">{toast.message}</span>
+          <div
+            key={toast.id}
+            role="status"
+            className="toast-item toast-enter pointer-events-auto"
+            data-tone={toast.tone ?? "default"}
+            onMouseEnter={() => pauseToastTimer(toast.id)}
+            onMouseLeave={() => resumeToastTimer(toast.id)}
+            onFocus={() => pauseToastTimer(toast.id)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                resumeToastTimer(toast.id);
+              }
+            }}
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+              {toast.tone === "milestone" ? (
+                <Bookmark size={18} className="shrink-0 text-[var(--p-color-text-link-inverse)]" aria-hidden="true" />
+              ) : (
+                <CheckmarkFilled size={18} className="shrink-0 text-[var(--p-color-icon-toast-success)]" aria-hidden="true" />
+              )}
+              <span className="line-clamp-2 min-w-0 break-words">{toast.message}</span>
             </span>
-            <button
-              type="button"
-              className="toast-close"
-              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
-              aria-label="关闭通知"
-            >
-              <Close size={16} aria-hidden="true" />
-            </button>
+            <span className="flex shrink-0 items-center gap-1">
+              {toast.actionLabel && toast.onAction ? (
+                <button
+                  type="button"
+                  className="toast-action"
+                  onClick={() => {
+                    toast.onAction?.();
+                    dismissToast(toast.id);
+                  }}
+                >
+                  {toast.actionLabel}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="toast-close"
+                onClick={() => dismissToast(toast.id)}
+                aria-label="关闭通知"
+              >
+                <Close size={16} aria-hidden="true" />
+              </button>
+            </span>
           </div>
         ))}
       </div>

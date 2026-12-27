@@ -324,9 +324,26 @@ export class TimerStore {
 
 let browserTimer: TimerStore | null = null;
 
-export function notifyToast(message: string): void {
+export interface ToastOptions {
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+  durationMs?: number | undefined;
+  tone?: "default" | "success" | "milestone" | undefined;
+}
+
+export function notifyToast(message: string, options?: ToastOptions): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("daxue:toast", { detail: { message } }));
+  window.dispatchEvent(
+    new CustomEvent("daxue:toast", {
+      detail: {
+        message,
+        actionLabel: options?.actionLabel,
+        onAction: options?.onAction,
+        durationMs: options?.durationMs,
+        tone: options?.tone ?? "default",
+      },
+    }),
+  );
 }
 
 export function getBrowserTimerStore(

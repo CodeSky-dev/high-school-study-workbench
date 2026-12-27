@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   Book,
   Calendar,
@@ -17,6 +17,7 @@ import {
   Renew,
   Search,
   Settings,
+  Stamp,
   Sun,
   Target,
   Timer,
@@ -35,6 +36,7 @@ import { MistakesView } from "./mistakes-view";
 import { ScheduleView } from "./schedule-view";
 import { InsightsView } from "./insights-view";
 import { CommandPalette, MistakeModal, ReviewModal, SettingsModal, TaskModal } from "./modals";
+import { MilestonesModal } from "./milestones-modal";
 import { BrandMark } from "./ui";
 import { tapHaptic } from "@/lib/mobile-motion";
 
@@ -56,6 +58,9 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const subscribeNoop = () => () => {};
+const readIsApplePlatform = () => /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
+const readServerIsApplePlatform = () => true;
 
 const NAV_GROUPS: { label: string; keys: ViewKey[] }[] = [
   { label: "今日与安排", keys: ["today", "planner", "tasks", "schedule"] },
@@ -100,7 +105,8 @@ function SyncIndicator() {
 }
 
 function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
-  const { setSettingsOpen, cloudEnabled } = useStudy();
+  const { setSettingsOpen, cloudEnabled, milestones, setMilestonesOpen } = useStudy();
+  const earnedMilestones = milestones.filter((item) => item.earned).length;
   if (clerkEnabled) {
     return (
       <div className="rounded-lg border border-line bg-[var(--p-color-bg-surface)] px-2.5 py-2">
@@ -142,23 +148,39 @@ function AuthBlock({ clerkEnabled }: { clerkEnabled: boolean }) {
       </div>
       <button
         type="button"
-        className="mt-1 flex w-full items-center justify-between gap-2 text-xs text-ink-2 transition-colors hover:text-ink"
+        className="mt-1 flex w-full items-center justify-between gap-2 rounded-md py-1 text-xs text-ink-2 transition-colors hover:text-ink"
         onClick={() => setSettingsOpen(true)}
       >
         备份与数据管理 <ChevronRight size={14} aria-hidden="true" className="text-ink-3" />
+      </button>
+      <button
+        type="button"
+        className="mt-0.5 flex min-h-[28px] w-full items-center justify-between gap-2 rounded-md text-xs text-ink-2 transition-colors hover:text-ink"
+        onClick={() => setMilestonesOpen(true)}
+        title="查看学习印记"
+      >
+        <span className="flex items-center gap-1.5">
+          <Stamp size={14} aria-hidden="true" className="text-ink-3" />
+          学习印记
+        </span>
+        <span className="flex items-center gap-1 text-ink-3 tabular">
+          {earnedMilestones}/{milestones.length}
+          <ChevronRight size={14} aria-hidden="true" />
+        </span>
       </button>
     </div>
   );
 }
 
 function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
-  const { state, now, setSettingsOpen } = useStudy();
+  const { state, now, openSettings } = useStudy();
   const todayKey = toDateKey(now);
   const daysLeft = Math.max(0, daysBetween(todayKey, state.profile.examDate));
+  const examUnset = state.profile.examName === "未设置";
 
   const open = () => {
     onOpenSettings?.();
-    setSettingsOpen(true);
+    openSettings("p-exam");
   };
 
   return (
@@ -173,9 +195,13 @@ function ExamSummary({ onOpenSettings }: { onOpenSettings?: () => void }) {
           <Target size={16} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-ink">{state.profile.examName}</span>
+          <span className="block truncate text-[13px] font-medium text-ink">
+            {examUnset ? "设置考试目标" : state.profile.examName}
+          </span>
           <span className="block truncate text-xs text-ink-3">
-            {daysLeft} 天后 · {state.profile.targetUniversity ? state.profile.targetUniversity : "未设目标"}
+            {examUnset
+              ? "填写考试名称与日期"
+              : `${daysLeft} 天后 · ${state.profile.targetUniversity ? state.profile.targetUniversity : "未设目标"}`}
           </span>
         </span>
         <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-ink-3" />
@@ -195,10 +221,15 @@ export function AppShell() {
     setPaletteOpen,
     setSettingsOpen,
     clerkEnabled,
+    secretBookmark,
+    unlockSecretBookmark,
   } = useStudy();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
   const [indicatorX, setIndicatorX] = useState(0);
+  const isApplePlatform = useSyncExternalStore(subscribeNoop, readIsApplePlatform, readServerIsApplePlatform);
+  const searchShortcut = isApplePlatform ? "⌘K" : "Ctrl K";
+  const brandClicksRef = useRef<number[]>([]);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
@@ -291,11 +322,20 @@ export function AppShell() {
             </button>
             <button
               type="button"
-              onClick={() => selectView("today")}
+              onClick={() => {
+                const nowMs = Date.now();
+                brandClicksRef.current = [...brandClicksRef.current.filter((t) => nowMs - t < 2500), nowMs];
+                if (brandClicksRef.current.length >= 5) {
+                  brandClicksRef.current = [];
+                  unlockSecretBookmark();
+                }
+                selectView("today");
+              }}
               className="flex h-10 min-w-0 items-center gap-2 rounded-lg px-2 text-left lg:w-full lg:px-3"
               aria-label="笃学首页"
+              title="笃学首页"
             >
-              <BrandMark size={26} />
+              <BrandMark size={26} blossom={secretBookmark} />
               <span className="text-base font-semibold tracking-[0.04em] text-[var(--p-color-shell-ink)]">笃学</span>
               <span className="mx-0.5 hidden h-4 w-px bg-[var(--p-color-shell-line)] sm:block" aria-hidden="true" />
               <span className="hidden text-xs text-[var(--p-color-shell-muted)] sm:block">学习工作台</span>
@@ -320,7 +360,7 @@ export function AppShell() {
             >
               <Search size={16} aria-hidden="true" />
               <span className="hidden text-xs md:inline">搜索</span>
-              <kbd className="shell-kbd hidden lg:inline-flex" aria-hidden="true">⌘K</kbd>
+              <kbd className="shell-kbd hidden lg:inline-flex" aria-hidden="true">{searchShortcut}</kbd>
             </button>
             <button
               type="button"
@@ -408,7 +448,7 @@ export function AppShell() {
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
               <span className="flex items-center gap-2.5 text-base font-semibold text-ink">
-                <BrandMark size={26} /> 笃学学习工作台
+                <BrandMark size={26} blossom={secretBookmark} /> 笃学学习工作台
               </span>
               <button
                 type="button"
@@ -531,6 +571,7 @@ export function AppShell() {
       <MistakeModal />
       <ReviewModal />
       <SettingsModal />
+      <MilestonesModal />
       <CommandPalette />
     </div>
   );

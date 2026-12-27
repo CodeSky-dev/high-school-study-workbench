@@ -7,18 +7,22 @@ import {
   createTaskSchema,
   exportEnvelopeSchema,
   focusSessionInputSchema,
+  mistakeSchema,
   profileSchema,
   studyPlanSchema,
+  taskSchema,
   updateMistakeSchema,
   updateTaskSchema,
   type AppState,
   type CreateMistakeInput,
   type CreateTaskInput,
   type FocusSessionInput,
+  type Mistake,
   type Profile,
   type ReviewRating,
   type StudyPlan,
   type Subject,
+  type Task,
   type UpdateMistakeInput,
   type UpdateTaskInput,
 } from "./schemas";
@@ -285,6 +289,21 @@ export class StudyStore {
     this.commit((prev) => ({ ...prev, tasks: prev.tasks.filter((task) => task.id !== id) }));
   }
 
+  /** Restore an exact task snapshot (preserving id, pomodoro progress and timestamps)
+   * for undoing deletes, completion toggles and other accidental edits. */
+  restoreTask(snapshot: Task): void {
+    const parsed = taskSchema.parse(snapshot);
+    this.commit((prev) => {
+      const exists = prev.tasks.some((task) => task.id === parsed.id);
+      return {
+        ...prev,
+        tasks: exists
+          ? prev.tasks.map((task) => (task.id === parsed.id ? parsed : task))
+          : [parsed, ...prev.tasks],
+      };
+    });
+  }
+
   addMistake(input: CreateMistakeInput): AppState["mistakes"][number] {
     const parsed = createMistakeSchema.parse(input);
     let item!: AppState["mistakes"][number];
@@ -338,6 +357,20 @@ export class StudyStore {
 
   deleteMistake(id: string): void {
     this.commit((prev) => ({ ...prev, mistakes: prev.mistakes.filter((item) => item.id !== id) }));
+  }
+
+  /** Restore an exact mistake snapshot to undo a deletion or a review rating. */
+  restoreMistake(snapshot: Mistake): void {
+    const parsed = mistakeSchema.parse(snapshot);
+    this.commit((prev) => {
+      const exists = prev.mistakes.some((item) => item.id === parsed.id);
+      return {
+        ...prev,
+        mistakes: exists
+          ? prev.mistakes.map((item) => (item.id === parsed.id ? parsed : item))
+          : [parsed, ...prev.mistakes],
+      };
+    });
   }
 
   logFocusSession(input: FocusSessionInput): void {

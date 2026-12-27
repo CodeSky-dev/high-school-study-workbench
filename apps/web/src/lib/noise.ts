@@ -62,12 +62,26 @@ class NoiseEngine {
     }
   }
 
+  private cueContext: AudioContext | null = null;
+
+  /** Create/resume the completion chime context during a user gesture so it can
+   * still play when the timer finishes minutes later. Reuses one context. */
+  prepareCueAudio(): void {
+    if (typeof window === "undefined" || !window.AudioContext) return;
+    try {
+      if (!this.cueContext) this.cueContext = new AudioContext();
+      if (this.cueContext.state === "suspended") void this.cueContext.resume().catch(() => {});
+    } catch {
+      this.cueContext = null;
+    }
+  }
+
   chime(): void {
     if (typeof window === "undefined" || !window.AudioContext) return;
-    let ctx: AudioContext | null = null;
     try {
-      const audio = new AudioContext();
-      ctx = audio;
+      this.prepareCueAudio();
+      const audio = this.cueContext;
+      if (!audio || audio.state !== "running") return;
       const now = audio.currentTime;
       [523.25, 659.25, 783.99].forEach((freq, index) => {
         const osc = audio.createOscillator();
@@ -75,17 +89,15 @@ class NoiseEngine {
         osc.type = "sine";
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.0001, now + index * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.1, now + index * 0.14 + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.14 + 0.8);
         osc.connect(gain);
         gain.connect(audio.destination);
         osc.start(now + index * 0.14);
         osc.stop(now + index * 0.14 + 0.85);
       });
-      window.setTimeout(() => void audio.close(), 1500);
     } catch {
-      // Audio feedback is optional; close the context on setup failure to avoid leaks.
-      if (ctx) void ctx.close().catch(() => {});
+      // Audio feedback is optional and must never interrupt timer completion.
     }
   }
 }

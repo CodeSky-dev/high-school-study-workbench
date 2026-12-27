@@ -330,25 +330,9 @@ svg.lucide {
  * swipe-to-focus, drag-to-dismiss sheets and answer unfold.
  * Transform / opacity / state color only, calm productive easing, no bounce.
  */
-@keyframes ink-check {
-  from { opacity: 0; transform: rotate(-45deg) translate(0.0625rem, -0.0625rem) scale(0.55); }
-  to { opacity: 1; transform: rotate(-45deg) translate(0.0625rem, -0.0625rem) scale(1); }
-}
-
-@keyframes ink-stamp {
-  from { transform: scale(0.86); }
-  to { transform: scale(1); }
-}
-
 @keyframes ink-select {
   from { transform: scale(0.97); }
   to { transform: scale(1); }
-}
-
-@keyframes ink-sweep {
-  0% { opacity: 0.5; transform: scaleX(0); }
-  70% { opacity: 0.5; transform: scaleX(1); }
-  100% { opacity: 0; transform: scaleX(1); }
 }
 
 @keyframes answer-unfold {
@@ -379,6 +363,43 @@ svg.lucide {
   display: none;
 }
 
+/* Swipe shell base styles apply at all widths so the action rail never leaks into normal flow */
+.task-swipe-shell {
+  position: relative;
+  overflow: hidden;
+}
+.task-swipe-rail {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--p-space-150);
+  padding-right: var(--p-space-400);
+  background: var(--p-color-bg-surface-selected);
+  color: var(--p-color-text-emphasis);
+  font-size: var(--p-font-size-300);
+  font-weight: var(--p-font-weight-semibold);
+  opacity: 0;
+  pointer-events: none;
+}
+.task-swipe-content {
+  position: relative;
+  background: var(--p-color-bg-surface);
+  touch-action: pan-y;
+}
+.task-swipe-content[data-dragging="true"] {
+  will-change: transform;
+}
+.task-swipe-content[data-settling="true"] {
+  transition: transform var(--p-motion-duration-200) var(--p-motion-ease);
+}
+@media (hover: hover) {
+  .task-swipe-content:hover {
+    background: var(--p-color-bg-surface-hover);
+  }
+}
+
 @media (max-width: 767px), (pointer: coarse) {
   /* Tactile press — a short, non-bouncy settle on touch */
   .btn {
@@ -401,73 +422,6 @@ svg.lucide {
   .tab-link[data-active="true"],
   .tab-link[aria-selected="true"] {
     animation: ink-select var(--p-motion-duration-150) var(--p-motion-ease) backwards;
-  }
-
-  /* Completion — ink stamp on the checkbox, then a single stroke across the row */
-  .checkbox {
-    transition:
-      transform var(--p-motion-duration-100) var(--p-motion-ease),
-      background-color var(--p-motion-duration-100) var(--p-motion-ease),
-      border-color var(--p-motion-duration-100) var(--p-motion-ease);
-  }
-  .checkbox:checked {
-    animation: ink-stamp var(--p-motion-duration-150) var(--p-motion-ease) backwards;
-  }
-  .checkbox:checked::after {
-    animation: ink-check var(--p-motion-duration-150) var(--p-motion-ease) backwards;
-  }
-  .checkbox:indeterminate::after {
-    animation: none;
-  }
-
-  .task-swipe-shell {
-    position: relative;
-    overflow: hidden;
-  }
-  .task-swipe-shell::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: var(--p-space-300);
-    right: var(--p-space-300);
-    height: var(--p-border-width-025);
-    background: var(--p-color-border-hover);
-    pointer-events: none;
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: left center;
-  }
-  .task-swipe-shell[data-sweep="true"]::after {
-    animation: ink-sweep 260ms var(--p-motion-ease) backwards;
-  }
-  .task-swipe-rail {
-    position: absolute;
-    inset: 0 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--p-space-150);
-    padding-right: var(--p-space-400);
-    background: var(--p-color-bg-surface-selected);
-    color: var(--p-color-text-emphasis);
-    font-size: var(--p-font-size-300);
-    font-weight: var(--p-font-weight-semibold);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .task-swipe-content {
-    position: relative;
-    background: var(--p-color-bg-surface);
-    touch-action: pan-y;
-  }
-  .task-swipe-content:hover {
-    background: var(--p-color-bg-surface-hover);
-  }
-  .task-swipe-content[data-dragging="true"] {
-    will-change: transform;
-  }
-  .task-swipe-content[data-settling="true"] {
-    transition: transform var(--p-motion-duration-200) var(--p-motion-ease);
   }
 
   /* Bottom bar — a single ink pill slides between destinations; hairline appears on scroll */
@@ -576,6 +530,107 @@ svg.lucide {
   .modal-grab {
     display: none;
   }
+}
+
+/* Quiet delight layer — shared across pointer types, calm easing, reduced-motion safe */
+.task-title-text {
+  text-decoration-line: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--p-border-width-025);
+  transition:
+    color var(--p-motion-duration-150) var(--p-motion-ease),
+    text-decoration-color var(--p-motion-duration-150) var(--p-motion-ease);
+}
+.task-title-text.is-completed {
+  text-decoration-color: var(--p-color-text-tertiary);
+}
+.task-swipe-shell[data-sweep="true"] .task-swipe-content {
+  animation: task-complete-wash 280ms var(--p-motion-ease-out);
+}
+
+.brand-blossom-on .brand-blossom-petal {
+  transform-origin: 20.5px 20.5px;
+  animation: seal-pop var(--p-motion-duration-200) var(--p-motion-ease-out) backwards;
+}
+
+.bookmark-seal-art.is-complete .bookmark-seal-check {
+  stroke-dasharray: 1;
+  animation: seal-check-draw var(--p-motion-duration-200) var(--p-motion-ease-out) backwards;
+}
+
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-300);
+}
+.milestone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--p-space-300);
+  border: var(--p-border-width-025) solid var(--p-color-border-secondary);
+  border-radius: var(--p-border-radius-300);
+  background: var(--p-color-bg-surface-secondary);
+}
+.milestone-card[data-earned="true"] {
+  border-color: var(--p-color-border-emphasis-subtle);
+  background: var(--p-color-bg-surface);
+}
+.milestone-seal {
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: var(--p-border-width-025) dashed var(--p-color-border);
+  border-radius: var(--p-border-radius-200);
+  color: var(--p-color-icon-secondary);
+  background: var(--p-color-bg-surface);
+}
+.milestone-card[data-earned="true"] .milestone-seal {
+  border-style: solid;
+  border-color: var(--p-color-bg-fill-emphasis);
+  background: var(--p-color-bg-surface-emphasis);
+  color: var(--p-color-text-emphasis-on-soft);
+  animation: seal-pop var(--p-motion-duration-200) var(--p-motion-ease-out) backwards;
+}
+@media (min-width: 40rem) {
+  .milestone-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.focus-receipt {
+  border: var(--p-border-width-025) solid var(--p-color-border-success);
+  border-radius: var(--p-border-radius-300);
+  background: var(--p-color-bg-surface-success);
+  color: var(--p-color-text);
+  animation: view-fade var(--p-motion-duration-200) var(--p-motion-ease-out) backwards;
+}
+
+.review-card-enter {
+  animation: review-card-in var(--p-motion-duration-150) var(--p-motion-ease-out) backwards;
+}
+
+@keyframes task-complete-wash {
+  0% { background-color: var(--p-color-bg-surface-success); }
+  100% { background-color: var(--p-color-bg-surface); }
+}
+
+@keyframes seal-pop {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes seal-check-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes review-card-in {
+  from { opacity: 0; transform: translateY(0.25rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

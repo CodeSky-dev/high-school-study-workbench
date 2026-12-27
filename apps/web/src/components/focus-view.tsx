@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
+  Close,
   Minimize,
   Music,
   Pause,
@@ -11,12 +12,24 @@ import {
   SkipForward,
   Stop,
   Timer,
+  Undo,
   VolumeUp,
   Maximize,
 } from "@/components/icons";
 import { POMODORO_PRESETS, SUBJECTS, formatTimer, toDateKey, type Subject } from "@study/core";
 import { useStudy } from "./study-provider";
-import { EmptyState, PageHeader, ProgressBar, SubjectBadge, Tag } from "./ui";
+import { BookmarkSealArt, EmptyState, PageHeader, ProgressBar, SubjectBadge, Tag } from "./ui";
+
+function primaryTimerLabel(timer: {
+  running: boolean;
+  phase: "focus" | "rest";
+  remainingSeconds: number;
+  durationSeconds: number;
+}): string {
+  if (timer.running) return "暂停计时";
+  if (timer.phase === "rest") return "开始休息";
+  return timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时";
+}
 
 export function FocusTimerReadout({ size = "lg" }: { size?: "lg" | "hero" | "immersive" }) {
   const { timerStore } = useStudy();
@@ -196,7 +209,7 @@ export function FocusView() {
             <div className="flex flex-wrap items-center gap-2 rounded-b-[var(--p-border-radius-300)] border-t border-line bg-[var(--p-color-bg-surface-secondary)] px-4 py-3 sm:px-5">
               <button type="button" className="btn btn-primary min-h-[44px] px-5" onClick={() => timerStore.toggle()}>
                 {timer.running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-                {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
+                {primaryTimerLabel(timer)}
               </button>
               <button type="button" className="btn btn-outline" onClick={() => timerStore.reset()} aria-label="重置当前计时">
                 <Restart size={16} aria-hidden="true" /> 重置
@@ -212,6 +225,8 @@ export function FocusView() {
               <span className="ml-auto hidden text-xs text-ink-3 lg:inline">快捷键：空格 开始 / 暂停</span>
             </div>
           </section>
+
+          <FocusReceipt />
 
           <section className="section-block" aria-label="计时偏好">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
@@ -358,8 +373,85 @@ export function FocusView() {
   );
 }
 
+function FocusReceipt() {
+  const { lastFocusResult, dismissFocusResult, timerStore, state, toggleTask } = useStudy();
+  const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
+  if (!lastFocusResult) return null;
+
+  const resultTask = lastFocusResult.taskId
+    ? state.tasks.find((task) => task.id === lastFocusResult.taskId) ?? null
+    : null;
+  const todayKey = toDateKey(new Date());
+  const todayMinutes = state.sessions
+    .filter((session) => session.date === todayKey)
+    .reduce((sum, session) => sum + session.minutes, 0);
+  const restMinutes = Math.round(timer.durationSeconds / 60);
+  const canMarkTaskComplete =
+    resultTask !== null &&
+    !resultTask.completed &&
+    resultTask.completedPomodoros >= resultTask.estimatedPomodoros;
+
+  return (
+    <section className="focus-receipt p-4 sm:p-5" aria-label="上一段专注记录" aria-live="polite">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BookmarkSealArt size={44} complete={resultTask?.completed ?? false} />
+          <div>
+            <p className="text-sm font-semibold text-ink">已记录 {lastFocusResult.minutes} 分钟专注</p>
+            <p className="mt-0.5 text-xs text-ink-2">
+              {lastFocusResult.subject} · 今日累计 {todayMinutes} / {state.profile.dailyFocusGoalMinutes} 分钟
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-tertiary btn-icon -mr-1 -mt-1"
+          onClick={dismissFocusResult}
+          aria-label="关闭专注记录提示"
+          title="关闭提示"
+        >
+          <Close size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      {resultTask && lastFocusResult.pomodorosBefore !== null && lastFocusResult.pomodorosAfter !== null ? (
+        <p className="mt-3 text-xs leading-5 text-ink-2 tabular">
+          任务番茄进度：{lastFocusResult.pomodorosBefore} → {lastFocusResult.pomodorosAfter} / {resultTask.estimatedPomodoros} 个
+          {resultTask.completed ? "（任务已完成）" : ""}
+        </p>
+      ) : null}
+
+      {lastFocusResult.goalReachedNow ? (
+        <p className="mt-2 text-xs font-medium text-success">今日专注目标已达成，可以安排一段休息。</p>
+      ) : null}
+
+      {!timer.running ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {timer.phase === "rest" ? (
+            <button type="button" className="btn btn-primary text-xs" onClick={() => timerStore.toggle()}>
+              <Play size={15} aria-hidden="true" /> 开始 {restMinutes} 分钟休息
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={timer.phase === "rest" ? "btn btn-outline text-xs" : "btn btn-primary text-xs"}
+            onClick={() => timerStore.startFocus(lastFocusResult.taskId, lastFocusResult.subject)}
+          >
+            <Undo size={15} aria-hidden="true" /> 再专注一段
+          </button>
+          {canMarkTaskComplete && resultTask ? (
+            <button type="button" className="btn btn-outline text-xs" onClick={() => toggleTask(resultTask)}>
+              标记任务完成
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function ImmersiveOverlay() {
-  const { timerStore, setImmersive, noiseOn, toggleNoise, state } = useStudy();
+  const { timerStore, setImmersive, noiseOn, toggleNoise, state, lastFocusResult } = useStudy();
   const timer = useSyncExternalStore(timerStore.subscribe, timerStore.getSnapshot, timerStore.getServerSnapshot);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -446,12 +538,15 @@ function ImmersiveOverlay() {
           </div>
         </div>
 
+        {lastFocusResult && timer.phase === "rest" ? (
+          <p className="mt-3 text-xs text-ink-2">上一段已记录 {lastFocusResult.minutes} 分钟专注</p>
+        ) : null}
         {boundTask ? <p className="mt-4 max-w-xl text-pretty text-base text-ink-2 sm:text-lg">{boundTask.title}</p> : null}
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <button type="button" className="btn btn-primary min-h-[48px] px-8 text-base" onClick={() => timerStore.toggle()}>
             {timer.running ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-            {timer.running ? "暂停计时" : timer.remainingSeconds < timer.durationSeconds ? "继续计时" : "开始计时"}
+            {primaryTimerLabel(timer)}
           </button>
           <button
             type="button"
