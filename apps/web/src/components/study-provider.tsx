@@ -73,17 +73,34 @@ const StudyContext = createContext<StudyContextValue | null>(null);
 const listeners = new Set<() => void>();
 const SYNC_MARKER_KEY = "daxue.desk.cloud.synced.v1";
 
-function readSyncedMarker(): string | null {
+interface SyncMarker {
+  userId: string;
+  updatedAt: string;
+}
+
+/** Marker is scoped to the signed-in account: a browser reused by another account
+ *  must never treat the previous account's local state as its own unsynced edits. */
+function readSyncedMarker(userId: string | null): SyncMarker | null {
   try {
-    return window.localStorage.getItem(SYNC_MARKER_KEY);
+    const raw = window.localStorage.getItem(SYNC_MARKER_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as { userId?: unknown; updatedAt?: unknown };
+      if (typeof parsed?.userId === "string" && typeof parsed.updatedAt === "string") {
+        return { userId: parsed.userId, updatedAt: parsed.updatedAt };
+      }
+    } catch {
+      // Legacy plain timestamp: migrate it to the current account below.
+    }
+    return { userId: userId ?? "", updatedAt: raw };
   } catch {
     return null;
   }
 }
 
-function writeSyncedMarker(updatedAt: string): void {
+function writeSyncedMarker(userId: string | null, updatedAt: string): void {
   try {
-    window.localStorage.setItem(SYNC_MARKER_KEY, updatedAt);
+    window.localStorage.setItem(SYNC_MARKER_KEY, JSON.stringify({ userId: userId ?? "", updatedAt }));
   } catch {
     // Ignore private mode storage errors.
   }
@@ -152,10 +169,12 @@ export function StudyProvider({
   children,
   clerkEnabled,
   cloudEnabled,
+  cloudUserId = null,
 }: {
   children: ReactNode;
   clerkEnabled: boolean;
   cloudEnabled: boolean;
+  cloudUserId?: string | null;
 }) {
   const store = useMemo(() => getBrowserStore(), []);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
@@ -240,7 +259,7 @@ export function StudyProvider({
           }
           lastSyncedVersionRef.current = body.state.updatedAt;
           store.applyRemoteState(body.state, true);
-          writeSyncedMarker(body.state.updatedAt);
+          writeSyncedMarker(cloudUserId, body.state.updatedAt);
           setSyncStatus("synced");
           setLastSyncedAt(new Date().toISOString());
           return;
@@ -255,11 +274,13 @@ export function StudyProvider({
       }
       const body = (await response.json()) as { updatedAt?: string };
       lastSyncedVersionRef.current = sentUpdatedAt;
-      writeSyncedMarker(sentUpdatedAt);
+      writeSyncedMarker(cloudUserId, sentUpdatedAt);
       setSyncStatus("synced");
       if (body.updatedAt) setLastSyncedAt(body.updatedAt);
       if (store.getSnapshot().updatedAt !== sentUpdatedAt) {
-        void syncNowRef.current();
+        // syncingRef is still true here, so calling syncNow() directly would be
+        // dropped; let the finally block re-run it after the flag is cleared.
+        retrySyncRef.current = true;
       }
     } catch {
       setSyncStatus("error");
@@ -270,7 +291,7 @@ export function StudyProvider({
         void syncNowRef.current();
       }
     }
-  }, [cloudEnabled, store]);
+  }, [cloudEnabled, cloudUserId, store]);
 
   useEffect(() => {
     syncNowRef.current = syncNow;
@@ -310,8 +331,13 @@ export function StudyProvider({
         const body = (await response.json()) as { state?: AppState | null };
         if (cancelled) return;
         const local = store.getSnapshot();
-        const syncedMarker = readSyncedMarker();
-        const hasUnsyncedEdits = syncedMarker !== null && syncedMarker !== local.updatedAt;
+        const syncedMarker = readSyncedMarker(cloudUserId);
+        // A marker written by another account on this browser says nothing about
+        // this account's data, so its local state must never be uploaded.
+        const markerBelongsToAccount =
+          syncedMarker === null || syncedMarker.userId === "" || syncedMarker.userId === (cloudUserId ?? "");
+        const hasUnsyncedEdits =
+          syncedMarker !== null && markerBelongsToAccount && syncedMarker.updatedAt !== local.updatedAt;
 
         const pushLocal = async (snapshot: AppState): Promise<boolean> => {
           const pushResponse = await fetch("/api/state", {
@@ -325,7 +351,7 @@ export function StudyProvider({
             if (conflict.state) {
               store.applyRemoteState(conflict.state, true);
               lastSyncedVersionRef.current = conflict.state.updatedAt;
-              writeSyncedMarker(conflict.state.updatedAt);
+              writeSyncedMarker(cloudUserId, conflict.state.updatedAt);
               return true;
             }
           }
@@ -337,7 +363,7 @@ export function StudyProvider({
             return false;
           }
           lastSyncedVersionRef.current = snapshot.updatedAt;
-          writeSyncedMarker(snapshot.updatedAt);
+          writeSyncedMarker(cloudUserId, snapshot.updatedAt);
           return true;
         };
 
@@ -347,7 +373,7 @@ export function StudyProvider({
         } else if (body.state) {
           store.applyRemoteState(body.state, true);
           lastSyncedVersionRef.current = store.getSnapshot().updatedAt;
-          writeSyncedMarker(lastSyncedVersionRef.current);
+          writeSyncedMarker(cloudUserId, lastSyncedVersionRef.current);
         } else {
           if (!(await pushLocal(local))) return;
         }
@@ -389,7 +415,7 @@ export function StudyProvider({
       unsubscribe();
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [cloudEnabled, store, syncNow]);
+  }, [cloudEnabled, cloudUserId, store, syncNow]);
 
   const toggleTheme = useCallback(() => {
     const next = readTheme() === "dark" ? "light" : "dark";
@@ -418,10 +444,8 @@ export function StudyProvider({
 
   const startFocusForTask = useCallback(
     (task: Task) => {
-      timerStore.bindTarget(task.id, task.subject as Subject);
-      timerStore.reset();
+      timerStore.startFocus(task.id, task.subject as Subject);
       setView("focus");
-      timerStore.toggle();
       notifyToast(`开始专注：${task.title}`);
     },
     [timerStore],
@@ -557,9 +581,9 @@ export function StudyCloudGate({
   children: ReactNode;
   serverCloudEnabled: boolean;
 }) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, userId } = useAuth();
   return (
-    <StudyProvider clerkEnabled cloudEnabled={serverCloudEnabled && Boolean(isSignedIn)}>
+    <StudyProvider clerkEnabled cloudEnabled={serverCloudEnabled && Boolean(isSignedIn)} cloudUserId={userId ?? null}>
       {children}
     </StudyProvider>
   );

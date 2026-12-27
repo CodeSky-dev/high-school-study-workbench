@@ -24,6 +24,20 @@ function toIso(value: unknown): string {
   return "1970-01-01T00:00:00.000Z";
 }
 
+/** Timestamp columns come back as Date objects; the shared schemas only accept ISO
+ *  strings, so every row must be normalised before validation or it is dropped. */
+function normalizeTaskRow<T extends { createdAt: unknown; updatedAt: unknown }>(row: T) {
+  return { ...row, createdAt: toIso(row.createdAt), updatedAt: toIso(row.updatedAt) };
+}
+
+function normalizeMistakeRow<T extends { createdAt: unknown; updatedAt: unknown }>(row: T) {
+  return { ...row, createdAt: toIso(row.createdAt), updatedAt: toIso(row.updatedAt) };
+}
+
+function normalizeSessionRow<T extends { startedAt: unknown; completedAt: unknown }>(row: T) {
+  return { ...row, startedAt: toIso(row.startedAt), completedAt: toIso(row.completedAt) };
+}
+
 function pickValid<T>(
   items: unknown[],
   schema: { safeParse: (value: unknown) => { success: boolean; data?: T } },
@@ -114,9 +128,9 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
       courses: [],
       reflections: [],
       studyPlan: null,
-      tasks: taskRows,
-      mistakes: mistakeRows,
-      sessions: sessionRows,
+      tasks: taskRows.map(normalizeTaskRow),
+      mistakes: mistakeRows.map(normalizeMistakeRow),
+      sessions: sessionRows.map(normalizeSessionRow),
       updatedAt: latest ?? new Date(0),
     }));
   }
@@ -126,21 +140,9 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
     courses: profileRow.courses,
     reflections: profileRow.reflections,
     studyPlan: profileRow.studyPlan,
-    tasks: taskRows.map((row) => ({
-      ...row,
-      createdAt: toIso(row.createdAt),
-      updatedAt: toIso(row.updatedAt),
-    })),
-    mistakes: mistakeRows.map((row) => ({
-      ...row,
-      createdAt: toIso(row.createdAt),
-      updatedAt: toIso(row.updatedAt),
-    })),
-    sessions: sessionRows.map((row) => ({
-      ...row,
-      startedAt: toIso(row.startedAt),
-      completedAt: toIso(row.completedAt),
-    })),
+    tasks: taskRows.map(normalizeTaskRow),
+    mistakes: mistakeRows.map(normalizeMistakeRow),
+    sessions: sessionRows.map(normalizeSessionRow),
     updatedAt: toIso(profileRow.updatedAt),
   }));
 }

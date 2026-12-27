@@ -258,6 +258,23 @@ describe("regression fixes", () => {
     expect(stripDemoData(cleaned).removed).toBe(false);
   });
 
+  it("keeps user-created course cells that coincide with the legacy timetable", () => {
+    const stamp = "2026-12-26T12:00:00.000Z";
+    const state = appStateSchema.parse({
+      ...createEmptyState(new Date(stamp)),
+      courses: [
+        { id: "course-1-p1", dayOfWeek: 1, periodId: "p1", title: "语文" },
+        { id: "course-2-e1", dayOfWeek: 2, periodId: "e1", title: "晚自习" },
+      ],
+      reflections: [{ date: "2026-12-26", content: "今天早读状态不错，晚自习先把导数错题清零。" }],
+    });
+
+    const { state: cleaned, removed } = stripDemoData(state);
+    expect(removed).toBe(false);
+    expect(cleaned.courses).toHaveLength(2);
+    expect(cleaned.reflections).toHaveLength(1);
+  });
+
   it("sorts tasks with a consistent comparator when priority, due date and createdAt tie", () => {
     const ref = new Date(2026, 11, 26, 12);
     const base = createFixtureState(ref).tasks[0]!;

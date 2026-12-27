@@ -21,7 +21,8 @@ function matchesTaskFilter(task: { completed: boolean; dueDate: string }, target
   const weekEnd = addDaysKey(todayKey, 6);
   switch (target) {
     case "today":
-      return !task.completed && task.dueDate <= todayKey;
+      // Overdue work has its own tab; including it here double-counts the same task.
+      return !task.completed && task.dueDate === todayKey;
     case "week":
       return !task.completed && task.dueDate >= todayKey && task.dueDate <= weekEnd;
     case "overdue":

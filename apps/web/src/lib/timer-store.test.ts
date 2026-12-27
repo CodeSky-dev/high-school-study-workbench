@@ -102,4 +102,31 @@ describe("TimerStore regression fixes", () => {
     expect(store.getSnapshot().phase).toBe("rest");
     expect(store.getSnapshot().running).toBe(false);
   });
+
+  it("launches a focus block instead of resuming the rest phase", () => {
+    vi.useFakeTimers();
+    stubWindow();
+    const onFocusComplete = vi.fn();
+    const store = new TimerStore({ onFocusComplete, onNotify: vi.fn() }, false);
+
+    store.skipPhase();
+    expect(store.getSnapshot().phase).toBe("rest");
+
+    store.startFocus("task-1", "物理");
+    const snapshot = store.getSnapshot();
+    expect(snapshot.phase).toBe("focus");
+    expect(snapshot.running).toBe(true);
+    expect(snapshot.durationSeconds).toBe(1500);
+    expect(snapshot.remainingSeconds).toBe(1500);
+    expect(snapshot.taskId).toBe("task-1");
+    expect(snapshot.subject).toBe("物理");
+
+    vi.advanceTimersByTime(1_500_000);
+    expect(onFocusComplete).toHaveBeenCalledWith({
+      subject: "物理",
+      minutes: 25,
+      mode: "pomodoro",
+      taskId: "task-1",
+    });
+  });
 });

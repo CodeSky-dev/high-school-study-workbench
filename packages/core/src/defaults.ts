@@ -83,8 +83,24 @@ export function stripDemoData(state: AppState): { state: AppState; removed: bool
   const tasks = state.tasks.filter((item) => !isDemoId(item.id));
   const mistakes = state.mistakes.filter((item) => !isDemoId(item.id));
   const sessions = state.sessions.filter((item) => !isDemoId(item.id));
-  const reflections = state.reflections.filter((item) => !DEMO_REFLECTIONS.has(item.content));
-  const courses = state.courses.filter((item) => !isDemoCourse(item));
+  const demoCourseMatches = state.courses.filter(isDemoCourse).length;
+  // Courses, reflections, profile and plan are only treated as demo data when the
+  // legacy dataset is still recognisably present. Matching single rows is not
+  // enough: a user-created cell such as 周一第 1 节「语文」 equals the old demo
+  // timetable and would otherwise be deleted on every load.
+  const legacyDatasetPresent =
+    tasks.length !== state.tasks.length ||
+    mistakes.length !== state.mistakes.length ||
+    sessions.length !== state.sessions.length ||
+    isDemoProfile(state.profile) ||
+    isDemoPlan(state.studyPlan) ||
+    demoCourseMatches >= 40;
+  const reflections = legacyDatasetPresent
+    ? state.reflections.filter((item) => !DEMO_REFLECTIONS.has(item.content))
+    : state.reflections;
+  const courses = legacyDatasetPresent
+    ? state.courses.filter((item) => !isDemoCourse(item))
+    : state.courses;
   const profile = isDemoProfile(state.profile) ? createDefaultProfile() : state.profile;
   const studyPlan = isDemoPlan(state.studyPlan) ? null : state.studyPlan;
 

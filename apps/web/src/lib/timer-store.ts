@@ -258,6 +258,28 @@ export class TimerStore {
     this.patch({ taskId, subject });
   }
 
+  /**
+   * Start a fresh focus block bound to a task. Calling reset()/toggle() is not
+   * enough: when the timer is in the rest phase those keep the rest duration, so
+   * the user would silently run a break timer that never records a session.
+   */
+  startFocus(taskId: string | null, subject: Subject): void {
+    const focusSeconds =
+      this.snapshot.phase === "focus" ? this.snapshot.durationSeconds : getPreset(this.snapshot.presetId).focus;
+    this.endsAt = null;
+    this.stopTicker();
+    this.patch({
+      phase: "focus",
+      durationSeconds: focusSeconds,
+      remainingSeconds: focusSeconds,
+      running: false,
+      startedAt: null,
+      taskId,
+      subject,
+    });
+    this.toggle();
+  }
+
   skipPhase(): void {
     this.endsAt = null;
     this.stopTicker();

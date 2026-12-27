@@ -88,6 +88,10 @@ export function FocusView() {
 
   const boundTask = state.tasks.find((t) => t.id === timer.taskId) ?? null;
   const openTasks = state.tasks.filter((t) => !t.completed);
+  // The bound task may be completed or removed from the open list while the timer
+  // still points at it; keep it in the options so the select does not show a value
+  // that no longer exists.
+  const taskOptions = boundTask && !openTasks.some((t) => t.id === boundTask.id) ? [boundTask, ...openTasks] : openTasks;
   const todayKey = toDateKey(now);
   const todaySessions = state.sessions
     .filter((s) => s.date === todayKey)
@@ -276,7 +280,7 @@ export function FocusView() {
             <select
               id="timer-task-select"
               className="input select"
-              value={timer.taskId ?? ""}
+              value={boundTask ? boundTask.id : ""}
               onChange={(e) => {
                 const id = e.target.value || null;
                 const task = state.tasks.find((t) => t.id === id);
@@ -284,7 +288,12 @@ export function FocusView() {
               }}
             >
               <option value="">不关联任务，仅记录科目</option>
-              {openTasks.map((task) => <option key={task.id} value={task.id}>{task.subject} · {task.title}</option>)}
+              {taskOptions.map((task) => (
+                <option key={task.id} value={task.id}>
+                  {task.subject} · {task.title}
+                  {task.completed ? "（已完成）" : ""}
+                </option>
+              ))}
             </select>
             <p className="field-hint">关联任务完成专注后，会自动累计该任务的已完成番茄数。</p>
 
