@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
+  Award,
   Book,
   Calendar,
   ChartLine,
@@ -39,6 +40,11 @@ import { ScheduleView } from "./schedule-view";
 import { InsightsView } from "./insights-view";
 import { DecomposeView } from "./decompose-view";
 import { PaceView } from "./pace-view";
+import { ScoresView } from "./scores/scores-view";
+import { ExamFormModal } from "./scores/exam-form-modal";
+import { ExamDetailModal } from "./scores/exam-detail-modal";
+import { ExamProfileModal } from "./scores/exam-profile-modal";
+import { GradeCalculatorModal } from "./scores/grade-calculator-modal";
 import { CommandPalette, MistakeModal, ReviewModal, SettingsModal, TaskModal } from "./modals";
 import { MilestonesModal } from "./milestones-modal";
 import { BrandMark } from "./ui";
@@ -59,6 +65,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "focus", label: "专注计时", shortLabel: "专注", icon: Timer },
   { key: "pace", label: "配时训练", shortLabel: "配时", icon: Gauge },
   { key: "mistakes", label: "错题本", shortLabel: "错题", icon: Book },
+  { key: "scores", label: "成绩跟踪", shortLabel: "成绩", icon: Award },
   { key: "schedule", label: "课程表", shortLabel: "课表", icon: Calendar },
   { key: "insights", label: "学习分析", shortLabel: "分析", icon: ChartLine },
 ];
@@ -70,7 +77,7 @@ const readServerIsApplePlatform = () => true;
 
 const NAV_GROUPS: { label: string; keys: ViewKey[] }[] = [
   { label: "今日与安排", keys: ["today", "planner", "tasks", "decompose", "schedule"] },
-  { label: "专注与复盘", keys: ["focus", "pace", "mistakes", "insights"] },
+  { label: "专注与复盘", keys: ["focus", "pace", "mistakes", "scores", "insights"] },
 ];
 
 function SyncIndicator() {
@@ -514,6 +521,7 @@ export function AppShell() {
           {view === "focus" ? <FocusView /> : null}
           {view === "pace" ? <PaceView /> : null}
           {view === "mistakes" ? <MistakesView /> : null}
+          {view === "scores" ? <ScoresView /> : null}
           {view === "schedule" ? <ScheduleView /> : null}
           {view === "insights" ? <InsightsView /> : null}
         </main>
@@ -580,6 +588,10 @@ export function AppShell() {
       <ReviewModal />
       <SettingsModal />
       <MilestonesModal />
+      <ExamFormModal />
+      <ExamDetailModal />
+      <ExamProfileModal />
+      <GradeCalculatorModal />
       <CommandPalette />
     </div>
   );

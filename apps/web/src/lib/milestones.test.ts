@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEmptyState, type AppState } from "@study/core";
+import { createDemoExamRecords, createEmptyState, examRecordSchema, type AppState } from "@study/core";
 import { evaluateMilestones, MILESTONE_DEFINITIONS } from "./milestones";
 import { inferSubjectFromText } from "./quick-capture";
 
@@ -68,6 +68,23 @@ describe("evaluateMilestones", () => {
 
     const afterDelete = evaluateMilestones(createEmptyState(), result.filter((m) => m.earned).map((m) => m.id));
     expect(afterDelete.filter((item) => item.earned)).toHaveLength(earnedIds.length);
+  });
+});
+
+describe("成绩跟踪学习印记", () => {
+  it("只统计真实考试成绩，演示数据不会解锁印记", () => {
+    const base = createEmptyState(new Date(2026, 11, 26, 12));
+    const demo = createDemoExamRecords(new Date("2026-12-26T12:00:00"));
+    const demoOnly = evaluateMilestones({ ...base, examRecords: demo }, [], new Date(2026, 11, 26));
+    expect(demoOnly.filter((m) => ["first-exam", "exam-reflection", "five-exams"].includes(m.id)).every((m) => !m.earned)).toBe(true);
+
+    const real = demo.map((item) =>
+      examRecordSchema.parse({ ...item, isDemo: false, reflection: "复盘总结", nextActions: [{ id: "a1", text: "重做错题", done: false, subject: "数学", taskId: null }] }),
+    );
+    const realOnly = evaluateMilestones({ ...base, examRecords: real.slice(0, 5) }, [], new Date(2026, 11, 26));
+    for (const id of ["first-exam", "exam-reflection", "five-exams"]) {
+      expect(realOnly.find((m) => m.id === id)?.earned).toBe(true);
+    }
   });
 });
 

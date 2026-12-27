@@ -5,4 +5,7 @@ export * from "./logic";
 export * from "./planning";
 export * from "./decompose";
 export * from "./pacing";
+export * from "./exam-standards";
+export * from "./exam-analytics";
+export * from "./exam-insights";
 export * from "./store";

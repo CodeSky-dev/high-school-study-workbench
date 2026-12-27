@@ -71,6 +71,8 @@ const SCHEMA_DDL = [
   `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "action_plans" jsonb DEFAULT '[]'::jsonb NOT NULL`,
   `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "pace_plans" jsonb DEFAULT '[]'::jsonb NOT NULL`,
   `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "pace_records" jsonb DEFAULT '[]'::jsonb NOT NULL`,
+  `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "exam_profile" jsonb`,
+  `ALTER TABLE "study_user_profiles" ADD COLUMN IF NOT EXISTS "exam_records" jsonb DEFAULT '[]'::jsonb NOT NULL`,
 ];
 
 export function getDatabaseUrl(): string | null {

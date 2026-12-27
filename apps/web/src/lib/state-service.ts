@@ -4,6 +4,8 @@ import {
   appStateSchema,
   courseSlotSchema,
   createEmptyState,
+  examProfileSchema,
+  examRecordSchema,
   focusSessionSchema,
   isNewerIso,
   mistakeSchema,
@@ -68,6 +70,8 @@ export function sanitizeCloudState(raw: {
   actionPlans?: unknown;
   pacePlans?: unknown;
   paceRecords?: unknown;
+  examProfile?: unknown;
+  examRecords?: unknown;
   tasks: unknown[];
   mistakes: unknown[];
   sessions: unknown[];
@@ -99,6 +103,13 @@ export function sanitizeCloudState(raw: {
     paceRecordSchema,
     "paceRecord",
   );
+  const examProfileParsed = examProfileSchema.safeParse(raw.examProfile ?? null);
+  if (!examProfileParsed.success) console.warn("[cloud-state] invalid examProfile row, ignoring it");
+  const examRecords = pickValid(
+    Array.isArray(raw.examRecords) ? raw.examRecords.slice(0, 120) : [],
+    examRecordSchema,
+    "examRecord",
+  );
 
   return appStateSchema.parse({
     version: 1,
@@ -112,6 +123,8 @@ export function sanitizeCloudState(raw: {
     actionPlans,
     pacePlans,
     paceRecords,
+    examProfile: examProfileParsed.success ? examProfileParsed.data : null,
+    examRecords,
     updatedAt: toIso(raw.updatedAt),
   });
 }
@@ -167,6 +180,8 @@ export async function loadUserState(userId: string): Promise<AppState | null> {
     actionPlans: profileRow.actionPlans ?? [],
     pacePlans: profileRow.pacePlans ?? [],
     paceRecords: profileRow.paceRecords ?? [],
+    examProfile: profileRow.examProfile ?? null,
+    examRecords: profileRow.examRecords ?? [],
     tasks: taskRows.map(normalizeTaskRow),
     mistakes: mistakeRows.map(normalizeMistakeRow),
     sessions: sessionRows.map(normalizeSessionRow),
@@ -282,6 +297,8 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
         actionPlans: state.actionPlans,
         pacePlans: state.pacePlans,
         paceRecords: state.paceRecords,
+        examProfile: state.examProfile,
+        examRecords: state.examRecords,
         updatedAt,
       })
       .onConflictDoUpdate({
@@ -294,6 +311,8 @@ export async function saveUserState(userId: string, input: AppState): Promise<Ap
           actionPlans: state.actionPlans,
           pacePlans: state.pacePlans,
           paceRecords: state.paceRecords,
+          examProfile: state.examProfile,
+          examRecords: state.examRecords,
           updatedAt,
         },
       });

@@ -6,6 +6,8 @@ import {
   courseSlotSchema,
   createMistakeSchema,
   createTaskSchema,
+  examProfileSchema,
+  examRecordSchema,
   exportEnvelopeSchema,
   focusSessionInputSchema,
   mistakeSchema,
@@ -22,6 +24,9 @@ import {
   type CreateMistakeInput,
   type CreateTaskInput,
   type DecomposeMode,
+  type ExamProfile,
+  type ExamRecord,
+  type ExamRecordInput,
   type FocusSessionInput,
   type Mistake,
   type PacePlan,
@@ -637,6 +642,217 @@ export class StudyStore {
     });
     this.commit((prev) => ({ ...prev, paceRecords: [record, ...prev.paceRecords].slice(0, 100) }));
     return record;
+  }
+
+  saveExamProfile(input: Omit<ExamProfile, "updatedAt">): ExamProfile {
+    const profile = examProfileSchema.parse({ ...input, updatedAt: nowIso() });
+    this.commit((prev) => ({ ...prev, examProfile: profile }));
+    return profile;
+  }
+
+  addExamRecord(input: ExamRecordInput): ExamRecord {
+    let created!: ExamRecord;
+    this.commit((prev, timestamp) => {
+      created = examRecordSchema.parse({
+        ...input,
+        id: input.id ?? createId("exam"),
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      return { ...prev, examRecords: [created, ...prev.examRecords].slice(0, 120) };
+    });
+    return created;
+  }
+
+  updateExamRecord(id: string, input: ExamRecordInput): ExamRecord {
+    const existing = this.state.examRecords.find((item) => item.id === id);
+    if (!existing) throw new Error("未找到该考试记录，可能已被删除");
+    let updated!: ExamRecord;
+    this.commit((prev, timestamp) => {
+      updated = examRecordSchema.parse({
+        ...input,
+        id,
+        createdAt: existing.createdAt,
+        updatedAt: timestamp,
+      });
+      return {
+        ...prev,
+        examRecords: prev.examRecords.map((item) => (item.id === id ? updated : item)),
+      };
+    });
+    return updated;
+  }
+
+  deleteExamRecord(id: string): void {
+    this.commit((prev) => ({
+      ...prev,
+      examRecords: prev.examRecords.filter((item) => item.id !== id),
+    }));
+  }
+
+  /** Restore an exact exam snapshot for undoing deletion or overwriting edits. */
+  restoreExamRecord(snapshot: ExamRecord): void {
+    const parsed = examRecordSchema.parse(snapshot);
+    this.commit((prev) => {
+      const exists = prev.examRecords.some((item) => item.id === parsed.id);
+      return {
+        ...prev,
+        examRecords: exists
+          ? prev.examRecords.map((item) => (item.id === parsed.id ? parsed : item))
+          : [parsed, ...prev.examRecords].slice(0, 120),
+      };
+    });
+  }
+
+  replaceExamRecords(records: ExamRecord[]): void {
+    const parsed = z.array(examRecordSchema).max(120).parse(records);
+    this.commit((prev) => ({ ...prev, examRecords: parsed }));
+  }
+
+  /** Atomically restore exam profile + records (used by demo load/clear undo). */
+  restoreExamWorkspace(snapshot: { examProfile: ExamProfile | null; examRecords: ExamRecord[] }): void {
+    const examProfile = snapshot.examProfile ? examProfileSchema.parse(snapshot.examProfile) : null;
+    const examRecords = z.array(examRecordSchema).max(120).parse(snapshot.examRecords);
+    this.commit((prev) => ({ ...prev, examProfile, examRecords }));
+  }
+
+  clearDemoExamRecords(): void {
+    this.commit((prev) => ({
+      ...prev,
+      examRecords: prev.examRecords.filter((item) => !item.isDemo),
+    }));
+  }
+
+  /** Add or edit an action item on an exam (auto-generates stable action ids). */
+  upsertExamActionItem(examId: string, item: { id?: string; text: string; subject?: Subject | null }): ExamRecord {
+    const existing = this.state.examRecords.find((record) => record.id === examId);
+    if (!existing) throw new Error("未找到该考试记录");
+    const text = item.text.trim().slice(0, 120);
+    if (!text) throw new Error("请输入改进行动内容");
+    const nextActions = item.id && existing.nextActions.some((action) => action.id === item.id)
+      ? existing.nextActions.map((action) =>
+          action.id === item.id
+            ? { ...action, text, subject: item.subject === undefined ? action.subject : item.subject }
+            : action,
+        )
+      : [
+          ...existing.nextActions,
+          {
+            id: item.id ?? createId("act"),
+            text,
+            done: false,
+            subject: item.subject ?? null,
+            taskId: null,
+          },
+        ].slice(0, 8);
+    return this.updateExamRecord(examId, {
+      name: existing.name,
+      date: existing.date,
+      type: existing.type,
+      scope: existing.scope,
+      maxTotalScore: existing.maxTotalScore,
+      scores: existing.scores,
+      gradeRank: existing.gradeRank,
+      gradeParticipants: existing.gradeParticipants,
+      classRank: existing.classRank,
+      classParticipants: existing.classParticipants,
+      cityRank: existing.cityRank,
+      reflection: existing.reflection,
+      nextActions,
+      isDemo: existing.isDemo,
+    });
+  }
+
+  deleteExamActionItem(examId: string, actionId: string): void {
+    const existing = this.state.examRecords.find((record) => record.id === examId);
+    if (!existing) return;
+    this.updateExamRecord(examId, {
+      name: existing.name,
+      date: existing.date,
+      type: existing.type,
+      scope: existing.scope,
+      maxTotalScore: existing.maxTotalScore,
+      scores: existing.scores,
+      gradeRank: existing.gradeRank,
+      gradeParticipants: existing.gradeParticipants,
+      classRank: existing.classRank,
+      classParticipants: existing.classParticipants,
+      cityRank: existing.cityRank,
+      reflection: existing.reflection,
+      nextActions: existing.nextActions.filter((action) => action.id !== actionId),
+      isDemo: existing.isDemo,
+    });
+  }
+
+  toggleExamActionItem(examId: string, actionId: string): void {
+    const existing = this.state.examRecords.find((record) => record.id === examId);
+    if (!existing) return;
+    this.commit((prev, timestamp) => ({
+      ...prev,
+      examRecords: prev.examRecords.map((record) => {
+        if (record.id !== examId) return record;
+        return {
+          ...record,
+          updatedAt: timestamp,
+          nextActions: record.nextActions.map((action) =>
+            action.id === actionId ? { ...action, done: !action.done } : action,
+          ),
+        };
+      }),
+    }));
+  }
+
+  /** Idempotently convert an exam action item into a study task, keeping taskId linked. */
+  createTaskForExamAction(examId: string, actionId: string, fromDate: Date = new Date()): Task | null {
+    const exam = this.state.examRecords.find((record) => record.id === examId);
+    const action = exam?.nextActions.find((item) => item.id === actionId);
+    if (!exam || !action) return null;
+    if (action.taskId) {
+      const linked = this.state.tasks.find((task) => task.id === action.taskId);
+      if (linked) return linked;
+    }
+    const deterministicId = `exam-act-${action.id}`.slice(0, 80);
+    const existingById = this.state.tasks.find((task) => task.id === deterministicId);
+
+    let resultTask: Task | null = existingById ?? null;
+    this.commit((prev, timestamp) => {
+      let nextTasks = prev.tasks;
+      if (!existingById) {
+        const weakest = [...exam.scores].sort((a, b) => a.score / a.maxScore - b.score / b.maxScore)[0];
+        const subject: Subject = action.subject ?? weakest?.subject ?? "数学";
+        resultTask = taskSchema.parse({
+          id: deterministicId,
+          title: action.text.slice(0, 120),
+          subject,
+          priority: "high",
+          kind: "review",
+          dueDate: addDaysKey(toDateKey(fromDate), 3),
+          estimatedPomodoros: 4,
+          completedPomodoros: 0,
+          completed: false,
+          notes: `来自考试复盘「${exam.name}」（${exam.date}）`.slice(0, 500),
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        });
+        nextTasks = [resultTask as Task, ...prev.tasks];
+      }
+      return {
+        ...prev,
+        tasks: nextTasks,
+        examRecords: prev.examRecords.map((record) =>
+          record.id !== examId
+            ? record
+            : {
+                ...record,
+                updatedAt: timestamp,
+                nextActions: record.nextActions.map((item) =>
+                  item.id === actionId && resultTask ? { ...item, taskId: resultTask.id } : item,
+                ),
+              },
+        ),
+      };
+    });
+    return resultTask;
   }
 
   applyRemoteState(incoming: AppState, force = false): boolean {

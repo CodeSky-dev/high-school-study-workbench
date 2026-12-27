@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDateKey } from "./date";
+import { ASSIGNMENT_RULE_IDS, GAOKAO_MODES } from "./exam-standards";
 
 export const SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "生物", "政治", "历史", "地理"] as const;
 export const subjectSchema = z.enum(SUBJECTS);
@@ -172,6 +173,113 @@ export const paceRecordSchema = z.object({
   createdAt: isoLikeSchema,
 });
 
+export const examModeSchema = z.enum(GAOKAO_MODES);
+export type GaokaoMode = z.infer<typeof examModeSchema>;
+
+export const assignmentRuleIdSchema = z.enum(ASSIGNMENT_RULE_IDS);
+export type AssignmentRuleId = z.infer<typeof assignmentRuleIdSchema>;
+
+export const examTypeSchema = z.enum(["mock", "monthly", "midterm", "final", "quiz", "joint", "other"]);
+export type ExamType = z.infer<typeof examTypeSchema>;
+
+export const examScopeSchema = z.enum(["class", "school", "joint", "city", "province"]);
+export type ExamScope = z.infer<typeof examScopeSchema>;
+
+export const examSubjectTargetSchema = z.object({
+  subject: subjectSchema,
+  targetScore: z.number().min(0).max(300),
+});
+
+export const examProfileSchema = z.object({
+  province: z.string().trim().min(1).max(20).default("广东"),
+  mode: examModeSchema.default("3+1+2"),
+  assignmentRuleId: assignmentRuleIdSchema.default("national-312"),
+  subjects: z.array(subjectSchema).length(6),
+  electiveSubjects: z.array(subjectSchema).length(3),
+  primaryElective: subjectSchema.nullable().default(null),
+  targetTotalScore: z.number().min(100).max(900).default(600),
+  subjectTargets: z.array(examSubjectTargetSchema).max(6).default([]),
+  specialLine: z.number().min(0).max(900).nullable().default(null),
+  undergraduateLine: z.number().min(0).max(900).nullable().default(null),
+  updatedAt: isoLikeSchema,
+});
+
+export const examSubjectScoreSchema = z.object({
+  subject: subjectSchema,
+  score: z.number().min(0).max(300),
+  rawScore: z.number().min(0).max(300).nullable().default(null),
+  maxScore: z.number().min(10).max(300).default(150),
+  gradeRank: z.number().int().min(1).max(20_000_000).nullable().default(null),
+  participants: z.number().int().min(1).max(20_000_000).nullable().default(null),
+  reasons: z.array(errorReasonSchema).max(3).default([]),
+  note: z.string().max(200).default(""),
+}).refine((value) => value.score <= value.maxScore, {
+  message: "计入成绩不能超过单科满分",
+  path: ["score"],
+}).refine((value) => value.rawScore === null || value.rawScore <= value.maxScore, {
+  message: "原始分不能超过单科满分",
+  path: ["rawScore"],
+});
+
+export const examActionItemSchema = z.object({
+  id: idSchema,
+  text: z.string().trim().min(1).max(120),
+  done: z.boolean().default(false),
+  subject: subjectSchema.nullable().default(null),
+  taskId: z.string().max(80).nullable().default(null),
+});
+
+export const examRecordSchema = z.object({
+  id: idSchema,
+  name: z.string().trim().min(1, "请输入考试名称").max(60, "考试名称不能超过 60 字"),
+  date: dateKeySchema,
+  type: examTypeSchema.default("monthly"),
+  scope: examScopeSchema.default("school"),
+  maxTotalScore: z.number().min(10).max(900).default(750),
+  scores: z.array(examSubjectScoreSchema).min(1, "至少录入 1 个科目的成绩").max(6),
+  gradeRank: z.number().int().min(1).max(20_000_000).nullable().default(null),
+  gradeParticipants: z.number().int().min(1).max(20_000_000).nullable().default(null),
+  classRank: z.number().int().min(1).max(500).nullable().default(null),
+  classParticipants: z.number().int().min(1).max(500).nullable().default(null),
+  cityRank: z.number().int().min(1).max(20_000_000).nullable().default(null),
+  reflection: z.string().max(1500).default(""),
+  nextActions: z.array(examActionItemSchema).max(8).default([]),
+  isDemo: z.boolean().default(false),
+  createdAt: isoLikeSchema,
+  updatedAt: isoLikeSchema,
+}).refine(
+  (record) => new Set(record.scores.map((item) => item.subject)).size === record.scores.length,
+  { message: "同一考试中科目不能重复", path: ["scores"] },
+).refine(
+  (record) => record.gradeParticipants === null || record.gradeRank === null || record.gradeRank <= record.gradeParticipants,
+  { message: "年级排名不能超过年级参考人数", path: ["gradeRank"] },
+);
+
+export type ExamSubjectTarget = z.infer<typeof examSubjectTargetSchema>;
+export type ExamProfile = z.infer<typeof examProfileSchema>;
+export type ExamSubjectScore = z.infer<typeof examSubjectScoreSchema>;
+export type ExamActionItem = z.infer<typeof examActionItemSchema>;
+export type ExamRecord = z.infer<typeof examRecordSchema>;
+export type ExamRecordInput = Omit<ExamRecord, "id" | "createdAt" | "updatedAt"> & { id?: string };
+
+export const EXAM_TYPE_META: Record<ExamType, string> = {
+  mock: "模拟考",
+  monthly: "月考",
+  midterm: "期中考试",
+  final: "期末考试",
+  quiz: "周测小考",
+  joint: "联考",
+  other: "其他考试",
+};
+
+export const EXAM_SCOPE_META: Record<ExamScope, string> = {
+  class: "班级测",
+  school: "校内统考",
+  joint: "多校联考",
+  city: "市级统考",
+  province: "省级联考",
+};
+
 export const appStateSchema = z.object({
   version: z.literal(1),
   profile: profileSchema,
@@ -184,6 +292,8 @@ export const appStateSchema = z.object({
   actionPlans: z.array(actionPlanSchema).max(60).default([]),
   pacePlans: z.array(pacePlanSchema).max(40).default([]),
   paceRecords: z.array(paceRecordSchema).max(100).default([]),
+  examProfile: examProfileSchema.nullable().default(null),
+  examRecords: z.array(examRecordSchema).max(120).default([]),
   updatedAt: isoLikeSchema,
 });
 

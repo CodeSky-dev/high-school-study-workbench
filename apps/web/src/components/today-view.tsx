@@ -358,6 +358,22 @@ export function TodayView() {
               </dd>
             </div>
           </dl>
+          {state.examRecords.length > 0 ? (() => {
+            const latest = [...state.examRecords].sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt))[0]!;
+            const total = latest.scores.reduce((sum, item) => sum + item.score, 0);
+            return (
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
+                <span className="min-w-0 truncate text-ink-2" title={latest.name}>最近成绩：{latest.name}</span>
+                <button
+                  type="button"
+                  className="shrink-0 font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-current tabular"
+                  onClick={() => setView("scores")}
+                >
+                  {Math.round(total * 10) / 10} 分 →
+                </button>
+              </div>
+            );
+          })() : null}
           {state.profile.motto ? (
             <p className="mt-3 border-t border-line pt-2.5 text-xs leading-5 text-ink-2">{state.profile.motto}</p>
           ) : null}

@@ -33,6 +33,9 @@ export const MILESTONE_DEFINITIONS: MilestoneDefinition[] = [
   { id: "week-streak", title: "连续七天", description: "连续 7 个自然日都有专注记录", icon: "calendar" },
   { id: "ten-tasks", title: "十项完成", description: "累计完成 10 项学习任务", icon: "tasks" },
   { id: "fifty-sessions", title: "五十段专注", description: "累计记录 50 段专注计时", icon: "layers" },
+  { id: "first-exam", title: "首次记录", description: "记录第 1 场真实考试成绩，开始长期跟踪", icon: "bookmark" },
+  { id: "exam-reflection", title: "考后复盘", description: "为一场真实考试写下反思并列出改进行动", icon: "review" },
+  { id: "five-exams", title: "五次跟踪", description: "累计记录 5 场真实考试成绩，形成个人趋势", icon: "target" },
   {
     id: "secret-bookmark",
     title: "梅花书签",
@@ -81,6 +84,10 @@ export function evaluateMilestones(
   const reviewCount = state.mistakes.reduce((sum, item) => sum + item.reviewCount, 0);
   const streak = Math.max(getStreakDays(state.sessions, todayKey), longestStreakDays(state.sessions));
   const bestMinutes = bestDayMinutes(state);
+  const realExams = (state.examRecords ?? []).filter((exam) => !exam.isDemo);
+  const reflectedExams = realExams.filter(
+    (exam) => exam.reflection.trim().length > 0 && exam.nextActions.length > 0,
+  ).length;
 
   const stats: Record<string, { met: boolean; label: string; percent: number }> = {
     "first-task": { met: state.tasks.length > 0, label: state.tasks.length > 0 ? "已达成" : "0 / 1", percent: state.tasks.length > 0 ? 100 : 0 },
@@ -94,6 +101,9 @@ export function evaluateMilestones(
     "week-streak": { met: streak >= 7, label: `最长连续 ${Math.min(7, streak)} / 7 天`, percent: Math.min(100, Math.round((streak / 7) * 100)) },
     "ten-tasks": { met: completedTasks >= 10, label: `${Math.min(10, completedTasks)} / 10 项`, percent: Math.min(100, completedTasks * 10) },
     "fifty-sessions": { met: state.sessions.length >= 50, label: `${Math.min(50, state.sessions.length)} / 50 段`, percent: Math.min(100, Math.round((state.sessions.length / 50) * 100)) },
+    "first-exam": { met: realExams.length >= 1, label: realExams.length >= 1 ? "已达成" : "0 / 1", percent: realExams.length >= 1 ? 100 : 0 },
+    "exam-reflection": { met: reflectedExams >= 1, label: reflectedExams >= 1 ? "已达成" : "0 / 1", percent: reflectedExams >= 1 ? 100 : 0 },
+    "five-exams": { met: realExams.length >= 5, label: `${Math.min(5, realExams.length)} / 5 场`, percent: Math.min(100, Math.round((realExams.length / 5) * 100)) },
     "secret-bookmark": { met: unlocked.has("secret-bookmark"), label: unlocked.has("secret-bookmark") ? "已发现" : "待发现", percent: unlocked.has("secret-bookmark") ? 100 : 0 },
   };
 

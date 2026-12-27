@@ -46,6 +46,13 @@ import {
   Leaf,
   Layers,
   Gauge,
+  Award,
+  Calculator,
+  TrendingUp,
+  TrendingDown,
+  Scale,
+  ClipboardList,
+  Eye,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -102,5 +109,12 @@ export {
   Leaf,
   Layers,
   Gauge,
+  Award,
+  Calculator,
+  TrendingUp,
+  TrendingDown,
+  Scale,
+  ClipboardList,
+  Eye,
 };
 export { Play as PlayFilled, Pause as PauseFilled, CircleCheck } from "lucide-react";

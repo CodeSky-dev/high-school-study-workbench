@@ -66,7 +66,7 @@ function intInRange(raw: string, min: number, max: number, fallback: number): nu
 }
 
 export function PaceView() {
-  const { state, store, now, setView } = useStudy();
+  const { state, store, now, setView, paceSubjectPreset } = useStudy();
   const todayKey = toDateKey(now);
 
   const [sourceId, setSourceId] = useState("template:math-new-gaokao");
@@ -75,6 +75,26 @@ export function PaceView() {
   );
   const [run, setRun] = useState<PaceRunState | null>(readInitialRun);
   const [tickMs, setTickMs] = useState(() => Date.now());
+  const [consumedPaceNonce, setConsumedPaceNonce] = useState(0);
+  if (paceSubjectPreset && paceSubjectPreset.nonce !== consumedPaceNonce) {
+    setConsumedPaceNonce(paceSubjectPreset.nonce);
+    if (!run || run.finished) {
+      const subject = paceSubjectPreset.subject;
+      const templateId =
+        subject === "数学" ? "math-new-gaokao"
+          : subject === "语文" ? "chinese-new-gaokao"
+            : subject === "英语" ? "english-new-gaokao"
+              : subject === "物理" ? "physics-new-gaokao"
+                : "elective-generic-75";
+      const template = EXAM_TEMPLATES.find((item) => item.templateId === templateId) ?? EXAM_TEMPLATES[0]!;
+      setSourceId(`template:${templateId}`);
+      setDraft(templateToPacePlan(template, nowIso(), subject));
+      setRun(null);
+      notifyToast(`已切换为${subject}配时方案`);
+    } else {
+      notifyToast("当前有进行中的配时演练，未切换方案");
+    }
+  }
   const stopChimeRef = useRef<string | null>(null);
 
   const summary = useMemo(() => summarizePacePlan(draft), [draft]);

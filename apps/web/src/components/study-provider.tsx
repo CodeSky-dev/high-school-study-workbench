@@ -27,16 +27,20 @@ import {
 } from "@/lib/milestones";
 import {
   HYDRATION_ANCHOR,
+  createDemoExamProfile,
+  createDemoExamRecords,
   isNewerIso,
   toDateKey,
   type AppState,
+  type ExamRecord,
+  type ExamRecordInput,
   type Mistake,
   type StudyStore,
   type Subject,
   type Task,
 } from "@study/core";
 
-export type ViewKey = "today" | "planner" | "tasks" | "decompose" | "focus" | "pace" | "mistakes" | "schedule" | "insights";
+export type ViewKey = "today" | "planner" | "tasks" | "decompose" | "focus" | "pace" | "mistakes" | "scores" | "schedule" | "insights";
 export type SyncStatus = "local" | "syncing" | "synced" | "error" | "offline";
 
 interface ToastItem {
@@ -112,6 +116,27 @@ export interface StudyContextValue {
   setPaletteOpen: (open: boolean) => void;
   decomposePreset: { title: string; nonce: number } | null;
   openDecompose: (title: string) => void;
+  editingExam: ExamRecord | null | undefined;
+  setEditingExam: (exam: ExamRecord | null | undefined) => void;
+  examFormSeed: Partial<ExamRecordInput> | null;
+  examFormNonce: number;
+  openExamModal: (exam: ExamRecord | null, seed?: Partial<ExamRecordInput>) => void;
+  viewingExamId: string | null;
+  setViewingExamId: (id: string | null) => void;
+  examProfileOpen: boolean;
+  setExamProfileOpen: (open: boolean) => void;
+  calculatorOpen: boolean;
+  setCalculatorOpen: (open: boolean) => void;
+  calculatorSubject: Subject | null;
+  openCalculator: (subject?: Subject) => void;
+  deleteExamRecord: (exam: ExamRecord) => void;
+  registerUndo: (label: string, undo: () => void) => void;
+  loadDemoExams: () => void;
+  clearDemoExams: () => void;
+  mistakeSourcePreset: { query: string; subject: Subject | null; nonce: number } | null;
+  openMistakesForExam: (query: string, subject?: Subject | null) => void;
+  paceSubjectPreset: { subject: Subject; nonce: number } | null;
+  openPaceForSubject: (subject: Subject) => void;
 }
 
 const StudyContext = createContext<StudyContextValue | null>(null);
@@ -265,6 +290,15 @@ export function StudyProvider({
   const [settingsFocusField, setSettingsFocusField] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [decomposePreset, setDecomposePreset] = useState<{ title: string; nonce: number } | null>(null);
+  const [editingExam, setEditingExam] = useState<ExamRecord | null | undefined>(undefined);
+  const [examFormSeed, setExamFormSeed] = useState<Partial<ExamRecordInput> | null>(null);
+  const [examFormNonce, setExamFormNonce] = useState(0);
+  const [viewingExamId, setViewingExamId] = useState<string | null>(null);
+  const [examProfileOpen, setExamProfileOpen] = useState(false);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const [calculatorSubject, setCalculatorSubject] = useState<Subject | null>(null);
+  const [mistakeSourcePreset, setMistakeSourcePreset] = useState<{ query: string; subject: Subject | null; nonce: number } | null>(null);
+  const [paceSubjectPreset, setPaceSubjectPreset] = useState<{ subject: Subject; nonce: number } | null>(null);
   const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [unlockedMilestoneIds, setUnlockedMilestoneIds] = useState<string[]>([]);
   const [secretBookmark, setSecretBookmark] = useState(false);
@@ -644,6 +678,60 @@ export function StudyProvider({
     withUndoToast("已清空全部学习数据", "清空数据", () => store.replaceState(snapshot), 9000);
   }, [store, withUndoToast]);
 
+  const openExamModal = useCallback((exam: ExamRecord | null, seed?: Partial<ExamRecordInput>) => {
+    setExamFormSeed(seed ? { ...seed } : null);
+    setExamFormNonce((n) => n + 1);
+    setViewingExamId(null);
+    setEditingExam(exam);
+  }, []);
+
+  const openCalculator = useCallback((subject?: Subject) => {
+    setCalculatorSubject(subject ?? null);
+    setCalculatorOpen(true);
+  }, []);
+
+  const deleteExamRecordWithUndo = useCallback((exam: ExamRecord) => {
+    store.deleteExamRecord(exam.id);
+    setViewingExamId((prev) => (prev === exam.id ? null : prev));
+    withUndoToast(`已删除考试：${exam.name}`, "删除考试", () => store.restoreExamRecord(exam));
+  }, [store, withUndoToast]);
+
+  const registerUndo = useCallback((label: string, undo: () => void) => {
+    pushUndo(label, undo);
+  }, [pushUndo]);
+
+  const loadDemoExams = useCallback(() => {
+    const snapshot = store.getSnapshot();
+    const prevWorkspace = { examProfile: snapshot.examProfile, examRecords: snapshot.examRecords };
+    const profile = snapshot.examProfile ?? createDemoExamProfile();
+    const realRecords = snapshot.examRecords.filter((r) => !r.isDemo);
+    const demoRecords = createDemoExamRecords(new Date(), profile);
+    const merged = [...demoRecords, ...realRecords].slice(0, 120);
+    store.restoreExamWorkspace({ examProfile: profile, examRecords: merged });
+    withUndoToast("已载入 7 场演示考试，不影响真实记录", "载入演示成绩", () =>
+      store.restoreExamWorkspace(prevWorkspace),
+    );
+  }, [store, withUndoToast]);
+
+  const clearDemoExams = useCallback(() => {
+    const snapshot = store.getSnapshot();
+    const prevWorkspace = { examProfile: snapshot.examProfile, examRecords: snapshot.examRecords };
+    store.clearDemoExamRecords();
+    withUndoToast("已清除全部演示考试成绩", "清除演示成绩", () =>
+      store.restoreExamWorkspace(prevWorkspace),
+    );
+  }, [store, withUndoToast]);
+
+  const openMistakesForExam = useCallback((query: string, subject: Subject | null = null) => {
+    setMistakeSourcePreset({ query, subject, nonce: Date.now() + Math.floor(Math.random() * 1000) });
+    setViewState("mistakes");
+  }, []);
+
+  const openPaceForSubject = useCallback((subject: Subject) => {
+    setPaceSubjectPreset({ subject, nonce: Date.now() + Math.floor(Math.random() * 1000) });
+    setViewState("pace");
+  }, []);
+
   // Milestones: hydrate persisted stamps silently (backfilling already-earned ones
   // without toast spam), then celebrate only genuinely new unlocks.
   useEffect(() => {
@@ -799,6 +887,10 @@ export function StudyProvider({
         event.preventDefault();
         setEditingTask(null);
       }
+      if (event.key === "e" || event.key === "E") {
+        event.preventDefault();
+        openExamModal(null);
+      }
       if (event.key === "?") {
         event.preventDefault();
         setPaletteOpen(true);
@@ -806,7 +898,7 @@ export function StudyProvider({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [openExamModal]);
 
   const value = useMemo<StudyContextValue>(
     () => ({
@@ -858,6 +950,27 @@ export function StudyProvider({
       setPaletteOpen,
       decomposePreset,
       openDecompose,
+      editingExam,
+      setEditingExam,
+      examFormSeed,
+      examFormNonce,
+      openExamModal,
+      viewingExamId,
+      setViewingExamId,
+      examProfileOpen,
+      setExamProfileOpen,
+      calculatorOpen,
+      setCalculatorOpen,
+      calculatorSubject,
+      openCalculator,
+      deleteExamRecord: deleteExamRecordWithUndo,
+      registerUndo,
+      loadDemoExams,
+      clearDemoExams,
+      mistakeSourcePreset,
+      openMistakesForExam,
+      paceSubjectPreset,
+      openPaceForSubject,
     }),
     [
       state,
@@ -903,6 +1016,23 @@ export function StudyProvider({
       paletteOpen,
       decomposePreset,
       openDecompose,
+      editingExam,
+      examFormSeed,
+      examFormNonce,
+      openExamModal,
+      viewingExamId,
+      examProfileOpen,
+      calculatorOpen,
+      calculatorSubject,
+      openCalculator,
+      deleteExamRecordWithUndo,
+      registerUndo,
+      loadDemoExams,
+      clearDemoExams,
+      mistakeSourcePreset,
+      openMistakesForExam,
+      paceSubjectPreset,
+      openPaceForSubject,
     ],
   );
 

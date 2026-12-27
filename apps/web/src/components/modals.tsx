@@ -899,6 +899,10 @@ export function CommandPalette() {
     setEditingMistake,
     openDecompose,
     openSettings,
+    openExamModal,
+    setExamProfileOpen,
+    openCalculator,
+    setViewingExamId,
     setMilestonesOpen,
     setImmersive,
     state,
@@ -958,10 +962,14 @@ export function CommandPalette() {
       { id: "nav-focus", label: "打开专注计时", hint: "页面", run: () => setView("focus") },
       { id: "nav-pace", label: "打开配时训练", hint: "页面", run: () => setView("pace") },
       { id: "nav-mistakes", label: "打开错题本", hint: "页面", run: () => setView("mistakes") },
+      { id: "nav-scores", label: "打开成绩跟踪", hint: "页面", run: () => setView("scores") },
       { id: "nav-schedule", label: "打开课程表", hint: "页面", run: () => setView("schedule") },
       { id: "nav-insights", label: "打开学习分析", hint: "页面", run: () => setView("insights") },
       { id: "act-task", label: "新建学习任务", hint: "快捷键 N", run: () => setEditingTask(null) },
       { id: "act-mis", label: "录入错题", hint: "操作", run: () => setEditingMistake(null) },
+      { id: "act-exam", label: "录入考试成绩", hint: "快捷键 E", run: () => openExamModal(null) },
+      { id: "act-exam-profile", label: "设置选科与高考目标", hint: "新高考", run: () => setExamProfileOpen(true) },
+      { id: "act-grade-calc", label: "打开等级赋分计算器", hint: "工具", run: () => openCalculator() },
       {
         id: "act-timer",
         label: timer.running ? "暂停专注计时" : timer.phase === "rest" ? "开始休息计时" : "开始专注计时",
@@ -1022,7 +1030,19 @@ export function CommandPalette() {
           run: () => openDecompose(trimmedQuery),
         }]
       : [];
-    const all = [...matchingTasks, ...quickItem, ...nav];
+    const matchingExams = state.examRecords
+      .filter((exam) => q && `${exam.name}${exam.date}成绩考试复盘`.toLowerCase().includes(q))
+      .slice(0, 8)
+      .map((exam) => ({
+        id: `exam-${exam.id}`,
+        label: `查看考试复盘：${exam.name}`,
+        hint: exam.date,
+        run: () => {
+          setView("scores");
+          setViewingExamId(exam.id);
+        },
+      }));
+    const all = [...matchingExams, ...matchingTasks, ...quickItem, ...nav];
     return (q ? all.filter((item) => `${item.label}${item.hint}`.toLowerCase().includes(q)) : all).slice(0, 10);
   }, [
     query,
@@ -1030,9 +1050,14 @@ export function CommandPalette() {
     quickSubject,
     quickCreate,
     state.tasks,
+    state.examRecords,
     setView,
     setEditingTask,
     setEditingMistake,
+    openExamModal,
+    setExamProfileOpen,
+    openCalculator,
+    setViewingExamId,
     openDecompose,
     openSettings,
     setMilestonesOpen,
@@ -1144,6 +1169,7 @@ export const VIEW_LABELS: Record<ViewKey, string> = {
   focus: "专注计时",
   pace: "配时训练",
   mistakes: "错题本",
+  scores: "成绩跟踪",
   schedule: "课程表",
   insights: "学习分析",
 };
